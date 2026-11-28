@@ -501,6 +501,17 @@ body.zen.onhome .app{grid-template-rows:1fr 0}
 body.zen.onhome .bar{position:fixed;left:0;right:0;bottom:0;height:78px;z-index:15}
 body.zen.onhome .stage{height:100vh}
 body.zen .bar .cb,body.zen .bar #tCur,body.zen .bar #tDur{text-shadow:0 1px 8px rgba(0,0,0,.6)}
+
+/* ===== sound settings ===== */
+.setpanel{max-height:calc(100vh - 170px);overflow-y:auto;width:360px}
+.fxpre{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.fxpre button{border:1px solid #333;padding:6px 9px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.fxpre button:hover{border-color:#888}.fxpre button.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.frow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #1c1c1c;font-size:12px}
+.frow>span{flex:none;width:104px;font-weight:600}
+.frow input[type=range]{flex:1;min-width:0}
+.frow select{background:#000;border:1px solid #2a2a2a;color:#eee;padding:4px 6px;font:inherit;font-size:11px}
+.fxv{font-size:11px;width:38px;text-align:right;color:#aaa;font-weight:600}
 </style>
 </head>
 <body>
@@ -532,6 +543,23 @@ body.zen .bar .cb,body.zen .bar #tCur,body.zen .bar #tDur{text-shadow:0 1px 8px 
       <div class="small" id="dStatus"></div>
     </div>
     <label class="sw-row"><span><b>Startup intro</b><small>The light-up intro when Vwest opens.</small></span><input type="checkbox" id="optIntro"><i class="tog"></i></label>
+    <div class="pconly snd" id="sndBox">
+      <div class="sp-h" style="margin-top:16px">Sound</div>
+      <div class="fxpre" id="fxPresets"></div>
+      <div class="small" id="fxAlbumNote" style="margin:6px 0 2px"></div>
+      <div class="frow"><span>Reverb</span><select id="fxRoom" data-fx="room"><option value="room">Room</option><option value="hall">Hall</option><option value="cathedral">Cathedral</option><option value="cave">Cave</option></select><input type="range" min="0" max="100" data-fx="reverb" data-scale="100"></div>
+      <div class="frow"><span>Next-door club</span><input type="range" min="0" max="100" data-fx="club" data-scale="100"></div>
+      <label class="sw-row"><span><b>Underwater</b><small>Heavy muffle with a slow wobble.</small></span><input type="checkbox" data-fx="under"><i class="tog"></i></label>
+      <label class="sw-row"><span><b>8D orbit</b><small>The music circles around your head. Best with headphones.</small></span><input type="checkbox" data-fx="orbit"><i class="tog"></i></label>
+      <div class="frow"><span>Orbit speed</span><input type="range" min="3" max="40" data-fx="orbitSpeed" data-scale="100"></div>
+      <div class="frow"><span>Wide stereo</span><input type="range" min="100" max="220" data-fx="width" data-scale="100"></div>
+      <div class="frow"><span>Speed</span><input type="range" min="70" max="130" data-fx="rate" data-scale="100"><b class="fxv" id="fxRateV"></b></div>
+      <label class="sw-row"><span><b>Vinyl night</b><small>Soft crackle and a tiny wobble, like an old record.</small></span><input type="checkbox" data-fx="vinyl"><i class="tog"></i></label>
+      <div class="frow"><span>Tape echo</span><input type="range" min="0" max="100" data-fx="echo" data-scale="100"></div>
+      <label class="sw-row"><span><b>Lo-fi radio</b><small>Thin, crunchy old-speaker sound.</small></span><input type="checkbox" data-fx="lofi"><i class="tog"></i></label>
+      <div class="frow"><span>Bass boost</span><input type="range" min="0" max="12" data-fx="bass" data-scale="1"></div>
+      <label class="sw-row"><span><b>Dream mode in clean view</b><small>When Vwest goes idle, the sound drifts dreamier too.</small></span><input type="checkbox" data-fx="dream"><i class="tog"></i></label>
+    </div>
   </div>
   <div class="lplay" id="lplay">
     <div class="lp-corner" id="lpArt"></div>
@@ -757,7 +785,7 @@ async function playList(ids,start=0){if(!ids.length)return;P.queue=[...ids];P.i=
 async function loadCur(play){
   const s=cur();if(!s){updatePlayer();return}
   const r=await DB.get('files',s.fileId);if(!r){toast('That song\'s audio is missing');return}
-  if(P.url)URL.revokeObjectURL(P.url);cancelRamp();P.softPaused=false;P.url=URL.createObjectURL(r.blob);audio.src=P.url;
+  if(P.url)URL.revokeObjectURL(P.url);cancelRamp();P.softPaused=false;if(!IS_PHONE&&!EN&&play)await ensureEngine();P.url=URL.createObjectURL(r.blob);audio.src=P.url;applyFx(true);
   const seekTo=P.seekOnLoad;P.seekOnLoad=null;
   if(seekTo){await new Promise(res=>{if(audio.readyState>=1)return res();audio.addEventListener('loadedmetadata',res,{once:true});setTimeout(res,2000)});if(audio.duration>seekTo+1)audio.currentTime=seekTo}
   if(play){try{await audio.play()}catch(e){}s.plays=(s.plays||0)+1;s.last=Date.now();DB.put('songs',s)}
@@ -769,9 +797,9 @@ let rampId=0;const MIN_RATE=.07;
 function rampRate(from,to,ms,done){const id=++rampId,t0=performance.now();try{audio.preservesPitch=false}catch(e){}audio.playbackRate=Math.max(MIN_RATE,from);
   const step=()=>{if(id!==rampId)return;const k=Math.min(1,(performance.now()-t0)/ms),e=to<from?k*k:1-(1-k)*(1-k);
     try{audio.playbackRate=Math.max(MIN_RATE,from+(to-from)*e)}catch(x){}if(k<1)requestAnimationFrame(step);else done&&done()};requestAnimationFrame(step)}
-function cancelRamp(){rampId++;P.pausing=false;try{audio.playbackRate=1}catch(e){}}
+function cancelRamp(){rampId++;P.pausing=false}
 function softPause(){if(audio.paused)return;audio.pause();P.softPaused=true}
-function softPlay(){if(!audio.paused)return;P.softPaused=false;try{audio.playbackRate=1}catch(e){}audio.play().catch(()=>{})}
+function softPlay(){if(!audio.paused)return;P.softPaused=false;applyRate();audio.play().catch(()=>{})}
 /* the record spins down to a stop (and back up) over 0.4s; the music itself is never changed */
 let discAng=0,discLast=0,discSpeed=0;const DISC_RAMP=.4;
 function discLoop(t){const dt=discLast?Math.min(.1,(t-discLast)/1000):0;discLast=t;
@@ -786,7 +814,7 @@ function next(auto){if(!P.queue.length)return;
   loadCur(true)}
 function prev(){if(audio.currentTime>3||P.i<=0){audio.currentTime=0;return}P.i--;loadCur(true)}
 audio.onended=()=>next(true);
-audio.onplay=audio.onpause=()=>{updateLPlayer();$('#bPlay').innerHTML=audio.paused?I.play:I.pause;markPlaying()};
+audio.onplay=audio.onpause=()=>{updateLPlayer();if(EN)EN.crackG.gain.setTargetAtTime(effFx().vinyl&&!audio.paused?.55:0,EN.ctx.currentTime,.05);if(EN&&!audio.paused)EN.ctx.resume();$('#bPlay').innerHTML=audio.paused?I.play:I.pause;markPlaying()};
 audio.onloadedmetadata=()=>{const s=cur();if(s&&!s.duration&&isFinite(audio.duration)){s.duration=audio.duration;DB.put('songs',s)}$('#tDur').textContent=fmt(audio.duration)};
 let seeking=false;
 const setP=(el,v)=>el.style.setProperty('--p',v+'%');
@@ -997,7 +1025,7 @@ async function exportAlbum(al){
   const addFile=async(id,name)=>{if(!id)return null;const r=await DB.get('files',id);if(!r||!r.blob)return null;files.push({size:r.blob.size,type:r.blob.type||'',name:name||r.blob.name||''});parts.push(r.blob);return files.length-1};
   toast(`Packing “${al.title}”…`);
   const head={v:1,artist:artistName0(al.artistId),
-    album:{title:al.title,year:al.year||'',bgType:al.bgType||null,bgBlur:al.bgBlur||0,bgStart:al.bgStart||0,bgEnd:al.bgEnd||null,theme:al.theme||'auto',font:al.font&&al.font.startsWith('sys:')?al.font:''},
+    album:{title:al.title,year:al.year||'',bgType:al.bgType||null,bgBlur:al.bgBlur||0,bgStart:al.bgStart||0,bgEnd:al.bgEnd||null,theme:al.theme||'auto',font:al.font&&al.font.startsWith('sys:')?al.font:'',fx:al.fx||null},
     cover:await addFile(al.cover,'cover'),bg:await addFile(al.bgFile,'background'),font:null,songs:[],files};
   if(al.font&&al.font.startsWith('up:')){const fr=S.fonts.find(f=>f.id===al.font.slice(3));if(fr)head.font={name:fr.name,file:await addFile(fr.fileId,fr.name)}}
   for(const s of songs){const fi=await addFile(s.fileId,s.title);if(fi==null)continue;head.songs.push({title:s.title,artist:artistName0(s.artistId),track:s.track||null,duration:s.duration||0,file:fi})}
@@ -1020,7 +1048,7 @@ async function importAlbumFile(file){
     let off=12+hl;const blobs=head.files.map(f=>{const b=file.slice(off,off+f.size,f.type);off+=f.size;return b});
     const keep=async i=>i==null||!blobs[i]?null:await saveFile(blobs[i]);
     const a={id:uid(),added:Date.now(),title:head.album.title,year:head.album.year||'',artistId:head.artist?(await ensureArtist(head.artist)).id:null,
-      cover:await keep(head.cover),bgFile:await keep(head.bg),bgType:head.album.bgType||null,bgBlur:head.album.bgBlur||0,bgStart:head.album.bgStart||0,bgEnd:head.album.bgEnd||null,theme:head.album.theme||'auto',font:head.album.font||''};
+      cover:await keep(head.cover),bgFile:await keep(head.bg),bgType:head.album.bgType||null,bgBlur:head.album.bgBlur||0,bgStart:head.album.bgStart||0,bgEnd:head.album.bgEnd||null,theme:head.album.theme||'auto',font:head.album.font||'',fx:head.album.fx||null};if(!a.fx)delete a.fx;
     if(!a.bgFile)a.bgType=null;
     if(head.font&&head.font.file!=null){const fr={id:uid(),name:head.font.name||'Imported font',fileId:await keep(head.font.file)};
       try{const ff=new FontFace('vwf-'+fr.id,await blobs[head.font.file].arrayBuffer());await ff.load();document.fonts.add(ff)}catch(e){}
@@ -1087,6 +1115,11 @@ async function applyTheme(force){
 
 /* ---------- album editor: cover, background (photo/GIF/video), font, theme colour ---------- */
 const SWATCHES=['#e6e6e6','#ff3b3b','#ff7a1a','#ffd21a','#7dff3a','#1affc6','#2aa8ff','#7a5cff','#ff3ad1','#ff8fb1'];
+const FX_KEYS=['room','reverb','club','under','orbit','orbitSpeed','width','rate','vinyl','echo','lofi','bass'];
+const fxSnap=f=>{const o={};FX_KEYS.forEach(k=>o[k]=f[k]);return o};
+function albumFxOptions(al){const m=al&&al.fx?fxPresetMatch({...FX_DEFAULT,...al.fx}):null;
+  return `${al&&al.fx&&!m?'<option value="keep" selected>This album’s saved sound</option>':''}<option value="" ${!(al&&al.fx)?'selected':''}>My sound from Settings</option>`+
+  Object.keys(FX_PRESETS).map(k=>`<option value="${k}" ${m===k&&al&&al.fx?'selected':''}>${k==='off'?'Always normal sound':FX_NAMES[k]}</option>`).join('')+'<option value="copy">Copy my current Settings sound</option>'}
 function albumForm(al,presetArtist){
   const st={trimS:al?al.bgStart||0:0,trimE:al?al.bgEnd||null:null,dur:0,cover:null,bg:undefined,bgBlur:al?al.bgBlur||0:0,font:al?al.font||'':'',theme:al?al.theme||'auto':'auto'};
   const m=openModal(`<h3>${al?'Edit album':'New album'}</h3><div class="aed">
@@ -1110,6 +1143,8 @@ function albumForm(al,presetArtist){
       <label class="fl">Theme colour</label><div class="rowb" id="aSw"></div>
       <div class="rowb" style="margin-top:8px"><button type="button" class="btn" id="aAuto">Auto from cover</button><label class="cust">Custom <input type="color" id="aPick" value="${al&&al.theme&&al.theme!=='auto'?al.theme:'#ff3b3b'}"></label></div>
       <div class="small">When this album plays, the whole app switches to this colour.</div>
+      <label class="fl pconly" for="aFx">Sound</label><select class="inp pconly" id="aFx">${albumFxOptions(al)}</select>
+      <div class="small pconly">Give this album its own sound. It switches automatically whenever the album plays.</div>
     </div></div>
     <div class="mfoot"><button type="button" class="btn ghost" data-close>Cancel</button><button type="button" class="btn pri" id="aSave">${al?'Save':'Create album'}</button></div>`);
   m.classList.add('wide');const q=s=>m.querySelector(s);const temp=[];const ou=f=>{const u=URL.createObjectURL(f);temp.push(u);return u};
@@ -1174,9 +1209,10 @@ function albumForm(al,presetArtist){
       if(st.bg instanceof File){await delImage(a.bgFile);a.bgFile=await saveFile(st.bg);a.bgType=st.bg.type.startsWith('video')?'video':'image'}
       else if(st.bg===null&&a.bgFile){await delImage(a.bgFile);a.bgFile=null;a.bgType=null}
       a.bgBlur=st.bgBlur;a.font=st.font;a.theme=st.theme;
+      {const fv=q('#aFx')?q('#aFx').value:'keep';if(fv==='')a.fx=null;else if(fv==='copy')a.fx=fxSnap(FX);else if(fv!=='keep'&&FX_PRESETS[fv])a.fx=fxSnap({...FX_DEFAULT,...FX_PRESETS[fv]});if(!a.fx)delete a.fx}
       if(a.bgFile&&a.bgType==='video'){a.bgStart=st.trimS>0.05?+st.trimS.toFixed(2):0;a.bgEnd=st.trimE?+st.trimE.toFixed(2):null}else{a.bgStart=0;a.bgEnd=null}
       if(!al)S.albums.push(a);await DB.put('albums',a);temp.forEach(u=>URL.revokeObjectURL(u));closeModal();
-      await applyTheme(true);
+      await applyTheme(true);applyFx();
       if(!al){toast('Album created. Now add songs to it');go({type:'album',id:a.id})}else{toast('Saved');render()}}
     catch(err){console.error(err);toast('Could not save: '+(err&&err.message||err));q('#aSave').disabled=false}}}
 
@@ -1386,7 +1422,7 @@ setTimeout(enforceMinSize,300);
 /* ---------- settings ---------- */
 function applySettings(){document.body.classList.toggle('hdr',store.get('hdr',true))}
 applySettings();
-function toggleSettings(show){const p=$('#setPanel');p.hidden=show===undefined?!p.hidden:!show;if(!p.hidden){$('#optHdr').checked=store.get('hdr',true);$('#optZen').checked=store.get('zenIdle',true);$('#optIntro').checked=store.get('intro',true);drawDiscordSettings();if(isKbd())$('#optHdr').focus()}}
+function toggleSettings(show){const p=$('#setPanel');p.hidden=show===undefined?!p.hidden:!show;if(!p.hidden){drawSound();$('#optHdr').checked=store.get('hdr',true);$('#optZen').checked=store.get('zenIdle',true);$('#optIntro').checked=store.get('intro',true);drawDiscordSettings();if(isKbd())$('#optHdr').focus()}}
 $('#setBtn').addEventListener('click',e=>{e.stopPropagation();toggleSettings()});
 $('#optHdr').onchange=e=>{store.set('hdr',e.target.checked);applySettings();toast(e.target.checked?'HDR background on':'HDR background off')};
 $('#optIntro').onchange=e=>{store.set('intro',e.target.checked);toast(e.target.checked?'Intro on':'Intro off')};
@@ -1402,8 +1438,8 @@ async function cmdLoop(){for(;;){try{const r=await fetch('/__cmd',{cache:'no-sto
 const dcfg=()=>({enabled:store.get('discord',false),clientId:(store.get('discordId','')||'').trim(),lookup:store.get('discordArt',true)});
 let presT;
 function sendPresence(){clearTimeout(presT);presT=setTimeout(()=>{if(!IS_DESKTOP)return;const c=dcfg(),s=cur(),al=s&&albumOf(s);
-  const playing=!!s&&!audio.paused&&c.enabled;const dur=isFinite(audio.duration)?audio.duration:(s&&s.duration)||0;const start=Date.now()-audio.currentTime*1000;
-  fetch('/__presence',{method:'POST',cache:'no-store',body:JSON.stringify({...c,playing,title:s?s.title:'',artist:s?artistName0(s.artistId):'',album:al?al.title:'',start:playing?start:0,end:playing&&dur?start+dur*1000:0})}).catch(()=>{})},400)}
+  const playing=!!s&&!audio.paused&&c.enabled;const dur=isFinite(audio.duration)?audio.duration:(s&&s.duration)||0;const rr=audio.playbackRate||1;const start=Date.now()-audio.currentTime/rr*1000;
+  fetch('/__presence',{method:'POST',cache:'no-store',body:JSON.stringify({...c,playing,title:s?s.title:'',artist:s?artistName0(s.artistId):'',album:al?al.title:'',start:playing?start:0,end:playing&&dur?start+dur/rr*1000:0})}).catch(()=>{})},400)}
 ['play','pause','seeked','loadedmetadata','ended'].forEach(ev=>audio.addEventListener(ev,sendPresence));
 async function showDiscordStatus(){const el=$('#dStatus');if(!el)return;if(!store.get('discord',false)){el.textContent='';return}
   if(!dcfg().clientId){el.textContent='Paste your Application ID above to switch it on.';return}
@@ -1413,6 +1449,20 @@ function drawDiscordSettings(){$('#optDiscord').checked=store.get('discord',fals
 $('#optDiscord').onchange=e=>{store.set('discord',e.target.checked);drawDiscordSettings();sendPresence()};
 $('#optDiscordId').onchange=e=>{store.set('discordId',e.target.value.trim());sendPresence();showDiscordStatus()};
 $('#optDiscordArt').onchange=e=>{store.set('discordArt',e.target.checked);sendPresence()};
+
+/* ---------- sound settings panel ---------- */
+function fxPresetMatch(f){for(const k of Object.keys(FX_PRESETS)){const p={...FX_DEFAULT,...FX_PRESETS[k]};if(['room','reverb','club','under','orbit','orbitSpeed','width','rate','vinyl','echo','lofi','bass'].every(x=>k==='off'?(x==='room'||p[x]===f[x]):(p[x]===f[x]||(x==='room'&&!f.reverb&&!p.reverb))))return k}return null}
+function drawSound(){const box=$('#sndBox');if(!box)return;const m=fxPresetMatch(FX);
+  $('#fxPresets').innerHTML=Object.keys(FX_PRESETS).map(k=>`<button type="button" data-preset="${k}" class="${m===k?'on':''}">${FX_NAMES[k]}</button>`).join('');
+  box.querySelectorAll('[data-fx]').forEach(el=>{const k=el.dataset.fx,v=FX[k];if(el.type==='checkbox')el.checked=!!v;else if(el.tagName==='SELECT')el.value=v;else{el.value=Math.round(v*(+el.dataset.scale||1));setP(el,(el.value-el.min)/(el.max-el.min)*100)}});
+  $('#fxRateV').textContent=Math.round(FX.rate*100)+'%';
+  const s=cur(),al=s&&albumOf(s);$('#fxAlbumNote').textContent=al&&al.fx?`“${al.title}” has its own sound saved in its editor, so it plays with that instead.`:''}
+$('#sndBox').addEventListener('input',e=>{const el=e.target.closest('[data-fx]');if(!el)return;const k=el.dataset.fx;
+  FX[k]=el.type==='checkbox'?el.checked:el.tagName==='SELECT'?el.value:(+el.value)/(+el.dataset.scale||1);
+  if(el.type==='range')setP(el,(el.value-el.min)/(el.max-el.min)*100);
+  if(k==='rate')$('#fxRateV').textContent=Math.round(FX.rate*100)+'%';
+  store.set('fx',FX);applyFx();const m=fxPresetMatch(FX);$('#fxPresets').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.preset===m))});
+$('#sndBox').addEventListener('click',e=>{const b=e.target.closest('[data-preset]');if(!b)return;FX={...FX_DEFAULT,dream:FX.dream,...FX_PRESETS[b.dataset.preset]};store.set('fx',FX);applyFx();drawSound();toast(b.dataset.preset==='off'?'Sound back to normal':'Sound: '+FX_NAMES[b.dataset.preset])});
 /* ---------- own window controls (Vwest draws its own title bar) ---------- */
 const winCmd=a=>fetch('/__win?a='+a,{cache:'no-store',keepalive:true}).catch(()=>{});
 if(IS_DESKTOP)fetch('/__native',{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t==='1'){document.body.classList.add('native');sendState();cmdLoop()}}).catch(()=>{});
@@ -1422,12 +1472,93 @@ $('#winctl').addEventListener('click',e=>{const b=e.target.closest('[data-win]')
 $('#main').addEventListener('scroll',()=>document.querySelector('.topbar').classList.toggle('scrolled',$('#main').scrollTop>4),{passive:true});
 
 /* ---------- startup intro: emblem -> black -> record fades in (muffled music) -> circle reveal ---------- */
-let AG=null;
-async function audioGraph(){if(AG)return AG;if(IS_PHONE)return null;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
-  const ctx=new AC();try{await ctx.resume()}catch(e){}if(ctx.state!=='running'){ctx.close();return null}
-  const src=ctx.createMediaElementSource(audio),lp=ctx.createBiquadFilter(),g=ctx.createGain();
-  lp.type='lowpass';lp.frequency.value=20000;lp.Q.value=.9;g.gain.value=1;src.connect(lp);lp.connect(g);g.connect(ctx.destination);
-  AG={ctx,lp,g};return AG}catch(e){return null}}
+/* ---------- sound engine: rooms, club, underwater, 8D orbit, wide, speed, vinyl, tape echo, lo-fi, bass, dream ---------- */
+const FX_DEFAULT={room:'hall',reverb:0,club:0,under:false,orbit:false,orbitSpeed:.12,width:1,rate:1,vinyl:false,echo:0,lofi:false,bass:0,dream:true};
+const FX_PRESETS={
+  off:{},
+  surreal:{room:'cathedral',reverb:.45,orbit:true,orbitSpeed:.08,width:1.5,rate:.85},
+  club:{club:.75,room:'room',reverb:.18,bass:5},
+  under:{under:true,room:'cave',reverb:.32},
+  vinyl:{vinyl:true,room:'room',reverb:.1,bass:2},
+  concert:{room:'hall',reverb:.35,width:1.3}};
+const FX_NAMES={off:'Off',surreal:'Surreal',club:'Club next door',under:'Underwater',vinyl:'Vinyl night',concert:'Concert hall'};
+const INTRO_FX={room:'cathedral',reverb:.8,orbit:true,orbitSpeed:.07,width:1.7,rate:.88,echo:.25};
+let FX={...FX_DEFAULT,...store.get('fx',{})};
+let EN=null,AG=null,introFxOn=false;
+function effFx(){const s=cur(),al=s&&albumOf(s);let f=al&&al.fx?{...FX_DEFAULT,...al.fx,dream:FX.dream}:FX;if(introFxOn)f={...f,...INTRO_FX};return f}
+function makeImpulse(ctx,room){
+  const R={room:[1,3.4,.012,.5],hall:[2.8,2.5,.025,.55],cathedral:[6,1.7,.035,.45],cave:[3.6,2.1,.06,.28]}[room]||[2.8,2.5,.025,.55];
+  const [len,decay,pre,bright]=R,sr=ctx.sampleRate,n=Math.floor(sr*len),buf=ctx.createBuffer(2,n,sr);
+  for(let c=0;c<2;c++){const d=buf.getChannelData(c);let lp=0;
+    for(let i=0;i<n;i++){const t=i/sr;if(t<pre){d[i]=0;continue}const env=Math.pow(1-i/n,decay);lp+=((Math.random()*2-1)*env-lp)*bright;d[i]=lp}
+    if(room==='cave')for(const e of [.09,.17,.29,.41]){const k=Math.floor(e*sr)+(c?Math.floor(.007*sr):0);if(k<n)d[k]+=.6*Math.pow(1-e/len,2)}}
+  return buf}
+function makeCrush(){const n=2048,c=new Float32Array(n),steps=22;for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(Math.round(x*steps)/steps*1.7)*.8}return c}
+function makeCrackle(ctx){const sr=ctx.sampleRate,n=sr*5,b=ctx.createBuffer(2,n,sr);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++){let v=(Math.random()*2-1)*.01;if(Math.random()<.0005)v+=(Math.random()*2-1)*(.2+Math.random()*.5);d[i]=v}}return b}
+async function ensureEngine(){
+  if(EN||IS_PHONE)return EN;
+  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+    const ctx=new AC();try{await ctx.resume()}catch(e){}if(ctx.state!=='running'){ctx.close();return null}
+    const B=t=>{const f=ctx.createBiquadFilter();f.type=t;return f},G=v=>{const g=ctx.createGain();g.gain.value=v;return g},O=f=>{const o=ctx.createOscillator();o.frequency.value=f;o.start();return o};
+    const src=ctx.createMediaElementSource(audio);
+    const bass=B('lowshelf');bass.frequency.value=110;bass.gain.value=0;
+    const club=B('lowpass');club.frequency.value=20000;club.Q.value=.7;
+    const under=B('lowpass');under.frequency.value=20000;under.Q.value=1.4;const underLfo=O(.23),underDepth=G(0);underLfo.connect(underDepth);underDepth.connect(under.frequency);
+    const underTrem=G(1),tremLfo=O(.31),tremDepth=G(0);tremLfo.connect(tremDepth);tremDepth.connect(underTrem.gain);
+    const dreamLP=B('lowpass');dreamLP.frequency.value=20000;dreamLP.Q.value=.6;
+    const introLP=B('lowpass');introLP.frequency.value=20000;introLP.Q.value=.9;
+    // lo-fi radio stage
+    const lofiIn=G(1),lofiDry=G(1),lofiWet=G(0),lofiOut=G(1),lhp=B('highpass'),llp=B('lowpass'),crush=ctx.createWaveShaper();
+    lhp.frequency.value=480;llp.frequency.value=3100;crush.curve=makeCrush();
+    lofiIn.connect(lofiDry);lofiDry.connect(lofiOut);lofiIn.connect(lhp);lhp.connect(llp);llp.connect(crush);crush.connect(lofiWet);lofiWet.connect(lofiOut);
+    src.connect(bass);bass.connect(club);club.connect(under);under.connect(underTrem);underTrem.connect(dreamLP);dreamLP.connect(introLP);introLP.connect(lofiIn);
+    // wide stereo (mid/side style cross-mix)
+    const split=ctx.createChannelSplitter(2),merge=ctx.createChannelMerger(2),ll=G(1),lr=G(0),rl=G(0),rr=G(1);
+    lofiOut.connect(split);split.connect(ll,0);split.connect(lr,0);split.connect(rl,1);split.connect(rr,1);ll.connect(merge,0,0);rl.connect(merge,0,0);rr.connect(merge,0,1);lr.connect(merge,0,1);
+    // 8D orbit: side-to-side sweep + duller sound while it's "behind" you
+    const pan=ctx.createStereoPanner();merge.connect(pan);
+    const orbOsc=O(.12),orbDepth=G(0);orbOsc.connect(orbDepth);orbDepth.connect(pan.pan);
+    const rearLP=B('lowpass');rearLP.frequency.value=20000;pan.connect(rearLP);
+    const orbDelay=ctx.createDelay(20);orbDelay.delayTime.value=1/(4*.12);orbOsc.connect(orbDelay);const rearDepth=G(0);orbDelay.connect(rearDepth);rearDepth.connect(rearLP.frequency);
+    const g=G(1),master=G(1);g.connect(master);master.connect(ctx.destination);
+    const dry=G(1);rearLP.connect(dry);dry.connect(g);
+    // reverb send
+    const revSend=G(0),conv=ctx.createConvolver(),revLP=B('lowpass');revLP.frequency.value=7500;rearLP.connect(revSend);revSend.connect(conv);conv.connect(revLP);revLP.connect(g);
+    // tape echo
+    const echoSend=G(0),dl=ctx.createDelay(2),fb=G(.45),elp=B('lowpass');dl.delayTime.value=.37;elp.frequency.value=2600;
+    rearLP.connect(echoSend);echoSend.connect(dl);dl.connect(elp);elp.connect(fb);fb.connect(dl);elp.connect(g);
+    const eLfo=O(.5),eDepth=G(.0025);eLfo.connect(eDepth);eDepth.connect(dl.delayTime);
+    // vinyl crackle
+    const crack=ctx.createBufferSource();crack.buffer=makeCrackle(ctx);crack.loop=true;const chp=B('highpass');chp.frequency.value=900;const crackG=G(0);
+    crack.connect(chp);chp.connect(crackG);crackG.connect(master);crack.start();
+    EN={ctx,bass,club,under,underDepth,tremDepth,dreamLP,introLP,lofiDry,lofiWet,ll,lr,rl,rr,orbOsc,orbDepth,orbDelay,rearDepth,rearLP,dry,revSend,conv,echoSend,crackG,g,master,lp:introLP,room:null};
+    AG=EN;applyFx(true);return EN}
+  catch(e){console.error(e);return null}}
+async function audioGraph(){if(IS_PHONE)return null;return await ensureEngine()}
+let wowT=null;
+function applyRate(){const f=effFx(),r=f.rate||1;try{audio.preservesPitch=false}catch(e){}clearInterval(wowT);wowT=null;
+  const set=v=>{try{audio.defaultPlaybackRate=r;audio.playbackRate=Math.max(.0625,v)}catch(e){}};
+  if(f.vinyl){let ph=0;wowT=setInterval(()=>{ph+=.17;set(r*(1+.0035*Math.sin(ph)+.0012*Math.sin(ph*3.1)))},50)}else set(r)}
+function applyFx(instant,Tsec,skipRate){
+  if(!EN){if(!skipRate)applyRate();return}
+  const f=effFx(),t=EN.ctx.currentTime,T=instant?.005:(Tsec||.12);
+  const set=(p,v,tt)=>{p.cancelScheduledValues(t);p.setTargetAtTime(v,t,tt||T)};
+  set(EN.bass.gain,f.bass);
+  set(EN.club.frequency,f.club>0?9000*Math.pow(260/9000,f.club):20000);
+  set(EN.under.frequency,f.under?520:20000);set(EN.underDepth.gain,f.under?170:0);set(EN.tremDepth.gain,f.under?.12:0);
+  set(EN.lofiWet.gain,f.lofi?1:0);set(EN.lofiDry.gain,f.lofi?0:1);
+  const w=f.width||1;set(EN.ll.gain,(1+w)/2);set(EN.rr.gain,(1+w)/2);set(EN.lr.gain,(1-w)/2);set(EN.rl.gain,(1-w)/2);
+  const sp=Math.max(.02,f.orbitSpeed||.12);EN.orbOsc.frequency.setValueAtTime(sp,t);EN.orbDelay.delayTime.setValueAtTime(Math.min(19,1/(4*sp)),t);
+  set(EN.orbDepth.gain,f.orbit?.92:0);set(EN.rearDepth.gain,f.orbit?5500:0);set(EN.rearLP.frequency,f.orbit?14000:20000);
+  if(EN.room!==f.room){EN.conv.buffer=makeImpulse(EN.ctx,f.room);EN.room=f.room}
+  const dream=document.body.classList.contains('zen')&&f.dream&&!introFxOn,DT=instant?.005:.9;
+  set(EN.revSend.gain,Math.min(1.3,f.reverb*1.6+(dream?.45:0)),dream||!instant?Math.max(T,DT*(dream?1:.5)):T);
+  set(EN.dry.gain,1-Math.min(.5,f.reverb*.35+(dream?.12:0)),Math.max(T,DT*.5));
+  set(EN.dreamLP.frequency,dream?3800:20000,Math.max(T,DT));
+  set(EN.echoSend.gain,(f.echo||0)*.8);
+  set(EN.crackG.gain,f.vinyl&&!audio.paused?.55:0,.05);
+  if(!skipRate)applyRate()}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let libReadyRes;const LIB_READY=new Promise(r=>libReadyRes=r);
 const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
@@ -1441,7 +1572,7 @@ function runIntro(){
   let skipped=false,skipRes;const skipP=new Promise(r=>skipRes=r);
   const skip=()=>{skipped=true;skipRes()};addEventListener('pointerdown',skip,true);addEventListener('keydown',skip,true);
   const wait=ms=>Promise.race([sleep(ms),skipP]);
-  const bail=why=>{if(why)console.warn('intro skipped:',why);const e=$('#intro');if(e)e.remove();const c=$('#introDisc');if(c)c.remove();removeEventListener('pointerdown',skip,true);removeEventListener('keydown',skip,true)};
+  const bail=why=>{if(why)console.warn('intro skipped:',why);if(introFxOn){introFxOn=false;applyFx(false,.4)}const e=$('#intro');if(e)e.remove();const c=$('#introDisc');if(c)c.remove();removeEventListener('pointerdown',skip,true);removeEventListener('keydown',skip,true)};
   setTimeout(()=>{if($('#intro')&&!el.dataset.waitTap)bail('timeout')},16000);
   (async()=>{try{
     const logo=$('#introLogo');logo.innerHTML=SIGIL('i');
@@ -1461,7 +1592,7 @@ function runIntro(){
       clone.querySelector('.vinyl')?.classList.add('out');document.body.appendChild(clone);void clone.offsetWidth;clone.classList.add('on')}
     // music starts quiet and muffled, like hearing it from outside the club
     const g=await audioGraph();const target=Math.round(store.get('vol',80))/100;
-    if(g){const t=g.ctx.currentTime;g.lp.frequency.setValueAtTime(380,t);g.g.gain.setValueAtTime(0,t);g.g.gain.linearRampToValueAtTime(.32,t+1.4);audio.volume=target}
+    if(g){introFxOn=true;applyFx(true);const t=g.ctx.currentTime;g.lp.frequency.setValueAtTime(380,t);g.g.gain.setValueAtTime(0,t);g.g.gain.linearRampToValueAtTime(.38,t+1.6);audio.volume=target}
     else audio.volume=target*.25;
     await startupPlay(true);
     if(clone&&!audio.paused)clone.querySelector('.vinyl')?.classList.add('spin');
@@ -1469,7 +1600,8 @@ function runIntro(){
     // circle opens from under the record and reveals everything; the sound opens up with it
     const dur=skipped?650:1900,R=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))+20;
     if(g){const t=g.ctx.currentTime;g.lp.frequency.cancelScheduledValues(t);g.lp.frequency.setValueAtTime(g.lp.frequency.value,t);g.lp.frequency.exponentialRampToValueAtTime(20000,t+dur/1000);
-      g.g.gain.cancelScheduledValues(t);g.g.gain.setValueAtTime(g.g.gain.value,t);g.g.gain.linearRampToValueAtTime(1,t+dur/1000)}
+      g.g.gain.cancelScheduledValues(t);g.g.gain.setValueAtTime(g.g.gain.value,t);g.g.gain.linearRampToValueAtTime(1,t+dur/1000);
+      introFxOn=false;applyFx(false,dur/3000,true);const from=audio.playbackRate||1;clearInterval(wowT);rampRate(from,effFx().rate||1,dur,()=>applyRate())}
     else{const v0=audio.volume;const t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/dur);audio.volume=v0+(target-v0)*k;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
     const t0=performance.now();
     await new Promise(res=>{const step=()=>{const k=Math.min(1,(performance.now()-t0)/dur),r=R*easeIO(k);
@@ -1501,7 +1633,7 @@ if(IS_PHONE){
 
 /* ---------- clean view: eye button + automatic after 5s idle ---------- */
 let idleT=null,zenAuto=false;
-function setZen(on,auto){document.body.classList.toggle('zen',on);zenAuto=!!(on&&auto);const b=$('#eyeBtn');b.innerHTML=on?I.eyeOff:I.eye;b.classList.toggle('on',on);b.title=on?'Show everything again':'Clean view (hides the banners and the bottom bar)'}
+function setZen(on,auto){document.body.classList.toggle('zen',on);if(EN)applyFx(false,.9,true);zenAuto=!!(on&&auto);const b=$('#eyeBtn');b.innerHTML=on?I.eyeOff:I.eye;b.classList.toggle('on',on);b.title=on?'Show everything again':'Clean view (hides the banners and the bottom bar)'}
 function canAutoZen(){return !IS_PHONE&&store.get('zenIdle',true)&&!document.body.classList.contains('zen')&&S.view.type==='home'&&!document.querySelector('.ov,.menu,#intro')&&$('#setPanel').hidden&&document.activeElement!==$('#q')&&!document.hidden&&S.songs.length>0}
 function poke(){if(zenAuto)setZen(false);clearTimeout(idleT);idleT=setTimeout(()=>{if(canAutoZen())setZen(true,true)},5000)}
 let lastMX=null,lastMY=null;
