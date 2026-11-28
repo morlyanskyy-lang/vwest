@@ -706,6 +706,11 @@ body.lightbg .search{background:rgba(255,255,255,.35);border-color:rgba(0,0,0,.2
 /* calmer Play/primary glow so light album colours (white, grey) never look bright */
 .btn.pri,.bigplay{border-color:color-mix(in srgb,var(--accent) 55%,#3a3a3a)!important;box-shadow:0 0 10px color-mix(in srgb,var(--accent) 22%,transparent)!important}
 .btn.pri:hover,.bigplay:hover{background:color-mix(in srgb,var(--accent) 12%,rgba(14,14,14,.6))!important;box-shadow:0 0 14px color-mix(in srgb,var(--accent) 32%,transparent)!important}
+
+/* album/artist/playlist play button = the chrome sphere from the bottom bar */
+.bigplay{width:56px!important;height:56px!important;border-radius:50%!important;border:0!important;background:radial-gradient(circle at 34% 28%,#fff 0,#f4f4f4 18%,#cfcfcf 45%,#8e8e8e 75%,#5a5a5a 100%)!important;color:#111!important;box-shadow:inset -4px -6px 11px rgba(0,0,0,.35),inset 2px 2px 5px rgba(255,255,255,.8),0 8px 20px rgba(0,0,0,.65)!important;transition:transform .15s,box-shadow .2s}
+.bigplay:hover{transform:scale(1.06);background:radial-gradient(circle at 34% 28%,#fff 0,#f4f4f4 18%,#cfcfcf 45%,#8e8e8e 75%,#5a5a5a 100%)!important;box-shadow:inset -4px -6px 11px rgba(0,0,0,.35),inset 2px 2px 5px rgba(255,255,255,.8),0 8px 22px rgba(0,0,0,.7),0 0 12px color-mix(in srgb,var(--accent) 40%,transparent)!important}
+.bigplay:active{transform:scale(.96)}.bigplay .ic{width:22px;height:22px;filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
 </style>
 </head>
 <body>
