@@ -735,6 +735,15 @@ body:not(.phone) .bar .cb{width:36px;height:36px;border-radius:50%!important;col
 body:not(.phone) .bar .cb:hover{color:#fff;background:linear-gradient(180deg,#323232 0%,#212121 45%,#161616 100%)}
 body:not(.phone) .bar .cb.on{color:var(--accent)}body:not(.phone) .bar .cb.on:after{bottom:-6px}
 body:not(.phone) .bar .cb .ic{width:15px;height:15px}
+
+/* Now Playing on a bright background: dark top bar */
+body.vison.vislight .tab,body.vison.vislight .brand,body.vison.vislight .clock,body.vison.vislight .topright .icon-btn,body.vison.vislight .winctl button{color:#2a2a2a!important;text-shadow:none!important}
+body.vison.vislight .tab.on{color:#000!important;border-bottom-color:#111}
+body.vison.vislight .search{background:rgba(255,255,255,.4);border-color:rgba(0,0,0,.25);color:#111}body.vison.vislight .search::placeholder{color:#555}
+/* blurred page background: darker, so bright albums don't turn pages grey */
+#pageBg img,#pageBg video{filter:blur(34px) brightness(.3) saturate(1.15)!important}
+#pageBg:after{background:rgba(0,0,0,.42)!important}
+body:not(.onhome) .main{--muted:#a3a3a3}
 </style>
 </head>
 <body>
@@ -1830,7 +1839,7 @@ function visContext(){const s=cur();if(!s)return {key:'none',list:[]};const al=a
   const q=P.queue.map(id=>byId(S.songs,id)).filter(Boolean);return {key:'q:'+P.queue.join(','),al:null,list:q.length?q:[s]}}
 function openVis(){if(IS_PHONE)return;const v=$('#vis');if(VIS.open)return;VIS.open=true;VIS.pp=null;$('#back').disabled=false;VIS.key=null;VIS.lastAl=undefined;v.hidden=false;document.body.classList.add('vison');
   if(document.body.classList.contains('zen'))setZen(false);renderTabs();visSync();requestAnimationFrame(()=>v.classList.add('show'));visLoop()}
-function closeVis(){if(!VIS.open)return;VIS.sheet=false;$('#vis').classList.remove('sheet');const v=$('#vis');v.classList.remove('show');VIS.open=false;document.body.classList.remove('vison');renderTabs();$('#back').disabled=!S.hist.length;
+function closeVis(){if(!VIS.open)return;VIS.sheet=false;$('#vis').classList.remove('sheet');const v=$('#vis');v.classList.remove('show');VIS.open=false;document.body.classList.remove('vison','vislight');renderTabs();$('#back').disabled=!S.hist.length;
   setTimeout(()=>{if(!VIS.open){v.hidden=true;$('#vBg').innerHTML=''}},450)}
 function visSync(){if(!VIS.open)return;const ctx=visContext(),s=cur();
   if(ctx.key!==VIS.key){VIS.key=ctx.key;VIS.list=ctx.list;
@@ -1842,7 +1851,8 @@ function visSync(){if(!VIS.open)return;const ctx=visContext(),s=cur();
 function visTone(){const v=$('#vis'),m=$('#vBg img.ok, #vBg video.ok');if(!m){v.classList.remove('light');return}
   try{const c=VIS.tc||(VIS.tc=document.createElement('canvas'));c.width=32;c.height=18;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m,0,0,32,18);
     const d=x.getImageData(16,3,16,12).data;let L=0;for(let i=0;i<d.length;i+=4)L+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];L=L/(d.length/4)/255;
-    const f=getComputedStyle(m).filter,br=/brightness\(([\d.]+)\)/.exec(f);const eff=L*(br?+br[1]:1);v.classList.toggle('light',eff>.58)}catch(e){}}
+    const f=getComputedStyle(m).filter,br=/brightness\(([\d.]+)\)/.exec(f);const eff=L*(br?+br[1]:1);v.classList.toggle('light',eff>.58);
+    const d2=x.getImageData(0,0,32,3).data;let T=0;for(let i=0;i<d2.length;i+=4)T+=.2126*d2[i]+.7152*d2[i+1]+.0722*d2[i+2];T=T/(d2.length/4)/255*(br?+br[1]:1);document.body.classList.toggle('vislight',T>.55)}catch(e){}}
 function visLayout(){const n=VIS.list.length,s=cur();VIS.sel=Math.max(0,Math.min(VIS.sel,n-1));
   $('#vTrack').querySelectorAll('.vit').forEach(el=>{const d=+el.dataset.vi-VIS.sel,a=Math.abs(d);
     const sg=Math.sign(d),Y=a===0?0:a===1?.98:a===2?1.72:2.25,X=a===0?0:a===1?.16:a===2?.5:.95;el.style.transform=`translate(calc(var(--vc) * ${X}),calc(var(--vc) * ${sg*Y})) rotate(${sg*a*4}deg) scale(${a===0?1:a===1?.7:a===2?.5:.36})`;
