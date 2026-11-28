@@ -506,6 +506,11 @@ body.zen .bar .cb,body.zen .bar #tCur,body.zen .bar #tDur{text-shadow:0 1px 8px 
 .setpanel{max-height:calc(100vh - 170px);overflow-y:auto;width:360px}
 .fxpre{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
 .fxpre button{border:1px solid #333;padding:6px 9px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.fxpre button .x{margin-left:7px;opacity:.55;font-weight:400}.fxpre button .x:hover{opacity:1}
+.fxsave{display:flex;gap:6px;margin:8px 0 4px}.fxsave .inp{flex:1;min-width:0;padding:6px 9px;font-size:12px}.fxsave .btn{padding:6px 10px;font-size:10px}
+.cprof{display:flex;flex-direction:column;gap:6px;max-width:660px;margin-top:10px}
+.cprow{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #222}.cprow.on{border-color:var(--accent)}
+.cprow b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.cprow small{color:#888;font-size:11px}
 .fxpre button:hover{border-color:#888}.fxpre button.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
 .frow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #1c1c1c;font-size:12px}
 .frow>span{flex:none;width:104px;font-weight:600}
@@ -578,6 +583,7 @@ select.inp{padding:9px 10px;font-size:13px;cursor:pointer}
     <div class="pconly snd" id="sndBox">
       <div class="sp-h" style="margin-top:16px">Sound</div>
       <div class="fxpre" id="fxPresets"></div>
+      <div class="fxsave"><input class="inp" id="fxName" maxlength="28" placeholder="Name this sound…" autocomplete="off"><button type="button" class="btn" id="fxSave">Save preset</button></div>
       <div class="small" id="fxAlbumNote" style="margin:6px 0 2px"></div>
       <div class="frow"><span>Reverb</span><select id="fxRoom" data-fx="room"><option value="room">Room</option><option value="hall">Hall</option><option value="cathedral">Cathedral</option><option value="cave">Cave</option></select><input type="range" min="0" max="100" data-fx="reverb" data-scale="100"></div>
       <div class="frow"><span>Next-door club</span><input type="range" min="0" max="100" data-fx="club" data-scale="100"></div>
@@ -936,8 +942,8 @@ function homeHero(){
     <div class="actions"><button class="bigplay" data-act="playfeat" title="Play">${I.play}</button>${sal?`<button class="btn" data-act="openfeat">Open album</button>`:''}${pool.length>1?`<button class="btn" data-act="rerollfeat">${I.shuf} Another song</button>`:''}</div></div></div></div>`}
 
 const VIEWS={
-  custom(){const b=bootCfg(),fxc=store.get('bootFx','normal')==='wall'?'normal':store.get('bootFx','normal'),bs=byId(S.songs,b.songId);
-    const fxOpts=[['normal','No effect'],['intro','Reverb that fades away'],...Object.keys(FX_PRESETS).filter(k=>k!=='off').map(k=>[k,FX_NAMES[k]])];
+  custom(){const b=bootCfg(),fxc0=store.get('bootFx','normal'),fxc=fxc0==='wall'||(fxc0!=='intro'&&!FX_PRESETS[fxc0])?'normal':fxc0,bs=byId(S.songs,b.songId);
+    const fxOpts=[['normal','No effect'],['intro','Reverb that fades away'],...Object.keys(FX_PRESETS).filter(k=>k!=='off').map(k=>[k,esc(FX_NAMES[k])])];
     return `<div class="pad custpage"><h1>Customize your experience</h1>
       <section><h2>When Vwest opens, play…</h2>
         <label class="opt"><input type="radio" name="bmode" value="random" ${b.mode!=='song'?'checked':''}><span><b>A random song</b><small>From the album you played last.</small></span></label>
@@ -957,8 +963,12 @@ const VIEWS={
       <section><h2>The intro</h2>
         <label class="sw-row"><span><b>Play the intro</b><small>Logo, the record fading in, then the circle opening.</small></span><input type="checkbox" id="bIntro" ${store.get('intro',true)?'checked':''}><i class="tog"></i></label>
         <div class="crow pconly"><span>Effect during the intro</span><select class="inp" id="bFx">${fxOpts.map(([k,l])=>`<option value="${k}" ${fxc===k?'selected':''}>${l}</option>`).join('')}</select></div>
-        <label class="sw-row pconly" id="bKeepRow" ${fxc==='normal'||fxc==='wall'?'hidden':''}><span><b>Keep the effect forever</b><small>Off: the effect lasts for the first song only, and ends when you play another song or restart it. On: it becomes your sound for every song (change it any time in Settings → Sound). Albums with their own sound still use theirs.</small></span><input type="checkbox" id="bKeep" ${store.get('bootKeep',false)?'checked':''}><i class="tog"></i></label>
-        <div class="small pconly">The intro always starts muffled and opens up with the circle. The effect you pick plays through the whole first song.</div>
+        <div class="small pconly">The intro always starts muffled and opens up with the circle. The effect you pick stays on for that song and goes away when you play another song or replay it.</div>
+      </section>
+      <section><h2>Saved setups</h2>
+        <div class="small" style="margin:0">Save everything on this page under a name, switch to something else, and come back to it whenever you want.</div>
+        <div class="fxsave" style="max-width:660px;margin-top:10px"><input class="inp" id="cpName" maxlength="32" placeholder="Name this setup…" autocomplete="off"><button type="button" class="btn" id="cpSave">Save setup</button></div>
+        <div class="cprof" id="cpList"></div>
       </section>
       <div class="actions"><button class="btn pri" data-act="replayintro">Replay the intro now</button></div></div>`},
   home(){return stageHtml()},
@@ -1172,7 +1182,7 @@ const FX_KEYS=['room','reverb','club','under','orbit','orbitSpeed','width','rate
 const fxSnap=f=>{const o={};FX_KEYS.forEach(k=>o[k]=f[k]);return o};
 function albumFxOptions(al){const m=al&&al.fx?fxPresetMatch({...FX_DEFAULT,...al.fx}):null;
   return `${al&&al.fx&&!m?'<option value="keep" selected>This album’s saved sound</option>':''}<option value="" ${!(al&&al.fx)?'selected':''}>My sound from Settings</option>`+
-  Object.keys(FX_PRESETS).map(k=>`<option value="${k}" ${m===k&&al&&al.fx?'selected':''}>${k==='off'?'Always normal sound':FX_NAMES[k]}</option>`).join('')+'<option value="copy">Copy my current Settings sound</option>'}
+  Object.keys(FX_PRESETS).map(k=>`<option value="${k}" ${m===k&&al&&al.fx?'selected':''}>${k==='off'?'Always normal sound':esc(FX_NAMES[k])}</option>`).join('')+'<option value="copy">Copy my current Settings sound</option>'}
 function albumForm(al,presetArtist){
   const st={trimS:al?al.bgStart||0:0,trimE:al?al.bgEnd||null:null,dur:0,cover:null,bg:undefined,bgBlur:al?al.bgBlur||0:0,font:al?al.font||'':'',theme:al?al.theme||'auto':'auto'};
   const m=openModal(`<h3>${al?'Edit album':'New album'}</h3><div class="aed">
@@ -1507,27 +1517,44 @@ $('#optDiscordArt').onchange=e=>{store.set('discordArt',e.target.checked);sendPr
 /* ---------- sound settings panel ---------- */
 function fxPresetMatch(f){for(const k of Object.keys(FX_PRESETS)){const p={...FX_DEFAULT,...FX_PRESETS[k]};if(['room','reverb','club','under','orbit','orbitSpeed','width','rate','vinyl','echo','lofi','bass'].every(x=>k==='off'?(x==='room'||p[x]===f[x]):(p[x]===f[x]||(x==='room'&&!f.reverb&&!p.reverb))))return k}return null}
 function drawSound(){const box=$('#sndBox');if(!box)return;const m=fxPresetMatch(FX);
-  $('#fxPresets').innerHTML=Object.keys(FX_PRESETS).map(k=>`<button type="button" data-preset="${k}" class="${m===k?'on':''}">${FX_NAMES[k]}</button>`).join('');
+  $('#fxPresets').innerHTML=Object.keys(FX_PRESETS).map(k=>`<button type="button" data-preset="${k}" class="${m===k?'on':''}">${esc(FX_NAMES[k])}${BUILTIN_FX.includes(k)?'':`<span class="x" data-delpreset="${k}" title="Delete this preset">✕</span>`}</button>`).join('');
   box.querySelectorAll('[data-fx]').forEach(el=>{const k=el.dataset.fx,v=FX[k];if(el.type==='checkbox')el.checked=!!v;else if(el.tagName==='SELECT')el.value=v;else{el.value=Math.round(v*(+el.dataset.scale||1));setP(el,(el.value-el.min)/(el.max-el.min)*100)}});
   $('#fxRateV').textContent=Math.round(FX.rate*100)+'%';
   const s=cur(),al=s&&albumOf(s);$('#fxAlbumNote').textContent=al&&al.fx?`“${al.title}” has its own sound saved in its editor, so it plays with that instead.`:''}
+$('#fxName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#fxSave').click()}e.stopPropagation()});
 $('#sndBox').addEventListener('input',e=>{const el=e.target.closest('[data-fx]');if(!el)return;const k=el.dataset.fx;
   FX[k]=el.type==='checkbox'?el.checked:el.tagName==='SELECT'?el.value:(+el.value)/(+el.dataset.scale||1);
   if(el.type==='range')setP(el,(el.value-el.min)/(el.max-el.min)*100);
   if(k==='rate')$('#fxRateV').textContent=Math.round(FX.rate*100)+'%';
   store.set('fx',FX);applyFx();const m=fxPresetMatch(FX);$('#fxPresets').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.preset===m))});
-$('#sndBox').addEventListener('click',e=>{const b=e.target.closest('[data-preset]');if(!b)return;FX={...FX_DEFAULT,dream:FX.dream,...FX_PRESETS[b.dataset.preset]};store.set('fx',FX);applyFx();drawSound();toast(b.dataset.preset==='off'?'Sound back to normal':'Sound: '+FX_NAMES[b.dataset.preset])});
+$('#sndBox').addEventListener('click',e=>{const d=e.target.closest('[data-delpreset]');
+  if(d){e.stopPropagation();const id=d.dataset.delpreset,nm=FX_NAMES[id];store.set('myPresets',(store.get('myPresets',[])||[]).filter(p=>p.id!==id));if(store.get('bootFx')===id)store.set('bootFx','normal');loadMyPresets();drawSound();toast('Deleted “'+nm+'”');return}
+  if(e.target.closest('#fxSave')){const inp=$('#fxName'),name=inp.value.trim();if(!name){inp.focus();toast('Give your preset a name first');return}
+    const list=store.get('myPresets',[])||[],ex=list.find(p=>p.name.toLowerCase()===name.toLowerCase()),fx=fxSnap(FX);
+    if(ex)ex.fx=fx;else list.push({id:'u_'+Date.now().toString(36),name,fx});store.set('myPresets',list);loadMyPresets();inp.value='';drawSound();toast((ex?'Updated “':'Saved “')+name+'”');return}
+  const b=e.target.closest('[data-preset]');if(!b)return;FX={...FX_DEFAULT,dream:FX.dream,...FX_PRESETS[b.dataset.preset]};store.set('fx',FX);applyFx();drawSound();toast(b.dataset.preset==='off'?'Sound back to normal':'Sound: '+FX_NAMES[b.dataset.preset])});
 
 /* ---------- Customize page: save choices as you change them ---------- */
-document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('.custpage'))return;const b=bootCfg();
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('.custpage'))return;setTimeout(drawSetups,0);const b=bootCfg();
   if(t.name==='bmode'){b.mode=t.value;$('#bSongRow').hidden=b.mode!=='song';store.set('boot',b);drawSel();drawTimeline();toast('Saved');return}
   if(t.id==='bStart'){const v=parseT(t.value);if(v==null){toast('Type a time like 0:55');t.value=fmt(b.startAt);return}b.startAt=v;t.value=fmt(v);store.set('boot',b);drawTimeline();toast('Saved');return}
   if(t.id==='bIntro'){store.set('intro',t.checked);toast(t.checked?'Intro on':'Intro off');return}
-  if(t.id==='bFx'){store.set('bootFx',t.value);$('#bKeepRow').hidden=t.value==='normal'||t.value==='wall';toast('Saved');return}
-  if(t.id==='bKeep'){store.set('bootKeep',t.checked);toast(t.checked?'The effect will stay for every song':'The effect lasts for the first song');return}});
+  if(t.id==='bFx'){store.set('bootFx',t.value);toast('Saved');return}});
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-bsong]');if(!r)return;const b=bootCfg();b.songId=r.dataset.bsong;b.mode='song';store.set('boot',b);
-  drawSel();$('#bList').querySelectorAll('.srow').forEach(x=>x.classList.toggle('on',x===r));drawTimeline();toast('Saved')});
-function custInit(){drawSel();drawList('');$('#bSearch').oninput=e=>drawList(e.target.value);drawTimeline()}
+  drawSel();drawSetups();$('#bList').querySelectorAll('.srow').forEach(x=>x.classList.toggle('on',x===r));drawTimeline();toast('Saved')});
+const custNow=()=>({boot:bootCfg(),bootFx:store.get('bootFx','normal'),intro:store.get('intro',true)});
+const sameSetup=(a,b)=>JSON.stringify([a.boot.mode,a.boot.songId,a.boot.startAt,a.bootFx,a.intro])===JSON.stringify([b.boot.mode,b.boot.songId,b.boot.startAt,b.bootFx,b.intro]);
+function drawSetups(){const el=$('#cpList');if(!el)return;const list=store.get('custSetups',[])||[],now=custNow();
+  el.innerHTML=list.map(p=>{const s=p.boot.mode==='song'&&byId(S.songs,p.boot.songId);const fxn=p.bootFx==='intro'?'Reverb that fades away':p.bootFx==='normal'||!FX_NAMES[p.bootFx]?'No effect':FX_NAMES[p.bootFx];
+    return `<div class="cprow ${sameSetup(p,now)?'on':''}"><b>${esc(p.name)}</b><small>${s?esc(s.title):'Random song'} · ${fmt(p.boot.startAt)} · ${esc(fxn)}${p.intro===false?' · intro off':''}</small><button type="button" class="btn" data-cpuse="${p.id}">${sameSetup(p,now)?'In use':'Use'}</button><button type="button" class="btn ghost" data-cpdel="${p.id}" title="Delete">✕</button></div>`}).join('')||'<div class="small" style="margin:0">No saved setups yet.</div>'}
+document.addEventListener('click',e=>{if(!e.target.closest)return;
+  if(e.target.closest('#cpSave')){const inp=$('#cpName'),name=inp.value.trim();if(!name){inp.focus();toast('Give this setup a name first');return}
+    const list=store.get('custSetups',[])||[],ex=list.find(p=>p.name.toLowerCase()===name.toLowerCase());if(ex)Object.assign(ex,custNow());else list.push({id:'c_'+Date.now().toString(36),name,...custNow()});
+    store.set('custSetups',list);inp.value='';drawSetups();toast((ex?'Updated “':'Saved “')+name+'”');return}
+  const u=e.target.closest('[data-cpuse]');if(u){const p=(store.get('custSetups',[])||[]).find(x=>x.id===u.dataset.cpuse);if(!p)return;store.set('boot',p.boot);store.set('bootFx',p.bootFx);store.set('intro',p.intro!==false);render();toast('Using “'+p.name+'”');return}
+  const d=e.target.closest('[data-cpdel]');if(d){const list=store.get('custSetups',[])||[],p=list.find(x=>x.id===d.dataset.cpdel);store.set('custSetups',list.filter(x=>x!==p));drawSetups();if(p)toast('Deleted “'+p.name+'”')}});
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='cpName'){e.stopPropagation();if(e.key==='Enter'){e.preventDefault();$('#cpSave').click()}}},true);
+function custInit(){drawSel();drawSetups();drawList('');$('#bSearch').oninput=e=>drawList(e.target.value);drawTimeline()}
 function drawList(q){q=(q||'').trim().toLowerCase();const id=bootCfg().songId;
   const list=S.songs.filter(s=>!q||(s.title+' '+artistName0(s.artistId)+' '+(albumOf(s)?.title||'')).toLowerCase().includes(q)).sort((x,y)=>cmp(x.title,y.title)).slice(0,80);
   $('#bList').innerHTML=list.map(s=>`<button type="button" class="srow ${s.id===id?'on':''}" data-bsong="${s.id}"><span class="st"><b>${esc(s.title)}</b><small>${esc(artistName(s.artistId))}${albumOf(s)?' · '+esc(albumOf(s).title):''} · ${fmt(s.duration)}</small></span>${art(songCover(s),albumOf(s)?.title||s.title,'sm')}</button>`).join('')||`<div class="empty-small">${S.songs.length?'No songs match.':'Add some music first.'}</div>`;hydrate($('#bList'))}
@@ -1550,7 +1577,7 @@ function drawTimeline(){const tl=$('#bTl');if(!tl)return;const s=byId(S.songs,bo
   let drag=false;const at=ev=>{const r=bar.getBoundingClientRect();return Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width))*dur};
   const setStart=t=>{const b=bootCfg();b.startAt=Math.round(t*2)/2;store.set('boot',b);$('#bStart').value=fmt(b.startAt);pos();if(cur()&&cur().id===s.id&&!audio.paused)audio.currentTime=Math.min(b.startAt,Math.max(0,dur-1))};
   bar.onpointerdown=ev=>{if(!dur)return;drag=true;bar.setPointerCapture(ev.pointerId);setStart(at(ev))};
-  bar.onpointermove=ev=>{if(drag)setStart(at(ev))};bar.onpointerup=bar.onpointercancel=()=>{if(drag){drag=false;toast('Saved')}};
+  bar.onpointermove=ev=>{if(drag)setStart(at(ev))};bar.onpointerup=bar.onpointercancel=()=>{if(drag){drag=false;drawSetups();toast('Saved')}};
   $('#bPrev').onclick=()=>{const st=bootCfg().startAt;if(cur()&&cur().id===s.id){audio.currentTime=dur>st+1?st:0;softPlay();return}
     const ids=s.albumId?albumSongs(s.albumId).map(x=>x.id):[s.id];P.seekOnLoad=st;playList(ids,Math.max(0,ids.indexOf(s.id)))};
   $('#bStop').onclick=()=>softPause();
@@ -1573,12 +1600,16 @@ const FX_PRESETS={
   under:{under:true,room:'cave',reverb:.32},
   concert:{room:'hall',reverb:.35,width:1.3}};
 const FX_NAMES={off:'Off',surreal:'Surreal',club:'Club next door',under:'Underwater',concert:'Concert hall'};
+const BUILTIN_FX=Object.keys(FX_PRESETS);
+function loadMyPresets(){Object.keys(FX_PRESETS).forEach(k=>{if(!BUILTIN_FX.includes(k)){delete FX_PRESETS[k];delete FX_NAMES[k]}});
+  (store.get('myPresets',[])||[]).forEach(p=>{FX_PRESETS[p.id]=p.fx;FX_NAMES[p.id]=p.name})}
+loadMyPresets();
 const INTRO_FX={room:'cathedral',reverb:.42,width:1.5,rate:.9};
-let FX={...FX_DEFAULT,...store.get('fx',{}),orbit:false,echo:0,vinyl:false,dream:false};
+let FX={...FX_DEFAULT,orbit:false,echo:0,vinyl:false,dream:false};store.set('fx',{});
 let EN=null,AG=null,introFxOn=false,introOverlay=null,introHold=false;
 function endIntroFx(){if(!introFxOn||introHold)return;introFxOn=false;introOverlay=null;applyFx(false,.6)}
 const FX_GONE={orbit:false,echo:0,vinyl:false,dream:false};
-function keepIntroFx(){if(!introOverlay||!store.get('bootKeep',false))return false;FX={...FX_DEFAULT,dream:FX.dream,...introOverlay};store.set('fx',FX);if(window.drawSound)try{drawSound()}catch(e){}return true}
+function keepIntroFx(){return false;if(!introOverlay)return false;FX={...FX_DEFAULT,dream:FX.dream,...introOverlay};store.set('fx',FX);if(window.drawSound)try{drawSound()}catch(e){}return true}
 function effFx(){const s=cur(),al=s&&albumOf(s);let f=al&&al.fx?{...FX_DEFAULT,...al.fx}:FX;f={...f,...FX_GONE};if(introFxOn)f={...f,...(introOverlay||INTRO_FX)};return f}
 function makeImpulse(ctx,room){
   const R={room:[1,3.4,.012,.5],hall:[2.8,2.5,.025,.55],cathedral:[6,1.7,.035,.45],cave:[3.6,2.1,.06,.28]}[room]||[2.8,2.5,.025,.55];
@@ -1686,7 +1717,7 @@ function runIntro(){
       clone.querySelector('.vinyl')?.classList.add('out');document.body.appendChild(clone);void clone.offsetWidth;clone.classList.add('on')}
     // music starts quiet and muffled, like hearing it from outside the club
     const g=await audioGraph();const target=Math.round(store.get('vol',80))/100;
-    if(g){let bfx=store.get('bootFx','normal');if(bfx==='wall')bfx='normal';introHold=true;if(bfx!=='normal'){introOverlay=bfx==='intro'||!FX_PRESETS[bfx]?INTRO_FX:{...FX_DEFAULT,...FX_PRESETS[bfx]};introFxOn=true}applyFx(true);const t=g.ctx.currentTime;
+    if(g){let bfx=store.get('bootFx','normal');if(bfx==='wall'||(bfx!=='intro'&&bfx!=='normal'&&!FX_PRESETS[bfx]))bfx='normal';introHold=true;if(bfx!=='normal'){introOverlay=bfx==='intro'||!FX_PRESETS[bfx]?INTRO_FX:{...FX_DEFAULT,...FX_PRESETS[bfx]};introFxOn=true}applyFx(true);const t=g.ctx.currentTime;
       g.lp.frequency.setValueAtTime(380,t);g.g.gain.setValueAtTime(0,t);g.g.gain.linearRampToValueAtTime(.32,t+1.4);audio.volume=target}
     else audio.volume=target*.25;
     await startupPlay(true);introHold=false;
