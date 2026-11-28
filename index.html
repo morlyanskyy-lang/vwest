@@ -248,7 +248,7 @@ body.kbd .stile:focus{outline:3px solid #fff;outline-offset:-3px;opacity:1}
 .cust input{width:34px;height:28px;border:1px solid #333;background:#000;padding:0;cursor:pointer}
 .small{font-size:11px;color:#777;margin-top:6px}
 @media (max-width:800px){.aed{grid-template-columns:1fr}.aprev{height:200px}}
-#errbar{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:90;background:#2a0b0b;border:1px solid #ff5a5a;color:#ffd6d6;padding:10px 14px;font-size:13px;max-width:80vw;display:flex;gap:10px;align-items:center}#errbar button{margin-left:8px;color:#fff}
+#errbar{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:300;background:#2a0b0b;border:1px solid #ff5a5a;color:#ffd6d6;padding:10px 14px;font-size:13px;max-width:80vw;display:flex;gap:10px;align-items:center}#errbar button{margin-left:8px;color:#fff}
 
 /* ===== transparent top bar + own window buttons ===== */
 .app{grid-template-rows:1fr 78px;position:relative}
@@ -607,7 +607,7 @@ const reqP=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()
 const DB={db:null,
   p:null,
   open(){const need=['songs','albums','artists','playlists','files'];
-    this.p=new Promise((res,rej)=>{const r=indexedDB.open('vwest-library');const slow=setTimeout(()=>showError('Your library is taking too long to open. Close Vwest, open Task Manager (Ctrl+Shift+Esc), end every Vwest and Microsoft Edge task, then open Vwest again.'),6000);
+    this.p=new Promise((res,rej)=>{const r=indexedDB.open('vwest-library');const slow=setTimeout(()=>showError(IS_PHONE?'Your library is taking too long to open. Close Vwest fully (swipe it away from your open apps) and open it again.':'Your library is taking too long to open. Close Vwest, open Task Manager (Ctrl+Shift+Esc), end every Vwest and Microsoft Edge task, then open Vwest again.'),6000);
       r.onupgradeneeded=()=>{need.forEach(s=>{if(!r.result.objectStoreNames.contains(s))r.result.createObjectStore(s,{keyPath:'id'})})};
       r.onsuccess=()=>{clearTimeout(slow);hideError();const db=r.result;db.onversionchange=()=>{db.close();location.reload()};this.db=db;res()};
       r.onerror=()=>{clearTimeout(slow);rej(r.error)};r.onblocked=()=>toast('Close any other Vwest windows')});
@@ -1420,16 +1420,18 @@ function runIntro(){
   let skipped=false,skipRes;const skipP=new Promise(r=>skipRes=r);
   const skip=()=>{skipped=true;skipRes()};addEventListener('pointerdown',skip,true);addEventListener('keydown',skip,true);
   const wait=ms=>Promise.race([sleep(ms),skipP]);
-  (async()=>{
+  const bail=why=>{if(why)console.warn('intro skipped:',why);const e=$('#intro');if(e)e.remove();const c=$('#introDisc');if(c)c.remove();removeEventListener('pointerdown',skip,true);removeEventListener('keydown',skip,true)};
+  setTimeout(()=>{if($('#intro')&&!el.dataset.waitTap)bail('timeout')},16000);
+  (async()=>{try{
     const logo=$('#introLogo');logo.innerHTML=SIGIL('i');
     await wait(150);logo.classList.add('on');
     if(IS_PHONE){removeEventListener('pointerdown',skip,true);removeEventListener('keydown',skip,true);
       const tip=document.createElement('div');tip.className='tap';tip.textContent='TAP TO START';el.appendChild(tip);await sleep(700);tip.classList.add('on');
-      await new Promise(r=>el.addEventListener('pointerdown',()=>{unlockAudio();r()},{once:true}));tip.remove();await sleep(400);
+      el.dataset.waitTap='1';await new Promise(r=>{const go=()=>{el.removeEventListener('pointerdown',go);el.removeEventListener('touchend',go);el.removeEventListener('click',go);try{unlockAudio()}catch(x){}r()};el.addEventListener('pointerdown',go);el.addEventListener('touchend',go);el.addEventListener('click',go)});delete el.dataset.waitTap;tip.remove();setTimeout(()=>{if($('#intro'))bail('timeout after tap')},14000);await sleep(400);
       addEventListener('pointerdown',skip,true);addEventListener('keydown',skip,true)}
     else await wait(1500);
     logo.classList.remove('on');
-    await Promise.all([wait(IS_PHONE?1200:2000),LIB_READY]);
+    await Promise.all([wait(IS_PHONE?1200:2000),Promise.race([LIB_READY,sleep(8000)])]);
     // the record + cover, exactly where they sit on the home screen
     const disp=document.querySelector('#stage .disp');let cx=innerWidth/2,cy=innerHeight/2,clone=null;
     if(disp){await Promise.race([new Promise(r=>{const im=disp.querySelector('.scover img');if(!im||im.classList.contains('ok'))return r();im.addEventListener('load',r,{once:true})}),sleep(1500)]);
@@ -1452,7 +1454,7 @@ function runIntro(){
     await new Promise(res=>{const step=()=>{const k=Math.min(1,(performance.now()-t0)/dur),r=R*easeIO(k);
       const m=`radial-gradient(circle at ${cx}px ${cy}px,transparent ${r}px,#000 ${r+1.5}px)`;el.style.webkitMaskImage=m;el.style.maskImage=m;
       if(k<1)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
-    el.remove();clone&&clone.remove();removeEventListener('pointerdown',skip,true);removeEventListener('keydown',skip,true)})();
+    el.remove();clone&&clone.remove();removeEventListener('pointerdown',skip,true);removeEventListener('keydown',skip,true)}catch(err){showError('Intro problem: '+(err&&err.message||err));bail('error')}})();
   return {on:true}}
 async function startupPlay(fromIntro){
   if(!S.songs.length||S.view.type!=='home')return;
