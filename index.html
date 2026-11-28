@@ -640,6 +640,8 @@ body.vison .topbar{background:transparent!important}
 #pageBg:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.28)}
 body.onhome #pageBg,body.phone #pageBg{opacity:0}
 .hbg{background:transparent}
+body[data-view=album] #pageBg,body[data-view=artist] #pageBg,body[data-view=playlist] #pageBg{opacity:0}
+body:not(.phone) .hero-area{min-height:clamp(300px,46vh,560px)}
 body{background:transparent!important}html{background:#000}
 
 /* grids (Albums, Artists, Playlists) use the same tiles as the Library */
@@ -1140,7 +1142,7 @@ function render(){
   let h=(VIEWS[S.view.type]||VIEWS.home)();
   if(h==null){S.view={type:'home'};h=VIEWS.home()}
   const fade=oldStage&&S.view.type==='home'&&oldAlbum&&oldAlbum!==S.homeAlbum;
-  $('#view').classList.toggle('homev',S.view.type==='home');if(S.view.type!=='home')document.body.classList.remove('lightbg');$('#view').innerHTML=h;hydrate($('#view'));if(S.view.type==='custom')custInit();if(S.view.type==='library')libInit();if(S.view.type==='home')afterStage();S._stageAlbum=S.view.type==='home'?S.homeAlbum:null;markPlaying();updatePlayer();$('#back').disabled=!S.hist.length&&!VIS.open;
+  document.body.dataset.view=S.view.type;$('#view').classList.toggle('homev',S.view.type==='home');if(S.view.type!=='home')document.body.classList.remove('lightbg');$('#view').innerHTML=h;hydrate($('#view'));if(S.view.type==='custom')custInit();if(S.view.type==='library')libInit();if(S.view.type==='home')afterStage();S._stageAlbum=S.view.type==='home'?S.homeAlbum:null;markPlaying();updatePlayer();$('#back').disabled=!S.hist.length&&!VIS.open;
   if(tabFocused)$('#tabs .tab.on')?.focus();
   else if(document.body.classList.contains('kbd')&&(!document.activeElement||document.activeElement===document.body||!document.activeElement.isConnected))
     $('#view').querySelector('.stile.center,.stile.sel,.bigplay,.card,.row.song,.btn')?.focus({preventScroll:true})}
