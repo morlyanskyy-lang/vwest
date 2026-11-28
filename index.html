@@ -1504,7 +1504,9 @@ let idleT=null,zenAuto=false;
 function setZen(on,auto){document.body.classList.toggle('zen',on);zenAuto=!!(on&&auto);const b=$('#eyeBtn');b.innerHTML=on?I.eyeOff:I.eye;b.classList.toggle('on',on);b.title=on?'Show everything again':'Clean view (hides the banners and the bottom bar)'}
 function canAutoZen(){return !IS_PHONE&&store.get('zenIdle',true)&&!document.body.classList.contains('zen')&&S.view.type==='home'&&!document.querySelector('.ov,.menu,#intro')&&$('#setPanel').hidden&&document.activeElement!==$('#q')&&!document.hidden&&S.songs.length>0}
 function poke(){if(zenAuto)setZen(false);clearTimeout(idleT);idleT=setTimeout(()=>{if(canAutoZen())setZen(true,true)},5000)}
-['mousemove','mousedown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,poke,{passive:true,capture:true}));
+let lastMX=null,lastMY=null;
+addEventListener('mousemove',e=>{if(e.screenX===lastMX&&e.screenY===lastMY)return;lastMX=e.screenX;lastMY=e.screenY;poke()},{passive:true,capture:true});
+['mousedown','keydown'].forEach(ev=>addEventListener(ev,poke,{passive:true,capture:true}));
 $('#eyeBtn').addEventListener('click',e=>{e.stopPropagation();setZen(!document.body.classList.contains('zen'),false)});
 $('#optZen').onchange=e=>{store.set('zenIdle',e.target.checked);poke()};
 setZen(false);poke();
