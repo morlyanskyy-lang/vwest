@@ -812,7 +812,7 @@ async function playList(ids,start=0){if(!ids.length)return;P.queue=[...ids];P.i=
 async function loadCur(play){
   const s=cur();if(!s){updatePlayer();return}
   const r=await DB.get('files',s.fileId);if(!r){toast('That song\'s audio is missing');return}
-  if(P.url)URL.revokeObjectURL(P.url);cancelRamp();P.softPaused=false;if(!IS_PHONE&&!EN&&play)await ensureEngine();P.url=URL.createObjectURL(r.blob);audio.src=P.url;applyFx(true);
+  if(P.url)URL.revokeObjectURL(P.url);cancelRamp();P.softPaused=false;endIntroFx();if(!IS_PHONE&&!EN&&play)await ensureEngine();P.url=URL.createObjectURL(r.blob);audio.src=P.url;applyFx(true);
   const seekTo=P.seekOnLoad;P.seekOnLoad=null;
   if(seekTo){await new Promise(res=>{if(audio.readyState>=1)return res();audio.addEventListener('loadedmetadata',res,{once:true});setTimeout(res,2000)});if(audio.duration>seekTo+1)audio.currentTime=seekTo}
   if(play){try{await audio.play()}catch(e){}s.plays=(s.plays||0)+1;s.last=Date.now();DB.put('songs',s)}
@@ -836,10 +836,10 @@ function discLoop(t){const dt=discLast?Math.min(.1,(t-discLast)/1000):0;discLast
   requestAnimationFrame(discLoop)}
 requestAnimationFrame(discLoop);
 function next(auto){if(!P.queue.length)return;
-  if(auto===true&&P.repeat==='one'){audio.currentTime=0;audio.play();return}
+  if(auto===true&&P.repeat==='one'){audio.currentTime=0;endIntroFx();audio.play();return}
   if(P.i<P.queue.length-1)P.i++;else if(P.repeat!=='off')P.i=0;else{if(auto===true){audio.pause();audio.currentTime=0}return}
   loadCur(true)}
-function prev(){if(audio.currentTime>3||P.i<=0){audio.currentTime=0;return}P.i--;loadCur(true)}
+function prev(){if(audio.currentTime>3||P.i<=0){audio.currentTime=0;endIntroFx();return}P.i--;loadCur(true)}
 audio.onended=()=>next(true);
 audio.onplay=audio.onpause=()=>{updateLPlayer();if(EN)EN.crackG.gain.setTargetAtTime(effFx().vinyl&&!audio.paused?.55:0,EN.ctx.currentTime,.05);if(EN&&!audio.paused)EN.ctx.resume();$('#bPlay').innerHTML=audio.paused?I.play:I.pause;markPlaying()};
 audio.addEventListener('playing',()=>{if(EN&&!introFxOn)applyFx(false,.03)});
@@ -936,8 +936,8 @@ function homeHero(){
     <div class="actions"><button class="bigplay" data-act="playfeat" title="Play">${I.play}</button>${sal?`<button class="btn" data-act="openfeat">Open album</button>`:''}${pool.length>1?`<button class="btn" data-act="rerollfeat">${I.shuf} Another song</button>`:''}</div></div></div></div>`}
 
 const VIEWS={
-  custom(){const b=bootCfg(),fxc=store.get('bootFx','normal'),bs=byId(S.songs,b.songId);
-    const fxOpts=[['normal','No effect'],['wall','Through the wall (muffled, then clears)'],['intro','Reverb that fades away'],...Object.keys(FX_PRESETS).filter(k=>k!=='off').map(k=>[k,FX_NAMES[k]])];
+  custom(){const b=bootCfg(),fxc=store.get('bootFx','normal')==='wall'?'normal':store.get('bootFx','normal'),bs=byId(S.songs,b.songId);
+    const fxOpts=[['normal','No effect'],['intro','Reverb that fades away'],...Object.keys(FX_PRESETS).filter(k=>k!=='off').map(k=>[k,FX_NAMES[k]])];
     return `<div class="pad custpage"><h1>Customize your experience</h1>
       <section><h2>When Vwest opens, play…</h2>
         <label class="opt"><input type="radio" name="bmode" value="random" ${b.mode!=='song'?'checked':''}><span><b>A random song</b><small>From the album you played last.</small></span></label>
@@ -957,8 +957,8 @@ const VIEWS={
       <section><h2>The intro</h2>
         <label class="sw-row"><span><b>Play the intro</b><small>Logo, the record fading in, then the circle opening.</small></span><input type="checkbox" id="bIntro" ${store.get('intro',true)?'checked':''}><i class="tog"></i></label>
         <div class="crow pconly"><span>Effect during the intro</span><select class="inp" id="bFx">${fxOpts.map(([k,l])=>`<option value="${k}" ${fxc===k?'selected':''}>${l}</option>`).join('')}</select></div>
-        <label class="sw-row pconly" id="bKeepRow" ${fxc==='normal'||fxc==='wall'?'hidden':''}><span><b>Keep the effect after the intro</b><small>Off: the effect melts back into your normal sound when the intro ends. On: it stays on as your sound (you can change it any time in Settings → Sound). Albums with their own sound still use theirs.</small></span><input type="checkbox" id="bKeep" ${store.get('bootKeep',false)?'checked':''}><i class="tog"></i></label>
-        <div class="small pconly">No effect by default.</div>
+        <label class="sw-row pconly" id="bKeepRow" ${fxc==='normal'||fxc==='wall'?'hidden':''}><span><b>Keep the effect forever</b><small>Off: the effect lasts for the first song only, and ends when you play another song or restart it. On: it becomes your sound for every song (change it any time in Settings → Sound). Albums with their own sound still use theirs.</small></span><input type="checkbox" id="bKeep" ${store.get('bootKeep',false)?'checked':''}><i class="tog"></i></label>
+        <div class="small pconly">No effect by default. The effect you pick plays through the whole first song.</div>
       </section>
       <div class="actions"><button class="btn pri" data-act="replayintro">Replay the intro now</button></div></div>`},
   home(){return stageHtml()},
@@ -1524,7 +1524,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closes
   if(t.id==='bStart'){const v=parseT(t.value);if(v==null){toast('Type a time like 0:55');t.value=fmt(b.startAt);return}b.startAt=v;t.value=fmt(v);store.set('boot',b);drawTimeline();toast('Saved');return}
   if(t.id==='bIntro'){store.set('intro',t.checked);toast(t.checked?'Intro on':'Intro off');return}
   if(t.id==='bFx'){store.set('bootFx',t.value);$('#bKeepRow').hidden=t.value==='normal'||t.value==='wall';toast('Saved');return}
-  if(t.id==='bKeep'){store.set('bootKeep',t.checked);toast(t.checked?'The effect will stay after the intro':'The effect ends with the intro');return}});
+  if(t.id==='bKeep'){store.set('bootKeep',t.checked);toast(t.checked?'The effect will stay for every song':'The effect lasts for the first song');return}});
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-bsong]');if(!r)return;const b=bootCfg();b.songId=r.dataset.bsong;b.mode='song';store.set('boot',b);
   drawSel();$('#bList').querySelectorAll('.srow').forEach(x=>x.classList.toggle('on',x===r));drawTimeline();toast('Saved')});
 function custInit(){drawSel();drawList('');$('#bSearch').oninput=e=>drawList(e.target.value);drawTimeline()}
@@ -1575,7 +1575,8 @@ const FX_PRESETS={
 const FX_NAMES={off:'Off',surreal:'Surreal',club:'Club next door',under:'Underwater',concert:'Concert hall'};
 const INTRO_FX={room:'cathedral',reverb:.42,width:1.5,rate:.9};
 let FX={...FX_DEFAULT,...store.get('fx',{}),orbit:false,echo:0,vinyl:false,dream:false};
-let EN=null,AG=null,introFxOn=false,introOverlay=null;
+let EN=null,AG=null,introFxOn=false,introOverlay=null,introHold=false;
+function endIntroFx(){if(!introFxOn||introHold)return;introFxOn=false;introOverlay=null;applyFx(false,.6)}
 const FX_GONE={orbit:false,echo:0,vinyl:false,dream:false};
 function keepIntroFx(){if(!introOverlay||!store.get('bootKeep',false))return false;FX={...FX_DEFAULT,dream:FX.dream,...introOverlay};store.set('fx',FX);if(window.drawSound)try{drawSound()}catch(e){}return true}
 function effFx(){const s=cur(),al=s&&albumOf(s);let f=al&&al.fx?{...FX_DEFAULT,...al.fx}:FX;f={...f,...FX_GONE};if(introFxOn)f={...f,...(introOverlay||INTRO_FX)};return f}
@@ -1665,7 +1666,7 @@ function runIntro(){
   let skipped=false,skipRes;const skipP=new Promise(r=>skipRes=r);
   const skip=()=>{skipped=true;skipRes()};addEventListener('pointerdown',skip,true);addEventListener('keydown',skip,true);
   const wait=ms=>Promise.race([sleep(ms),skipP]);
-  const bail=why=>{if(why)console.warn('intro skipped:',why);if(introFxOn){keepIntroFx();introFxOn=false;applyFx(false,.4)}const e=$('#intro');if(e)e.remove();const c=$('#introDisc');if(c)c.remove();removeEventListener('pointerdown',skip,true);removeEventListener('keydown',skip,true)};
+  const bail=why=>{if(why)console.warn('intro skipped:',why);if(introFxOn&&keepIntroFx()){introFxOn=false;applyFx(false,.4)}introHold=false;const e=$('#intro');if(e)e.remove();const c=$('#introDisc');if(c)c.remove();removeEventListener('pointerdown',skip,true);removeEventListener('keydown',skip,true)};
   setTimeout(()=>{if($('#intro')&&!el.dataset.waitTap)bail('timeout')},16000);
   (async()=>{try{
     const logo=$('#introLogo');logo.innerHTML=SIGIL('i');
@@ -1685,17 +1686,17 @@ function runIntro(){
       clone.querySelector('.vinyl')?.classList.add('out');document.body.appendChild(clone);void clone.offsetWidth;clone.classList.add('on')}
     // music starts quiet and muffled, like hearing it from outside the club
     const g=await audioGraph();const target=Math.round(store.get('vol',80))/100;
-    if(g){const bfx=store.get('bootFx','normal');if(bfx!=='normal'&&bfx!=='wall'){introOverlay=bfx==='intro'||!FX_PRESETS[bfx]?INTRO_FX:{...FX_DEFAULT,...FX_PRESETS[bfx]};introFxOn=true}applyFx(true);const t=g.ctx.currentTime;
-      if(bfx==='wall'){g.lp.frequency.setValueAtTime(380,t);g.g.gain.setValueAtTime(0,t);g.g.gain.linearRampToValueAtTime(.32,t+1.4)}else{g.lp.frequency.setValueAtTime(20000,t);g.g.gain.setValueAtTime(0,t);g.g.gain.linearRampToValueAtTime(1,t+1.2)}audio.volume=target}
+    if(g){let bfx=store.get('bootFx','normal');if(bfx==='wall')bfx='normal';introHold=true;if(bfx!=='normal'){introOverlay=bfx==='intro'||!FX_PRESETS[bfx]?INTRO_FX:{...FX_DEFAULT,...FX_PRESETS[bfx]};introFxOn=true}applyFx(true);const t=g.ctx.currentTime;
+      g.lp.frequency.setValueAtTime(20000,t);g.g.gain.setValueAtTime(0,t);g.g.gain.linearRampToValueAtTime(1,t+1.2);audio.volume=target}
     else audio.volume=target*.25;
-    await startupPlay(true);
+    await startupPlay(true);introHold=false;
     if(clone&&!audio.paused)clone.querySelector('.vinyl')?.classList.add('spin');
     await wait(skipped?0:3000);
     // circle opens from under the record and reveals everything; the sound opens up with it
     const dur=skipped?650:1900,R=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))+20;
     if(g){const t=g.ctx.currentTime;g.lp.frequency.cancelScheduledValues(t);g.lp.frequency.setValueAtTime(g.lp.frequency.value,t);g.lp.frequency.exponentialRampToValueAtTime(20000,t+dur/1000);
       g.g.gain.cancelScheduledValues(t);g.g.gain.setValueAtTime(g.g.gain.value,t);g.g.gain.linearRampToValueAtTime(1,t+dur/1000);
-      const kept=keepIntroFx();introFxOn=false;applyFx(false,kept?.2:dur/3000,true);const from=audio.playbackRate||1;clearInterval(wowT);rampRate(from,effFx().rate||1,dur,()=>applyRate())}
+      if(keepIntroFx())introFxOn=false;applyFx(false,.2,true);const from=audio.playbackRate||1;clearInterval(wowT);rampRate(from,effFx().rate||1,dur,()=>applyRate())}
     else{const v0=audio.volume;const t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/dur);audio.volume=v0+(target-v0)*k;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
     const t0=performance.now();
     await new Promise(res=>{const step=()=>{const k=Math.min(1,(performance.now()-t0)/dur),r=R*easeIO(k);
