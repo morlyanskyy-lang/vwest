@@ -943,7 +943,7 @@ function stageHtml(){
     ${IS_PHONE?pcarHtml(al):stripHtml(al)}</div>`}
 function stripHtml(al){
   const lastBy={};for(const s of S.songs)if(s.albumId)lastBy[s.albumId]=Math.max(lastBy[s.albumId]||0,s.last||0);
-  const albums=[...S.albums].sort((a,b)=>(lastBy[b.id]||0)-(lastBy[a.id]||0)||b.added-a.added);
+  const albums=[...S.albums].sort((a,b)=>b.added-a.added);
   const liked=S.songs.filter(s=>s.liked).length;
   const items=[`<div class="stile" tabindex="0" data-go="liked"><div class="art special">${I.heart}</div><div class="sn"><div class="t1">Liked songs</div><div class="t2">${plural(liked,'song')}</div></div></div>`,
     `<div class="stile" tabindex="0" data-act="shufflelib"><div class="art special">${I.shuf}</div><div class="sn"><div class="t1">Shuffle</div><div class="t2">Whole library · ${plural(S.songs.length,'song')}</div></div></div>`,
@@ -1035,20 +1035,20 @@ function layoutWheel(noAnim){const tr=$('#strack');if(!tr)return;const kids=[...
 let wheelT;
 function wheelStep(dir){const tr=$('#strack');if(!tr)return;const N=tr.children.length;S.wheel=(((S.wheel||0)+dir)%N+N)%N;layoutWheel();
   const c=tr.children[S.wheel];if(isKbd())c.focus({preventScroll:true});
-  clearTimeout(wheelT);wheelT=setTimeout(()=>{const id=c.dataset.home;if(id&&id!==S.homeAlbum){S.homeAlbum=id;S.homePinned=true;S.feat=null;const kb=isKbd();render();if(kb)$('.stile.center')?.focus({preventScroll:true})}},480)}
+  clearTimeout(wheelT);wheelT=setTimeout(()=>{const id=c.dataset.home;if(!id)return;const playingIt=cur()&&cur().albumId===id&&!audio.paused;if(id===S.homeAlbum&&playingIt)return;const kb=isKbd();if(id!==S.homeAlbum){S.homeAlbum=id;S.homePinned=true;S.feat=null;render()}ACT.playfeat();if(kb)$('.stile.center')?.focus({preventScroll:true})},480)}
 function tileAction(el){if(el.dataset.home){selectHome(el.dataset.home);ACT.playfeat()}else if(el.dataset.go){go({type:el.dataset.go})}else if(el.dataset.act&&ACT[el.dataset.act])ACT[el.dataset.act]()}
 function wheelClick(el){const kids=[...el.parentNode.children],i=kids.indexOf(el);
   if(i===S.wheel)return tileAction(el);
   clearTimeout(wheelT);S.wheel=i;layoutWheel();setTimeout(()=>tileAction(el),450)}
 function pcarHtml(al){const lastBy={};for(const s of S.songs)if(s.albumId)lastBy[s.albumId]=Math.max(lastBy[s.albumId]||0,s.last||0);
-  const albums=[...S.albums].sort((a,b)=>(lastBy[b.id]||0)-(lastBy[a.id]||0)||b.added-a.added);
+  const albums=[...S.albums].sort((a,b)=>b.added-a.added);
   return `<div class="pcar" id="pcar">${albums.map(a=>`<div class="pal ${al&&a.id===al.id?'sel':''}" data-pal="${a.id}">${art(a.cover,a.title)}<p ${fst(a)}>${esc(a.title)}</p></div>`).join('')}</div>`}
 const PER=5;
 function setStripPage(p){const tr=$('#strack');if(!tr)return;const n=tr.children.length,pages=Math.max(1,Math.ceil(n/PER));p=Math.max(0,Math.min(pages-1,p));S.stripPage=p;
   tr.style.transform=`translateX(calc(-${p*100}% - ${p*14}px))`;[...tr.children].forEach((k,i)=>{const v=k.querySelector('video');if(!v)return;if(Math.floor(i/PER)===p)v.play().catch(()=>{});else v.pause()});const [a,b]=document.querySelectorAll('.sarr');if(a){a.disabled=p===0;b.disabled=p>=pages-1}}
 function afterStage(){const pc=$('#pcar');if(pc){const s=pc.querySelector('.pal.sel');if(s)pc.scrollLeft=s.offsetLeft-(pc.clientWidth-s.offsetWidth)/2;const v=$('#vinyl');if(v)requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.add('out')));updateSpin();adaptStage();return}const tr=$('#strack');if(!tr)return;const kids=[...tr.children];const si=kids.findIndex(k=>k.classList.contains('sel'));
   if(S.wheelFrom!=null){const to=S.wheel;S.wheel=S.wheelFrom;S.wheelFrom=null;layoutWheel(true);S.wheel=to;requestAnimationFrame(()=>layoutWheel())}
-  else{if(S.wheel==null||!S.homePinned&&si>=0)S.wheel=si>=0?si:null;layoutWheel(true)}
+  else{if(si>=0)S.wheel=si;layoutWheel(true)}
   const v=$('#vinyl');if(v)requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.add('out')));updateSpin();adaptStage()}
 function selectHome(id){S.homeAlbum=id;S.homePinned=true;S.feat=null;const kb=isKbd();render();if(kb)$(`.stile[data-home="${id}"]`)?.focus({preventScroll:true})}
 function updateSpin(){const v=$('#vinyl');if(!v)return;const s=cur();v.classList.toggle('spin',!audio.paused&&!!s&&!!S.homeAlbum&&s.albumId===S.homeAlbum)}
