@@ -512,6 +512,19 @@ body.zen .bar .cb,body.zen .bar #tCur,body.zen .bar #tDur{text-shadow:0 1px 8px 
 .frow input[type=range]{flex:1;min-width:0}
 .frow select{background:#000;border:1px solid #2a2a2a;color:#eee;padding:4px 6px;font:inherit;font-size:11px}
 .fxv{font-size:11px;width:38px;text-align:right;color:#aaa;font-weight:600}
+
+/* ===== Customize page ===== */
+.custpage section{max-width:660px;margin-bottom:22px}
+.custpage h2{margin-top:22px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid #222;margin:8px 0;cursor:pointer;background:rgba(255,255,255,.02)}
+.opt:hover{border-color:#444}.opt input{accent-color:var(--accent);margin-top:3px;width:16px;height:16px}
+.opt b{display:block;font-size:14px}.opt small,.crow small{display:block;color:#888;font-size:12px;margin-top:3px}
+.crow{display:flex;align-items:center;gap:12px;padding:10px 0;flex-wrap:wrap}.crow[hidden]{display:none}
+.crow>span{font-weight:600;font-size:13px;min-width:180px}
+.custpage select.inp{max-width:480px;width:auto;flex:1}
+.custpage .sw-row{border-top:0;padding:10px 0}
+select.inp,select.inp option{color:#eee;background:#0a0a0a}
+select.inp{padding:9px 10px;font-size:13px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -904,6 +917,22 @@ function homeHero(){
     <div class="actions"><button class="bigplay" data-act="playfeat" title="Play">${I.play}</button>${sal?`<button class="btn" data-act="openfeat">Open album</button>`:''}${pool.length>1?`<button class="btn" data-act="rerollfeat">${I.shuf} Another song</button>`:''}</div></div></div></div>`}
 
 const VIEWS={
+  custom(){const b=bootCfg();const songs=[...S.songs].sort((x,y)=>cmp(albumOf(x)?.title,albumOf(y)?.title)||sortTrack(x,y));
+    const opts=songs.map(s=>`<option value="${s.id}" ${b.songId===s.id?'selected':''}>${esc(s.title)} — ${esc(artistName(s.artistId))}${albumOf(s)?' · '+esc(albumOf(s).title):''}</option>`).join('');
+    const fxOpts=[['intro','Surreal intro (reverb that fades away)'],['normal','My normal sound'],...Object.keys(FX_PRESETS).filter(k=>k!=='off').map(k=>[k,FX_NAMES[k]])];
+    return `<div class="pad custpage"><h1>Customize your experience</h1>
+      <section><h2>When Vwest opens, play…</h2>
+        <label class="opt"><input type="radio" name="bmode" value="random" ${b.mode!=='song'?'checked':''}><span><b>A random song</b><small>From the album you played last.</small></span></label>
+        <label class="opt"><input type="radio" name="bmode" value="song" ${b.mode==='song'?'checked':''}><span><b>A specific song</b><small>The same song every time you open Vwest.</small></span></label>
+        <div class="crow" id="bSongRow" ${b.mode==='song'?'':'hidden'}><select class="inp" id="bSong">${opts||'<option value="">Add some music first</option>'}</select></div>
+        <div class="crow"><span>Start the song at</span><input class="inp" id="bStart" value="${fmt(b.startAt)}" style="width:90px" autocomplete="off"><small>e.g. 0:55 · use 0:00 for the beginning. Songs shorter than this start from the beginning.</small></div>
+      </section>
+      <section><h2>The intro</h2>
+        <label class="sw-row"><span><b>Play the intro</b><small>Logo, the record fading in, then the circle opening.</small></span><input type="checkbox" id="bIntro" ${store.get('intro',true)?'checked':''}><i class="tog"></i></label>
+        <div class="crow pconly"><span>Sound during the intro</span><select class="inp" id="bFx">${fxOpts.map(([k,l])=>`<option value="${k}" ${b.fx===k?'selected':''}>${l}</option>`).join('')}</select></div>
+        <div class="small pconly">When the intro finishes, the sound melts back into your normal sound from Settings.</div>
+      </section>
+      <div class="actions"><button class="btn pri" data-act="replayintro">Replay the intro now</button></div></div>`},
   home(){return stageHtml()},
   songs(){const list=[...S.songs].sort((a,b)=>b.added-a.added);S.cur=list.map(s=>s.id);
     return `<div class="pad"><h1>All songs <span class="t2" style="font-size:14px;letter-spacing:0;text-transform:none">${plural(list.length,'song')} · ${fmtLong(totalDur(list))}</span></h1><div class="actions" style="padding-top:0">${list.length?playBtns():''}<button class="btn" data-act="addfiles">${I.upload} Add songs</button>${IS_IOS?'':'<button class="btn" data-act="addfolder">Add a folder</button>'}</div>${songTable(list,{empty:'No songs yet. Add some!'})}</div>`},
@@ -937,9 +966,9 @@ const VIEWS={
     if(!songs.length&&!albums.length&&!artists.length&&!pls.length)return `<div class="pad"><h1>No results for “${esc(S.q)}”</h1><p class="t2">Check the spelling or try fewer words.</p></div>`;
     return `<div class="pad"><h1>Results for “${esc(S.q)}”</h1></div>${albums.length?`<h2 class="pad">Albums</h2><div class="shelf">${albums.map(albumCard).join('')}</div>`:''}${artists.length?`<h2 class="pad">Artists</h2><div class="shelf">${artists.map(artistCard).join('')}</div>`:''}${pls.length?`<h2 class="pad">Playlists</h2><div class="shelf">${pls.map(plCard).join('')}</div>`:''}${songs.length?`<h2 class="pad">Songs</h2><div class="pad">${songTable(songs.slice(0,60))}</div>`:''}`}
 };
-const TABS=[['home','Home'],['albums','Albums'],['artists','Artists'],['playlists','Playlists'],['songs','Songs'],['liked','Liked']];
+const TABS=[['home','Home'],['albums','Albums'],['artists','Artists'],['playlists','Playlists'],['songs','Songs'],['liked','Liked'],['custom','Customize']];
 const tabOf=t=>({album:'albums',artist:'artists',playlist:'playlists'}[t]||t);
-const PTABS=[['home','Home','home'],['albums','Albums','disc'],['songs','Songs','music'],['liked','Liked','heart'],['playlists','Lists','list']];
+const PTABS=[['home','Home','home'],['albums','Albums','disc'],['songs','Songs','music'],['liked','Liked','heart'],['playlists','Lists','list'],['custom','You','sliders']];
 function renderTabs(){const on=tabOf(S.view.type);if(S.view.type!=='home'&&zenAuto)setZen(false);document.body.classList.toggle('onhome',S.view.type==='home');
   if(IS_PHONE)$('#ptabs').innerHTML=PTABS.map(([k,l,i])=>`<button class="${on===k?'on':''}" data-go="${k}">${I[i]}${l}</button>`).join('');$('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${on===k?'on':''}" data-go="${k}">${l}</button>`).join('')}
 function renderSide(){renderTabs()}
@@ -1293,6 +1322,7 @@ function moveToAlbum(s){const opts=[...S.albums].sort((a,b)=>cmp(a.title,b.title
 /* ---------- actions ---------- */
 const view=()=>S.view;
 const ACT={
+  replayintro:()=>{store.set('intro',true);location.reload()},
   exportalbum:()=>{const al=byId(S.albums,S.view.id);if(al)exportAlbum(al)},
   importalbum:()=>pickAlbumFiles(),
   playfeat:()=>{const s=byId(S.songs,S.feat&&S.feat.songId);if(!s)return;const al=byId(S.albums,S.homeAlbum);const ids=(al?albumSongs(al.id):S.songs).map(x=>x.id);playList(ids,Math.max(0,ids.indexOf(s.id)))},
@@ -1459,6 +1489,15 @@ $('#sndBox').addEventListener('input',e=>{const el=e.target.closest('[data-fx]')
   if(k==='rate')$('#fxRateV').textContent=Math.round(FX.rate*100)+'%';
   store.set('fx',FX);applyFx();const m=fxPresetMatch(FX);$('#fxPresets').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.preset===m))});
 $('#sndBox').addEventListener('click',e=>{const b=e.target.closest('[data-preset]');if(!b)return;FX={...FX_DEFAULT,dream:FX.dream,...FX_PRESETS[b.dataset.preset]};store.set('fx',FX);applyFx();drawSound();toast(b.dataset.preset==='off'?'Sound back to normal':'Sound: '+FX_NAMES[b.dataset.preset])});
+
+/* ---------- Customize page: save choices as you change them ---------- */
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('.custpage'))return;const b=bootCfg();
+  if(t.name==='bmode'){b.mode=t.value;if(b.mode==='song'&&!b.songId&&$('#bSong'))b.songId=$('#bSong').value||null;$('#bSongRow').hidden=b.mode!=='song'}
+  else if(t.id==='bSong')b.songId=t.value||null;
+  else if(t.id==='bStart'){const v=parseT(t.value);if(v==null){toast('Type a time like 0:55');t.value=fmt(b.startAt);return}b.startAt=v;t.value=fmt(v)}
+  else if(t.id==='bIntro'){store.set('intro',t.checked);toast(t.checked?'Intro on':'Intro off');return}
+  else if(t.id==='bFx')b.fx=t.value;
+  store.set('boot',b);toast('Saved')});
 /* ---------- own window controls (Vwest draws its own title bar) ---------- */
 const winCmd=a=>fetch('/__win?a='+a,{cache:'no-store',keepalive:true}).catch(()=>{});
 if(IS_DESKTOP)fetch('/__native',{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t==='1'){document.body.classList.add('native');sendState();cmdLoop()}}).catch(()=>{});
@@ -1472,16 +1511,16 @@ $('#main').addEventListener('scroll',()=>document.querySelector('.topbar').class
 const FX_DEFAULT={room:'hall',reverb:0,club:0,under:false,orbit:false,orbitSpeed:.12,width:1,rate:1,vinyl:false,echo:0,lofi:false,bass:0,dream:true};
 const FX_PRESETS={
   off:{},
-  surreal:{room:'cathedral',reverb:.28,width:1.5,rate:.85},
+  surreal:{room:'cathedral',reverb:.18,width:1.5,rate:.85},
   club:{club:.75,room:'room',reverb:.18,bass:5},
   under:{under:true,room:'cave',reverb:.32},
   concert:{room:'hall',reverb:.35,width:1.3}};
 const FX_NAMES={off:'Off',surreal:'Surreal',club:'Club next door',under:'Underwater',concert:'Concert hall'};
 const INTRO_FX={room:'cathedral',reverb:.42,width:1.5,rate:.9};
 let FX={...FX_DEFAULT,...store.get('fx',{}),orbit:false,echo:0,vinyl:false,dream:false};
-let EN=null,AG=null,introFxOn=false;
+let EN=null,AG=null,introFxOn=false,introOverlay=null;
 const FX_GONE={orbit:false,echo:0,vinyl:false,dream:false};
-function effFx(){const s=cur(),al=s&&albumOf(s);let f=al&&al.fx?{...FX_DEFAULT,...al.fx}:FX;f={...f,...FX_GONE};if(introFxOn)f={...f,...INTRO_FX};return f}
+function effFx(){const s=cur(),al=s&&albumOf(s);let f=al&&al.fx?{...FX_DEFAULT,...al.fx}:FX;f={...f,...FX_GONE};if(introFxOn)f={...f,...(introOverlay||INTRO_FX)};return f}
 function makeImpulse(ctx,room){
   const R={room:[1,3.4,.012,.5],hall:[2.8,2.5,.025,.55],cathedral:[6,1.7,.035,.45],cave:[3.6,2.1,.06,.28]}[room]||[2.8,2.5,.025,.55];
   const [len,decay,pre,bright]=R,sr=ctx.sampleRate,n=Math.floor(sr*len),buf=ctx.createBuffer(2,n,sr);
@@ -1588,7 +1627,7 @@ function runIntro(){
       clone.querySelector('.vinyl')?.classList.add('out');document.body.appendChild(clone);void clone.offsetWidth;clone.classList.add('on')}
     // music starts quiet and muffled, like hearing it from outside the club
     const g=await audioGraph();const target=Math.round(store.get('vol',80))/100;
-    if(g){introFxOn=true;applyFx(true);const t=g.ctx.currentTime;g.lp.frequency.setValueAtTime(1300,t);g.g.gain.setValueAtTime(0,t);g.g.gain.linearRampToValueAtTime(.9,t+1.2);audio.volume=target}
+    if(g){const bfx=bootCfg().fx;if(bfx!=='normal'){introOverlay=bfx==='intro'||!FX_PRESETS[bfx]?INTRO_FX:{...FX_DEFAULT,...FX_PRESETS[bfx]};introFxOn=true}applyFx(true);const t=g.ctx.currentTime;g.lp.frequency.setValueAtTime(20000,t);g.g.gain.setValueAtTime(0,t);g.g.gain.linearRampToValueAtTime(.9,t+1.2);audio.volume=target}
     else audio.volume=target*.25;
     await startupPlay(true);
     if(clone&&!audio.paused)clone.querySelector('.vinyl')?.classList.add('spin');
@@ -1605,11 +1644,15 @@ function runIntro(){
       if(k<1)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
     el.remove();clone&&clone.remove();removeEventListener('pointerdown',skip,true);removeEventListener('keydown',skip,true)}catch(err){showError('Intro problem: '+(err&&err.message||err));bail('error')}})();
   return {on:true}}
+const BOOT_DEFAULT={mode:'random',songId:null,startAt:55,fx:'intro'};
+const bootCfg=()=>({...BOOT_DEFAULT,...store.get('boot',{})});
+function bootSong(){const b=bootCfg();if(b.mode==='song'){const s=byId(S.songs,b.songId);if(s)return s}return null}
+const parseT=v=>{const m=String(v).trim().match(/^(\d+)(?::(\d{1,2}))?$/);if(!m)return null;return m[2]!=null?(+m[1])*60+(+m[2]):+m[1]};
 async function startupPlay(fromIntro){
   if(!S.songs.length||S.view.type!=='home')return;
   if(!fromIntro)audio.volume=Math.round(store.get('vol',80))/100;
-  if(fromIntro)P.seekOnLoad=55;
-  ACT.playfeat();await sleep(250);
+  const bc=bootCfg(),bs=bootSong();P.seekOnLoad=bc.startAt>0?bc.startAt:null;
+  if(bs){const ids=bs.albumId?albumSongs(bs.albumId).map(x=>x.id):[bs.id];S.feat={albumId:bs.albumId||null,songId:bs.id};playList(ids,Math.max(0,ids.indexOf(bs.id)))}else ACT.playfeat();await sleep(250);
   if(!audio.paused){if(!fromIntro)fadeInVolume(audio.volume);return}
   const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(AG)AG.ctx.resume();if(audio.paused)audio.play().catch(()=>{})};
   addEventListener('pointerdown',go,true);addEventListener('keydown',go,true);toast(IS_PHONE?'Tap anywhere to start the music':'Click anywhere to start the music')}
@@ -1650,6 +1693,7 @@ if(IS_DESKTOP){const ping=()=>fetch('/__alive',{cache:'no-store'}).catch(()=>{})
   S.loading=false;
   const q=store.get('queue',null);
   if(q&&q.q){P.queue=q.q.filter(id=>byId(S.songs,id));P.i=Math.min(q.i,P.queue.length-1)}
+  {const bs=bootSong();if(bs&&bs.albumId){S.homeAlbum=bs.albumId;S.homePinned=true;S.feat={albumId:bs.albumId,songId:bs.id}}}
   if(!(P.i>=0&&P.queue.length)){const al=lastAlbum();const ids=al?albumSongs(al.id).map(s=>s.id):[];if(ids.length){P.queue=ids;P.i=0}}
   try{if(P.i>=0&&P.queue.length)await loadCur(false);await applyTheme(true)}catch(e){console.error(e)}
   render();libReadyRes();setTimeout(warmMedia,1500);
