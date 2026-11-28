@@ -702,6 +702,10 @@ body.lightbg .topbar{background:none!important}
 body.lightbg .tab,body.lightbg .brand,body.lightbg .clock,body.lightbg .topright .icon-btn,body.lightbg .winctl button{color:#2a2a2a!important;text-shadow:none!important}
 body.lightbg .tab.on{color:#000!important}body.lightbg .tab.on,body.lightbg .tab:hover{border-bottom-color:#111}
 body.lightbg .search{background:rgba(255,255,255,.35);border-color:rgba(0,0,0,.25);color:#111}body.lightbg .search::placeholder{color:#555}
+
+/* calmer Play/primary glow so light album colours (white, grey) never look bright */
+.btn.pri,.bigplay{border-color:color-mix(in srgb,var(--accent) 55%,#3a3a3a)!important;box-shadow:0 0 10px color-mix(in srgb,var(--accent) 22%,transparent)!important}
+.btn.pri:hover,.bigplay:hover{background:color-mix(in srgb,var(--accent) 12%,rgba(14,14,14,.6))!important;box-shadow:0 0 14px color-mix(in srgb,var(--accent) 32%,transparent)!important}
 </style>
 </head>
 <body>
