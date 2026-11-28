@@ -1703,23 +1703,23 @@ function visLayout(){const n=VIS.list.length,s=cur();VIS.sel=Math.max(0,Math.min
 function visStep(d){const n=VIS.list.length;const to=Math.max(0,Math.min(n-1,VIS.sel+d));if(to===VIS.sel)return;VIS.sel=to;visLayout();visQueuePlay()}
 function visQueuePlay(){clearTimeout(visT);visT=setTimeout(()=>{visT=null;const x=VIS.list[VIS.sel];if(!x||(cur()&&cur().id===x.id))return;
   const ids=VIS.list.map(y=>y.id);if(P.queue.join(',')===ids.join(',')&&!P.shuffle){P.i=ids.indexOf(x.id);loadCur(true)}else playList(ids,VIS.sel)},450)}
-function visWave(){const cv=$('#vWave'),tr=$('#vTrack');if(!cv||!tr)return;const vc=tr.offsetWidth,pad=Math.round(vc*.2),W=vc+pad*2,dpr=devicePixelRatio||1;
+function visWave(){const cv=$('#vWave'),tr=$('#vTrack');if(!cv||!tr)return;const vc=tr.offsetWidth,gap=Math.round(vc*.11),amp=vc*.075,pad=gap+Math.ceil(amp)+8,W=vc+pad*2,dpr=devicePixelRatio||1;
   if(cv._w!==W||cv._d!==dpr){cv._w=W;cv._d=dpr;cv.width=W*dpr;cv.height=W*dpr;cv.style.width=cv.style.height=W+'px'}
   cv.style.left=(tr.offsetLeft-pad)+'px';cv.style.top=(tr.offsetTop-pad)+'px';
   const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,W);
   const on=EN&&EN.an&&!audio.paused,fb=on?(VIS.fb||(VIS.fb=new Uint8Array(EN.an.frequencyBinCount))):null;if(on)EN.an.getByteFrequencyData(fb);
-  const per=32,N=per*4,sm=VIS.bs||(VIS.bs=new Float32Array(N)),g=6,s=vc+g*2,x0=pad-g,y0=pad-g,maxL=pad*.92;
-  // each side shows the full spectrum (lows in the middle, highs toward the corners), so frequencies run all the way round
-  for(let i=0;i<N;i++){const f=((i%per)+.5)/per,m=Math.abs(2*f-1),bin=1+Math.floor(Math.pow(m,1.7)*150);
-    let v=on?(fb[bin]+(fb[bin+1]||0))/510:0;v=Math.max(0,v-.08)/.92;v=Math.pow(v,1.35);sm[i]=v>sm[i]?sm[i]*.35+v*.65:sm[i]*.82+v*.18}
+  // each frequency band drives one ripple that runs around the outline; louder band = taller ripple
+  const B=[[1,3,16,1.2],[3,7,22,-1.6],[7,14,30,2],[14,28,40,-2.5],[28,56,52,3],[56,110,68,-3.6],[110,200,88,4.2]],t=performance.now()/1000;
+  const A=VIS.wa||(VIS.wa=new Float32Array(B.length));let tot=0;
+  B.forEach(([lo,hi],k)=>{let e=0;if(on){for(let i=lo;i<hi;i++)e+=fb[i];e=e/(hi-lo)/255}e=Math.max(0,e-.1)/.9;e=Math.pow(e,1.4);A[k]=e>A[k]?A[k]*.3+e*.7:A[k]*.8+e*.2;tot+=A[k]});
+  const N=480,sm=VIS.ws2||(VIS.ws2=new Float32Array(N)),norm=Math.max(1,tot*.9);
+  for(let i=0;i<N;i++){const u=i/N*Math.PI*2;let d=0;B.forEach(([,,n,sp],k)=>{d+=A[k]*Math.sin(u*n+t*sp*2+k*1.7)});sm[i]=Math.max(-1,Math.min(1,d/norm*Math.min(1,tot*.7)*.8))}
+  const s=vc+gap*2,x0=pad-gap,y0=pad-gap,P=s*4;
+  const at=d=>{const k=Math.floor(d/s)%4,f=d-Math.floor(d/s)*s;return k===0?[x0+f,y0,0,-1]:k===1?[x0+s,y0+f,1,0]:k===2?[x0+s-f,y0+s,0,1]:[x0,y0+s-f,-1,0]};
   const acc=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#fff';
-  c.lineWidth=1.5;c.strokeStyle='rgba(255,255,255,.8)';c.strokeRect(x0,y0,s,s);
-  const bw=Math.max(2,s/per*.55);c.lineCap='butt';c.shadowColor=acc;c.shadowBlur=8+(VIS.lv||0)*16;
-  for(let i=0;i<N;i++){const side=Math.floor(i/per),f=((i%per)+.5)/per,len=2+sm[i]*maxL;let x,y,nx,ny;
-    if(side===0){x=x0+f*s;y=y0;nx=0;ny=-1}else if(side===1){x=x0+s;y=y0+f*s;nx=1;ny=0}else if(side===2){x=x0+s-f*s;y=y0+s;nx=0;ny=1}else{x=x0;y=y0+s-f*s;nx=-1;ny=0}
-    c.globalAlpha=.55+sm[i]*.45;c.strokeStyle=sm[i]>.6?'#fff':`color-mix(in srgb, ${acc} ${Math.round(40-sm[i]*40)}%, #fff)`;c.lineWidth=bw;
-    c.beginPath();c.moveTo(x+nx*3,y+ny*3);c.lineTo(x+nx*(3+len),y+ny*(3+len));c.stroke()}
-  c.globalAlpha=1;c.shadowBlur=0}
+  c.lineJoin='round';c.lineCap='round';c.strokeStyle='#fff';c.lineWidth=1.6;c.shadowColor=acc;c.shadowBlur=4+(VIS.lv||0)*14;c.beginPath();
+  for(let i=0;i<=N;i++){const ii=i%N,[x,y,nx,ny]=at(ii/N*P),d=sm[ii]*amp;i?c.lineTo(x+nx*d,y+ny*d):c.moveTo(x+nx*d,y+ny*d)}
+  c.closePath();c.stroke();c.shadowBlur=0}
 function visLoop(){if(!VIS.open)return;const v=$('#vis');v.classList.toggle('playing',!audio.paused);$('#vVinyl').classList.add('spin');
   let lv=0;if(EN&&EN.an&&!audio.paused){const a=EN.an,buf=VIS.buf||(VIS.buf=new Uint8Array(a.frequencyBinCount));a.getByteFrequencyData(buf);let sum=0;for(let i=1;i<10;i++)sum+=buf[i];lv=Math.max(0,(sum/9/255-.35)/.65)}
   VIS.lv=(VIS.lv||0)*.75+lv*.25;visWave();$('#vDeck').style.setProperty('--lv',VIS.lv.toFixed(3));
