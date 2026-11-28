@@ -630,7 +630,7 @@ body.vison .topbar{background:transparent!important}
 <div id="intro"><div class="ilogo" id="introLogo"></div></div>
 <div id="vis" hidden>
   <div class="vbg" id="vBg"></div><div class="vvig"></div>
-  <div class="vcar" id="vCar"><div class="vtrack" id="vTrack"></div><canvas class="vwave" id="vWave"></canvas>
+  <div class="vcar" id="vCar"><div class="vtrack" id="vTrack"></div>
     <button class="varr l" id="vL" title="Previous song"></button><button class="varr r" id="vR" title="Next song"></button></div>
   <div class="vname" id="vName"><b id="vTitle"></b><small id="vArtist"></small>
     <div class="vprog" id="vProg"><i id="vProgI"></i></div><div class="vtime"><span id="vCurT">0:00</span><span id="vDurT">0:00</span></div>
@@ -1677,7 +1677,8 @@ function drawTimeline(){const tl=$('#bTl');if(!tl)return;const s=byId(S.songs,bo
 /* ---------- Visualiser: now-playing screen ---------- */
 let visT=null,visDrag=null;
 function visContext(){const s=cur();if(!s)return {key:'none',list:[]};const al=albumOf(s);
-  if(al&&(albumSongs(al.id).length>1||P.queue.length<2))return {key:'al:'+al.id,al,list:albumSongs(al.id)};
+  const lq=P.libQ&&P.libQ.size===P.queue.length&&P.queue.every(id=>P.libQ.has(id));
+  if(al&&!lq&&(albumSongs(al.id).length>1||P.queue.length<2))return {key:'al:'+al.id,al,list:albumSongs(al.id)};
   const q=P.queue.map(id=>byId(S.songs,id)).filter(Boolean);return {key:'q:'+P.queue.join(','),al:null,list:q.length?q:[s]}}
 function openVis(){if(IS_PHONE)return;const v=$('#vis');if(VIS.open)return;VIS.open=true;VIS.pp=null;$('#back').disabled=false;VIS.key=null;VIS.lastAl=undefined;v.hidden=false;document.body.classList.add('vison');
   if(document.body.classList.contains('zen'))setZen(false);renderTabs();visSync();requestAnimationFrame(()=>v.classList.add('show'));visLoop()}
@@ -1703,26 +1704,9 @@ function visLayout(){const n=VIS.list.length,s=cur();VIS.sel=Math.max(0,Math.min
 function visStep(d){const n=VIS.list.length;const to=Math.max(0,Math.min(n-1,VIS.sel+d));if(to===VIS.sel)return;VIS.sel=to;visLayout();visQueuePlay()}
 function visQueuePlay(){clearTimeout(visT);visT=setTimeout(()=>{visT=null;const x=VIS.list[VIS.sel];if(!x||(cur()&&cur().id===x.id))return;
   const ids=VIS.list.map(y=>y.id);if(P.queue.join(',')===ids.join(',')&&!P.shuffle){P.i=ids.indexOf(x.id);loadCur(true)}else playList(ids,VIS.sel)},450)}
-function visWave(){const cv=$('#vWave'),tr=$('#vTrack');if(!cv||!tr)return;const vc=tr.offsetWidth,gap=Math.round(vc*.11),amp=vc*.075,pad=gap+Math.ceil(amp)+8,W=vc+pad*2,dpr=devicePixelRatio||1;
-  if(cv._w!==W||cv._d!==dpr){cv._w=W;cv._d=dpr;cv.width=W*dpr;cv.height=W*dpr;cv.style.width=cv.style.height=W+'px'}
-  cv.style.left=(tr.offsetLeft-pad)+'px';cv.style.top=(tr.offsetTop-pad)+'px';
-  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,W);
-  const on=EN&&EN.an&&!audio.paused,fb=on?(VIS.fb||(VIS.fb=new Uint8Array(EN.an.frequencyBinCount))):null;if(on)EN.an.getByteFrequencyData(fb);
-  // each frequency band drives one ripple that runs around the outline; louder band = taller ripple
-  const B=[[1,3,16,1.2],[3,7,22,-1.6],[7,14,30,2],[14,28,40,-2.5],[28,56,52,3],[56,110,68,-3.6],[110,200,88,4.2]],t=performance.now()/1000;
-  const A=VIS.wa||(VIS.wa=new Float32Array(B.length));let tot=0;
-  B.forEach(([lo,hi],k)=>{let e=0;if(on){for(let i=lo;i<hi;i++)e+=fb[i];e=e/(hi-lo)/255}e=Math.max(0,e-.1)/.9;e=Math.pow(e,1.4);A[k]=e>A[k]?A[k]*.3+e*.7:A[k]*.8+e*.2;tot+=A[k]});
-  const N=480,sm=VIS.ws2||(VIS.ws2=new Float32Array(N)),norm=Math.max(1,tot*.9);
-  for(let i=0;i<N;i++){const u=i/N*Math.PI*2;let d=0;B.forEach(([,,n,sp],k)=>{d+=A[k]*Math.sin(u*n+t*sp*2+k*1.7)});sm[i]=Math.max(-1,Math.min(1,d/norm*Math.min(1,tot*.7)*.8))}
-  const s=vc+gap*2,x0=pad-gap,y0=pad-gap,P=s*4;
-  const at=d=>{const k=Math.floor(d/s)%4,f=d-Math.floor(d/s)*s;return k===0?[x0+f,y0,0,-1]:k===1?[x0+s,y0+f,1,0]:k===2?[x0+s-f,y0+s,0,1]:[x0,y0+s-f,-1,0]};
-  const acc=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#fff';
-  c.lineJoin='round';c.lineCap='round';c.strokeStyle='#fff';c.lineWidth=1.6;c.shadowColor=acc;c.shadowBlur=4+(VIS.lv||0)*14;c.beginPath();
-  for(let i=0;i<=N;i++){const ii=i%N,[x,y,nx,ny]=at(ii/N*P),d=sm[ii]*amp;i?c.lineTo(x+nx*d,y+ny*d):c.moveTo(x+nx*d,y+ny*d)}
-  c.closePath();c.stroke();c.shadowBlur=0}
 function visLoop(){if(!VIS.open)return;const v=$('#vis');v.classList.toggle('playing',!audio.paused);$('#vVinyl').classList.add('spin');
   let lv=0;if(EN&&EN.an&&!audio.paused){const a=EN.an,buf=VIS.buf||(VIS.buf=new Uint8Array(a.frequencyBinCount));a.getByteFrequencyData(buf);let sum=0;for(let i=1;i<10;i++)sum+=buf[i];lv=Math.max(0,(sum/9/255-.35)/.65)}
-  VIS.lv=(VIS.lv||0)*.75+lv*.25;visWave();$('#vDeck').style.setProperty('--lv',VIS.lv.toFixed(3));
+  VIS.lv=(VIS.lv||0)*.75+lv*.25;$('#vDeck').style.setProperty('--lv',VIS.lv.toFixed(3));
   const vv=audio.volume;$('#vKnob i').style.transform=`rotate(${-135+vv*270}deg)`;$('#vVolT').textContent=Math.round(vv*100);if(VIS.pp!==audio.paused){VIS.pp=audio.paused;$('#vPP').innerHTML=audio.paused?I.play:I.pause}
   const d=audio.duration||0;$('#vProgI').style.width=d?(audio.currentTime/d*100)+'%':'0';$('#vCurT').textContent=fmt(audio.currentTime||0);$('#vDurT').textContent=fmt(d);
   requestAnimationFrame(visLoop)}
@@ -1739,8 +1723,8 @@ function libGrid(grid,countEl,t,sort){const s=cur();const cnt=id=>albumSongs(id)
   countEl.textContent=items.length+' '+(t==='albums'?(items.length===1?'album':'albums'):(items.length===1?'song':'songs'));hydrate(grid)}
 function visGrid(){libGrid($('#vGrid'),$('#vCount'),VIS.tab,$('#vSort').value)}
 function libPlaySong(id,tab,grid){const x=byId(S.songs,id);if(!x)return;let ids;
-  if(tab==='singles')ids=[...grid.querySelectorAll('[data-vsong]')].map(el=>el.dataset.vsong);else ids=x.albumId?albumSongs(x.albumId).map(y=>y.id):[x.id];
-  playList(ids,Math.max(0,ids.indexOf(x.id)))}
+  if(tab==='singles'||tab==='all')ids=[...grid.querySelectorAll('[data-vsong]')].map(el=>el.dataset.vsong);else ids=x.albumId?albumSongs(x.albumId).map(y=>y.id):[x.id];
+  playList(ids,Math.max(0,ids.indexOf(x.id)));P.libQ=tab==='albums'?null:new Set(ids)}
 function libInit(){const g=$('#lGrid');if(!g)return;const st=store.get('libTab','albums');const draw=()=>libGrid(g,$('#lCount'),store.get('libTab','albums'),$('#lSort').value);
   $('#lTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.lt===st));
   $('#lTabs').onclick=e=>{const b=e.target.closest('[data-lt]');if(!b)return;store.set('libTab',b.dataset.lt);$('#lTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
@@ -1934,15 +1918,14 @@ function runIntro(){
     if(clone&&!audio.paused)clone.querySelector('.vinyl')?.classList.add('spin');
     await wait(skipped?0:3000);
     // circle opens from under the record and reveals everything; the sound opens up with it
-    let r0=0;{const vn=clone&&clone.querySelector('.vinyl');if(vn){const b=vn.getBoundingClientRect();if(b.width){cx=b.left+b.width/2;cy=b.top+b.height/2;r0=b.width/2}}}
-    const dur=skipped?650:1900,R=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))+20,F=Math.max(150,Math.min(innerWidth,innerHeight)*.2);
+    const dur=skipped?650:1900,R=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))+20;
     if(g){const t=g.ctx.currentTime;g.lp.frequency.cancelScheduledValues(t);g.lp.frequency.setValueAtTime(g.lp.frequency.value,t);g.lp.frequency.exponentialRampToValueAtTime(20000,t+dur/1000);
       g.g.gain.cancelScheduledValues(t);g.g.gain.setValueAtTime(g.g.gain.value,t);g.g.gain.linearRampToValueAtTime(1,t+dur/1000);
       if(keepIntroFx())introFxOn=false;applyFx(false,.2,true);const from=audio.playbackRate||1;clearInterval(wowT);rampRate(from,effFx().rate||1,dur,()=>applyRate())}
     else{const v0=audio.volume;const t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/dur);audio.volume=v0+(target-v0)*k;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
     const t0=performance.now();
     await new Promise(res=>{const step=()=>{const k=Math.min(1,(performance.now()-t0)/dur),r=R*easeIO(k);
-      const rr=r0*.92+(R+F-r0*.92)*easeIO(k),m=`radial-gradient(circle at ${cx}px ${cy}px,transparent ${rr}px,rgba(0,0,0,.12) ${rr+F*.18}px,rgba(0,0,0,.4) ${rr+F*.42}px,rgba(0,0,0,.75) ${rr+F*.7}px,#000 ${rr+F}px)`;el.style.webkitMaskImage=m;el.style.maskImage=m;
+      const m=`radial-gradient(circle at ${cx}px ${cy}px,transparent ${r}px,#000 ${r+1.5}px)`;el.style.webkitMaskImage=m;el.style.maskImage=m;
       if(k<1)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
     el.remove();clone&&clone.remove();removeEventListener('pointerdown',skip,true);removeEventListener('keydown',skip,true)}catch(err){showError('Intro problem: '+(err&&err.message||err));bail('error')}})();
   return {on:true}}
