@@ -513,6 +513,8 @@ body.zen .bar .cb,body.zen .bar #tCur,body.zen .bar #tDur{text-shadow:0 1px 8px 
 .fxpre button .x{margin-left:7px;opacity:.55;font-weight:400}.fxpre button .x:hover{opacity:1}
 .fxsave{display:flex;gap:6px;margin:8px 0 4px}.fxsave .inp{flex:1;min-width:0;padding:6px 9px;font-size:12px}.fxsave .btn{padding:6px 10px;font-size:10px}
 .cprof{display:flex;flex-direction:column;gap:6px;max-width:660px;margin-top:10px}
+.cprand{display:none;flex:none;cursor:pointer}.cprand input{display:none}.cprand i{display:block;width:16px;height:16px;border:1.5px solid #666}
+.cprand input:checked+i{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 3px #000}.cprof.rand .cprand{display:block}
 .cprow{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #222}.cprow.on{border-color:var(--accent)}
 .cprow b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.cprow small{color:#888;font-size:11px}
 .fxpre button:hover{border-color:#888}.fxpre button.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
@@ -802,6 +804,9 @@ const cmp=(a,b)=>String(a||'').localeCompare(String(b||''),undefined,{sensitivit
 let toastT;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
 const store={get(k,d){try{const v=localStorage.getItem('groove:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('groove:'+k,JSON.stringify(v))}catch(e){}}};
+/* start with a random saved setup, if asked */
+(function(){if(!store.get('setupRandom',false))return;const pool=(store.get('custSetups',[])||[]).filter(p=>p.rand!==false);if(!pool.length)return;
+  const p=pool[Math.floor(Math.random()*pool.length)];store.set('boot',p.boot);store.set('bootFx',p.bootFx);if(p.bootFxCustom)store.set('bootFxCustom',p.bootFxCustom);store.set('intro',p.intro!==false);store.set('startedWith',p.name)})();
 
 
 /* ---------- error banner (shows the real problem instead of failing silently) ---------- */
@@ -1103,6 +1108,7 @@ const VIEWS={
       <section><h2>Saved setups</h2>
         <div class="small" style="margin:0">Save everything on this page under a name, switch to something else, and come back to it whenever you want.</div>
         <div class="fxsave" style="max-width:660px;margin-top:10px"><input class="inp" id="cpName" maxlength="32" placeholder="Name this setup…" autocomplete="off"><button type="button" class="btn" id="cpSave">Save setup</button></div>
+        <label class="sw-row" style="max-width:660px;margin-top:6px"><span><b>Start with a random saved setup</b><small>Each time Vwest opens it picks one of the setups you've ticked below.</small></span><input type="checkbox" id="cpRand" ${store.get('setupRandom',false)?'checked':''}><i class="tog"></i></label>
         <div class="cprof" id="cpList"></div>
       </section>
       <div class="actions"><button class="btn pri" data-act="replayintro">Replay the intro now</button></div></div>`},
@@ -1684,15 +1690,17 @@ document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest
   drawSel();drawSetups();$('#bList').querySelectorAll('.srow').forEach(x=>x.classList.toggle('on',x===r));drawTimeline();toast('Saved')});
 const custNow=()=>({boot:bootCfg(),bootFx:store.get('bootFx','normal'),bootFxCustom:store.get('bootFxCustom',{}),intro:store.get('intro',true)});
 const sameSetup=(a,b)=>JSON.stringify([a.boot.mode,a.boot.songId,a.boot.startAt,a.bootFx,a.intro])===JSON.stringify([b.boot.mode,b.boot.songId,b.boot.startAt,b.bootFx,b.intro]);
-function drawSetups(){const el=$('#cpList');if(!el)return;const list=store.get('custSetups',[])||[],now=custNow();
+function drawSetups(){const el=$('#cpList');if(!el)return;el.classList.toggle('rand',!!store.get('setupRandom',false));const list=store.get('custSetups',[])||[],now=custNow();
   el.innerHTML=list.map(p=>{const s=p.boot.mode==='song'&&byId(S.songs,p.boot.songId);const fxn=p.bootFx==='custom'?'Custom effect':p.bootFx==='intro'?'Reverb that fades away':p.bootFx==='normal'||!FX_NAMES[p.bootFx]?'No effect':FX_NAMES[p.bootFx];
-    return `<div class="cprow ${sameSetup(p,now)?'on':''}"><b>${esc(p.name)}</b><small>${s?esc(s.title):'Random song'} · ${fmt(p.boot.startAt)} · ${esc(fxn)}${p.intro===false?' · intro off':''}</small><button type="button" class="btn" data-cpuse="${p.id}">${sameSetup(p,now)?'In use':'Use'}</button><button type="button" class="btn ghost" data-cpdel="${p.id}" title="Delete">✕</button></div>`}).join('')||'<div class="small" style="margin:0">No saved setups yet.</div>'}
+    return `<div class="cprow ${sameSetup(p,now)?'on':''}"><label class="cprand" title="Include in random startup"><input type="checkbox" data-cprand="${p.id}" ${p.rand!==false?'checked':''}><i></i></label><b>${esc(p.name)}</b><small>${s?esc(s.title):'Random song'} · ${fmt(p.boot.startAt)} · ${esc(fxn)}${p.intro===false?' · intro off':''}</small><button type="button" class="btn" data-cpuse="${p.id}">${sameSetup(p,now)?'In use':'Use'}</button><button type="button" class="btn ghost" data-cpdel="${p.id}" title="Delete">✕</button></div>`}).join('')||'<div class="small" style="margin:0">No saved setups yet.</div>'}
 document.addEventListener('click',e=>{if(!e.target.closest)return;
   if(e.target.closest('#cpSave')){const inp=$('#cpName'),name=inp.value.trim();if(!name){inp.focus();toast('Give this setup a name first');return}
     const list=store.get('custSetups',[])||[],ex=list.find(p=>p.name.toLowerCase()===name.toLowerCase());if(ex)Object.assign(ex,custNow());else list.push({id:'c_'+Date.now().toString(36),name,...custNow()});
     store.set('custSetups',list);inp.value='';drawSetups();toast((ex?'Updated “':'Saved “')+name+'”');return}
   const u=e.target.closest('[data-cpuse]');if(u){const p=(store.get('custSetups',[])||[]).find(x=>x.id===u.dataset.cpuse);if(!p)return;store.set('boot',p.boot);store.set('bootFx',p.bootFx);if(p.bootFxCustom)store.set('bootFxCustom',p.bootFxCustom);store.set('intro',p.intro!==false);render();toast('Using “'+p.name+'”');return}
   const d=e.target.closest('[data-cpdel]');if(d){const list=store.get('custSetups',[])||[],p=list.find(x=>x.id===d.dataset.cpdel);store.set('custSetups',list.filter(x=>x!==p));drawSetups();if(p)toast('Deleted “'+p.name+'”')}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='cpRand'){store.set('setupRandom',t.checked);drawSetups();toast(t.checked?'Vwest will start with a random setup':'Random setups off');return}
+  if(t.dataset&&t.dataset.cprand){const list=store.get('custSetups',[])||[],p=list.find(x=>x.id===t.dataset.cprand);if(p){p.rand=t.checked;store.set('custSetups',list);toast(t.checked?'Added to the random mix':'Left out of the random mix')}}},true);
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='cpName'){e.stopPropagation();if(e.key==='Enter'){e.preventDefault();$('#cpSave').click()}}},true);
 const IFX_KEYS=['room','reverb','club','under','width','rate','lofi','bass'];
 function introFxVals(k){k=k||store.get('bootFx','normal');if(k==='custom')return {...FX_DEFAULT,...store.get('bootFxCustom',{})};if(k==='intro')return {...FX_DEFAULT,...INTRO_FX};if(FX_PRESETS[k])return {...FX_DEFAULT,...FX_PRESETS[k]};return {...FX_DEFAULT}}
@@ -2004,7 +2012,7 @@ async function startupPlay(fromIntro){
   const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(AG)AG.ctx.resume();if(audio.paused)audio.play().catch(()=>{})};
   addEventListener('pointerdown',go,true);addEventListener('keydown',go,true);toast(IS_PHONE?'Tap anywhere to start the music':'Click anywhere to start the music')}
 function fadeInVolume(target,ms=1800){const t0=performance.now();audio.volume=0;const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms);audio.volume=target*k;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
-const INTRO=runIntro();
+const INTRO=runIntro();{const sw=store.get('startedWith',null);if(sw){store.set('startedWith',null);setTimeout(()=>toast('Started with “'+sw+'”'),INTRO.on?7500:1500)}}
 if(IS_PHONE)document.body.classList.add('phone');if(IS_DESKTOP)document.body.classList.add('desk');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
