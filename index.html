@@ -500,6 +500,7 @@ body.zen .bar{background:transparent!important;border-top-color:transparent!impo
 body.zen.onhome .app{grid-template-rows:1fr 0}
 body.zen.onhome .bar{position:fixed;left:0;right:0;bottom:0;height:78px;z-index:15}
 body.zen.onhome .stage{height:100vh}
+body.vison .bar{visibility:hidden!important;pointer-events:none!important}
 body.zen .bar .cb,body.zen .bar #tCur,body.zen .bar #tDur{text-shadow:0 1px 8px rgba(0,0,0,.6)}
 
 /* ===== sound settings ===== */
@@ -1915,14 +1916,14 @@ function runIntro(){
     if(clone&&!audio.paused)clone.querySelector('.vinyl')?.classList.add('spin');
     await wait(skipped?0:3000);
     // circle opens from under the record and reveals everything; the sound opens up with it
-    const dur=skipped?650:1900,R=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))+20;
+    const dur=skipped?650:1900,R=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))+20,F=Math.max(220,Math.min(innerWidth,innerHeight)*.38);
     if(g){const t=g.ctx.currentTime;g.lp.frequency.cancelScheduledValues(t);g.lp.frequency.setValueAtTime(g.lp.frequency.value,t);g.lp.frequency.exponentialRampToValueAtTime(20000,t+dur/1000);
       g.g.gain.cancelScheduledValues(t);g.g.gain.setValueAtTime(g.g.gain.value,t);g.g.gain.linearRampToValueAtTime(1,t+dur/1000);
       if(keepIntroFx())introFxOn=false;applyFx(false,.2,true);const from=audio.playbackRate||1;clearInterval(wowT);rampRate(from,effFx().rate||1,dur,()=>applyRate())}
     else{const v0=audio.volume;const t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/dur);audio.volume=v0+(target-v0)*k;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
     const t0=performance.now();
     await new Promise(res=>{const step=()=>{const k=Math.min(1,(performance.now()-t0)/dur),r=R*easeIO(k);
-      const m=`radial-gradient(circle at ${cx}px ${cy}px,transparent ${r}px,#000 ${r+1.5}px)`;el.style.webkitMaskImage=m;el.style.maskImage=m;
+      const rr=(R+F)*easeIO(k)-F*.6,m=`radial-gradient(circle at ${cx}px ${cy}px,transparent ${Math.max(0,rr)}px,rgba(0,0,0,.35) ${Math.max(0,rr)+F*.25}px,rgba(0,0,0,.75) ${Math.max(0,rr)+F*.6}px,#000 ${Math.max(0,rr)+F}px)`;el.style.webkitMaskImage=m;el.style.maskImage=m;
       if(k<1)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
     el.remove();clone&&clone.remove();removeEventListener('pointerdown',skip,true);removeEventListener('keydown',skip,true)}catch(err){showError('Intro problem: '+(err&&err.message||err));bail('error')}})();
   return {on:true}}
