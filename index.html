@@ -550,15 +550,10 @@ body.zen .bar .cb,body.zen .bar #tCur,body.zen .bar #tDur{text-shadow:0 1px 8px 
       <div class="frow"><span>Reverb</span><select id="fxRoom" data-fx="room"><option value="room">Room</option><option value="hall">Hall</option><option value="cathedral">Cathedral</option><option value="cave">Cave</option></select><input type="range" min="0" max="100" data-fx="reverb" data-scale="100"></div>
       <div class="frow"><span>Next-door club</span><input type="range" min="0" max="100" data-fx="club" data-scale="100"></div>
       <label class="sw-row"><span><b>Underwater</b><small>Heavy muffle with a slow wobble.</small></span><input type="checkbox" data-fx="under"><i class="tog"></i></label>
-      <label class="sw-row"><span><b>8D orbit</b><small>The music circles around your head. Best with headphones.</small></span><input type="checkbox" data-fx="orbit"><i class="tog"></i></label>
-      <div class="frow"><span>Orbit speed</span><input type="range" min="3" max="40" data-fx="orbitSpeed" data-scale="100"></div>
       <div class="frow"><span>Wide stereo</span><input type="range" min="100" max="220" data-fx="width" data-scale="100"></div>
       <div class="frow"><span>Speed</span><input type="range" min="70" max="130" data-fx="rate" data-scale="100"><b class="fxv" id="fxRateV"></b></div>
-      <label class="sw-row"><span><b>Vinyl night</b><small>Soft crackle and a tiny wobble, like an old record.</small></span><input type="checkbox" data-fx="vinyl"><i class="tog"></i></label>
-      <div class="frow"><span>Tape echo</span><input type="range" min="0" max="100" data-fx="echo" data-scale="100"></div>
       <label class="sw-row"><span><b>Lo-fi radio</b><small>Thin, crunchy old-speaker sound.</small></span><input type="checkbox" data-fx="lofi"><i class="tog"></i></label>
       <div class="frow"><span>Bass boost</span><input type="range" min="0" max="12" data-fx="bass" data-scale="1"></div>
-      <label class="sw-row"><span><b>Dream mode in clean view</b><small>When Vwest goes idle, the sound drifts dreamier too.</small></span><input type="checkbox" data-fx="dream"><i class="tog"></i></label>
     </div>
   </div>
   <div class="lplay" id="lplay">
@@ -815,6 +810,7 @@ function next(auto){if(!P.queue.length)return;
 function prev(){if(audio.currentTime>3||P.i<=0){audio.currentTime=0;return}P.i--;loadCur(true)}
 audio.onended=()=>next(true);
 audio.onplay=audio.onpause=()=>{updateLPlayer();if(EN)EN.crackG.gain.setTargetAtTime(effFx().vinyl&&!audio.paused?.55:0,EN.ctx.currentTime,.05);if(EN&&!audio.paused)EN.ctx.resume();$('#bPlay').innerHTML=audio.paused?I.play:I.pause;markPlaying()};
+audio.addEventListener('playing',()=>{if(EN&&!introFxOn)applyFx(false,.03)});
 audio.onloadedmetadata=()=>{const s=cur();if(s&&!s.duration&&isFinite(audio.duration)){s.duration=audio.duration;DB.put('songs',s)}$('#tDur').textContent=fmt(audio.duration)};
 let seeking=false;
 const setP=(el,v)=>el.style.setProperty('--p',v+'%');
@@ -1476,16 +1472,16 @@ $('#main').addEventListener('scroll',()=>document.querySelector('.topbar').class
 const FX_DEFAULT={room:'hall',reverb:0,club:0,under:false,orbit:false,orbitSpeed:.12,width:1,rate:1,vinyl:false,echo:0,lofi:false,bass:0,dream:true};
 const FX_PRESETS={
   off:{},
-  surreal:{room:'cathedral',reverb:.45,orbit:true,orbitSpeed:.08,width:1.5,rate:.85},
+  surreal:{room:'cathedral',reverb:.28,width:1.5,rate:.85},
   club:{club:.75,room:'room',reverb:.18,bass:5},
   under:{under:true,room:'cave',reverb:.32},
-  vinyl:{vinyl:true,room:'room',reverb:.1,bass:2},
   concert:{room:'hall',reverb:.35,width:1.3}};
-const FX_NAMES={off:'Off',surreal:'Surreal',club:'Club next door',under:'Underwater',vinyl:'Vinyl night',concert:'Concert hall'};
-const INTRO_FX={room:'cathedral',reverb:.8,orbit:true,orbitSpeed:.07,width:1.7,rate:.88,echo:.25};
-let FX={...FX_DEFAULT,...store.get('fx',{})};
+const FX_NAMES={off:'Off',surreal:'Surreal',club:'Club next door',under:'Underwater',concert:'Concert hall'};
+const INTRO_FX={room:'cathedral',reverb:.42,width:1.5,rate:.9};
+let FX={...FX_DEFAULT,...store.get('fx',{}),orbit:false,echo:0,vinyl:false,dream:false};
 let EN=null,AG=null,introFxOn=false;
-function effFx(){const s=cur(),al=s&&albumOf(s);let f=al&&al.fx?{...FX_DEFAULT,...al.fx,dream:FX.dream}:FX;if(introFxOn)f={...f,...INTRO_FX};return f}
+const FX_GONE={orbit:false,echo:0,vinyl:false,dream:false};
+function effFx(){const s=cur(),al=s&&albumOf(s);let f=al&&al.fx?{...FX_DEFAULT,...al.fx}:FX;f={...f,...FX_GONE};if(introFxOn)f={...f,...INTRO_FX};return f}
 function makeImpulse(ctx,room){
   const R={room:[1,3.4,.012,.5],hall:[2.8,2.5,.025,.55],cathedral:[6,1.7,.035,.45],cave:[3.6,2.1,.06,.28]}[room]||[2.8,2.5,.025,.55];
   const [len,decay,pre,bright]=R,sr=ctx.sampleRate,n=Math.floor(sr*len),buf=ctx.createBuffer(2,n,sr);
@@ -1592,7 +1588,7 @@ function runIntro(){
       clone.querySelector('.vinyl')?.classList.add('out');document.body.appendChild(clone);void clone.offsetWidth;clone.classList.add('on')}
     // music starts quiet and muffled, like hearing it from outside the club
     const g=await audioGraph();const target=Math.round(store.get('vol',80))/100;
-    if(g){introFxOn=true;applyFx(true);const t=g.ctx.currentTime;g.lp.frequency.setValueAtTime(380,t);g.g.gain.setValueAtTime(0,t);g.g.gain.linearRampToValueAtTime(.38,t+1.6);audio.volume=target}
+    if(g){introFxOn=true;applyFx(true);const t=g.ctx.currentTime;g.lp.frequency.setValueAtTime(1300,t);g.g.gain.setValueAtTime(0,t);g.g.gain.linearRampToValueAtTime(.9,t+1.2);audio.volume=target}
     else audio.volume=target*.25;
     await startupPlay(true);
     if(clone&&!audio.paused)clone.querySelector('.vinyl')?.classList.add('spin');
