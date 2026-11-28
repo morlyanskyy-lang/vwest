@@ -711,6 +711,30 @@ body.lightbg .search{background:rgba(255,255,255,.35);border-color:rgba(0,0,0,.2
 .bigplay{width:56px!important;height:56px!important;border-radius:50%!important;border:0!important;background:radial-gradient(circle at 34% 28%,#fff 0,#f4f4f4 18%,#cfcfcf 45%,#8e8e8e 75%,#5a5a5a 100%)!important;color:#111!important;box-shadow:inset -4px -6px 11px rgba(0,0,0,.35),inset 2px 2px 5px rgba(255,255,255,.8),0 8px 20px rgba(0,0,0,.65)!important;transition:transform .15s,box-shadow .2s}
 .bigplay:hover{transform:scale(1.06);background:radial-gradient(circle at 34% 28%,#fff 0,#f4f4f4 18%,#cfcfcf 45%,#8e8e8e 75%,#5a5a5a 100%)!important;box-shadow:inset -4px -6px 11px rgba(0,0,0,.35),inset 2px 2px 5px rgba(255,255,255,.8),0 8px 22px rgba(0,0,0,.7),0 0 12px color-mix(in srgb,var(--accent) 40%,transparent)!important}
 .bigplay:active{transform:scale(.96)}.bigplay .ic{width:22px;height:22px;filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
+
+/* ===== metal buttons: silver for Play, gunmetal for everything else ===== */
+.btn,.stage.lightbg .btn,body.hdr .sinfo .btn:not(.pri),body.hdr .stage.lightbg .sinfo .btn:not(.pri){height:38px;padding:0 18px!important;border-radius:19px!important;border:0!important;font:700 11px/1 "Segoe UI",Inter,system-ui,sans-serif!important;letter-spacing:.12em!important;text-transform:uppercase;color:#dcdcdc!important;
+  background:linear-gradient(180deg,#2a2a2a 0%,#1b1b1b 45%,#121212 100%)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:0 0 0 1px #000,inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.035),0 2px 6px rgba(0,0,0,.5)!important;transition:filter .15s,transform .12s,box-shadow .15s,background .15s}
+.btn:hover,.stage.lightbg .btn:hover{background:linear-gradient(180deg,#323232 0%,#212121 45%,#161616 100%)!important;color:#fff!important}
+.btn:active{transform:translateY(1px)}
+.btn.pri,.stage.lightbg .btn.pri{color:#1b1b1b!important;background:linear-gradient(180deg,#fafafa 0%,#e2e2e2 40%,#c4c4c4 100%)!important;box-shadow:0 0 0 1px rgba(0,0,0,.65),inset 0 1px 0 #fff,inset 0 -1px 1px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.5)!important}
+.btn.pri:hover,.stage.lightbg .btn.pri:hover{background:linear-gradient(180deg,#fff 0%,#e9e9e9 40%,#cdcdcd 100%)!important;color:#000!important}
+.btn.pri .ic,.btn.pri svg{color:#1b1b1b}
+.btn.danger{color:#ff6e6b!important}
+.btn.ghost{background:none!important;box-shadow:none!important}.btn.ghost:hover{background:rgba(255,255,255,.08)!important}
+.fxsave .btn{height:30px;padding:0 12px!important;font-size:10px!important}
+.pen,.stage.lightbg .pen{width:38px!important;height:38px!important;border-radius:50%!important;border:0!important;color:#dcdcdc!important;background:linear-gradient(180deg,#2a2a2a 0%,#1b1b1b 45%,#121212 100%)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 0 0 1px #000,inset 0 1px 0 rgba(255,255,255,.1),0 2px 6px rgba(0,0,0,.5)!important}
+.pen:hover{background:linear-gradient(180deg,#323232 0%,#212121 45%,#161616 100%)!important;color:#fff!important}
+.bigplay,.playbtn,.vpp,#vis.light .vpp{border-radius:50%!important;border:0!important;color:#1b1b1b!important;background:linear-gradient(180deg,#fafafa 0%,#e2e2e2 40%,#c4c4c4 100%)!important;box-shadow:0 0 0 1px rgba(0,0,0,.65),inset 0 1px 0 #fff,inset 0 -1px 1px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.55)!important;transition:filter .15s,transform .12s}
+.bigplay{width:52px!important;height:52px!important}
+.bigplay:hover,.playbtn:hover,.vpp:hover{transform:none;filter:brightness(1.05);background:linear-gradient(180deg,#fff 0%,#e9e9e9 40%,#cdcdcd 100%)!important}
+.bigplay:active,.playbtn:active,.vpp:active{transform:translateY(1px)}
+.bigplay .ic,.playbtn .ic{filter:none!important}
+body:not(.phone) .bar .cb{width:36px;height:36px;border-radius:50%!important;color:#cfcfcf;background:linear-gradient(180deg,#2a2a2a 0%,#1b1b1b 45%,#121212 100%);box-shadow:0 0 0 1px #000,inset 0 1px 0 rgba(255,255,255,.1),0 2px 6px rgba(0,0,0,.5)}
+body:not(.phone) .bar .cb:hover{color:#fff;background:linear-gradient(180deg,#323232 0%,#212121 45%,#161616 100%)}
+body:not(.phone) .bar .cb.on{color:var(--accent)}body:not(.phone) .bar .cb.on:after{bottom:-6px}
+body:not(.phone) .bar .cb .ic{width:15px;height:15px}
 </style>
 </head>
 <body>
