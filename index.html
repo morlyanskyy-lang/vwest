@@ -672,6 +672,17 @@ body:not(.phone) .topbar{min-width:0}body:not(.phone) .tabs{flex:0 1 auto;min-wi
 .vinyl:after{content:"";position:absolute;inset:0;border-radius:50%!important;pointer-events:none;z-index:2;background:conic-gradient(from 20deg,transparent 0 28deg,rgba(255,255,255,.15) 44deg,transparent 62deg 198deg,rgba(255,255,255,.11) 224deg,transparent 246deg);-webkit-mask:radial-gradient(circle,transparent 31%,#000 33%);mask:radial-gradient(circle,transparent 31%,#000 33%)}
 .vsheen{display:none}
 
+/* buttons: dark glass, thin light border, soft corners; Play glows in the album colour */
+.btn,.pen,.bigplay{border-radius:6px!important}
+.btn{background:rgba(14,14,14,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.28);padding:11px 18px;font-weight:800;font-size:11.5px;letter-spacing:.17em;color:#f2f2f2;transition:background .15s,border-color .15s,box-shadow .2s}
+.btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.6)}
+.btn.pri{background:rgba(14,14,14,.6);color:#fff;border-color:color-mix(in srgb,var(--accent) 75%,#fff);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 45%,transparent),inset 0 0 10px color-mix(in srgb,var(--accent) 22%,transparent)}
+.btn.pri:hover{background:color-mix(in srgb,var(--accent) 22%,rgba(14,14,14,.6));box-shadow:0 0 28px color-mix(in srgb,var(--accent) 65%,transparent),inset 0 0 12px color-mix(in srgb,var(--accent) 30%,transparent)}
+.btn.ghost{background:none;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}.btn.ghost:hover{background:rgba(255,255,255,.08)}
+.btn.danger{color:#ff7a7a}
+.pen{background:rgba(14,14,14,.55)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.28)!important}.pen:hover{border-color:rgba(255,255,255,.6)!important;background:rgba(255,255,255,.1)!important}
+.bigplay{background:rgba(14,14,14,.6)!important;color:#fff!important;border:1px solid color-mix(in srgb,var(--accent) 75%,#fff)!important;box-shadow:0 0 20px color-mix(in srgb,var(--accent) 45%,transparent),inset 0 0 12px color-mix(in srgb,var(--accent) 22%,transparent)!important}
+.bigplay:hover{background:color-mix(in srgb,var(--accent) 22%,rgba(14,14,14,.6))!important}
 </style>
 </head>
 <body>
