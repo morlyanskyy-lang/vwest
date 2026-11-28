@@ -665,6 +665,12 @@ body:not(.phone) .topbar{min-width:0}body:not(.phone) .tabs{flex:0 1 auto;min-wi
 @media (max-width:1560px){body:not(.phone) .tab{padding:0 9px;letter-spacing:.08em;font-size:11px}body:not(.phone) .topbar{gap:16px}body:not(.phone) .search{width:170px}}
 @media (max-width:1380px){body:not(.phone) .clock{display:none}body:not(.phone) .search{width:130px}body:not(.phone) .brand b{display:none}body:not(.phone) .tab{padding:0 7px;letter-spacing:.04em}body:not(.phone) .topbar{gap:12px;padding-left:18px}}
 @media (max-width:1180px){body:not(.phone) .search{width:100px}body:not(.phone) .tab{padding:0 5px;font-size:10.5px;letter-spacing:.02em}}
+
+/* gloss black record everywhere */
+.disc{background:radial-gradient(circle,transparent 0 31%,#030303 31.5% 33%,transparent 33.5%),repeating-radial-gradient(circle,#171717 0 1px,#090909 1px 3px)!important}
+.disc:before{content:"";position:absolute;inset:30.6%;border-radius:50%!important;border:2px solid var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 45%,transparent);pointer-events:none}
+.vinyl:after{content:"";position:absolute;inset:0;border-radius:50%!important;pointer-events:none;z-index:2;background:conic-gradient(from 20deg,transparent 0 28deg,rgba(255,255,255,.15) 44deg,transparent 62deg 198deg,rgba(255,255,255,.11) 224deg,transparent 246deg);-webkit-mask:radial-gradient(circle,transparent 31%,#000 33%);mask:radial-gradient(circle,transparent 31%,#000 33%)}
+.vsheen{display:none}
 </style>
 </head>
 <body>
