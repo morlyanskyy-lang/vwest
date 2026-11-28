@@ -1703,24 +1703,28 @@ function visLayout(){const n=VIS.list.length,s=cur();VIS.sel=Math.max(0,Math.min
 function visStep(d){const n=VIS.list.length;const to=Math.max(0,Math.min(n-1,VIS.sel+d));if(to===VIS.sel)return;VIS.sel=to;visLayout();visQueuePlay()}
 function visQueuePlay(){clearTimeout(visT);visT=setTimeout(()=>{visT=null;const x=VIS.list[VIS.sel];if(!x||(cur()&&cur().id===x.id))return;
   const ids=VIS.list.map(y=>y.id);if(P.queue.join(',')===ids.join(',')&&!P.shuffle){P.i=ids.indexOf(x.id);loadCur(true)}else playList(ids,VIS.sel)},450)}
-function visWave(){const cv=$('#vWave'),tr=$('#vTrack');if(!cv||!tr)return;const vc=tr.offsetWidth,pad=Math.round(vc*.22),W=vc+pad*2,dpr=devicePixelRatio||1;
+function visWave(){const cv=$('#vWave'),tr=$('#vTrack');if(!cv||!tr)return;const vc=tr.offsetWidth,pad=Math.round(vc*.16),W=vc+pad*2,dpr=devicePixelRatio||1;
   if(cv._w!==W||cv._d!==dpr){cv._w=W;cv._d=dpr;cv.width=W*dpr;cv.height=W*dpr;cv.style.width=cv.style.height=W+'px'}
   cv.style.left=(tr.offsetLeft-pad)+'px';cv.style.top=(tr.offsetTop-pad)+'px';
   const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,W);
-  const N=220,on=EN&&EN.an&&!audio.paused,buf=on?(VIS.fb||(VIS.fb=new Uint8Array(EN.an.frequencyBinCount))):null;if(on)EN.an.getByteFrequencyData(buf);
-  const sm=VIS.ws||(VIS.ws=new Float32Array(N)),t=performance.now()/1000,g=4,s=vc+g*2,x0=pad-g,y0=pad-g,amp=pad*.92;
-  const raw=VIS.wr||(VIS.wr=new Float32Array(N));
-  for(let i=0;i<N;i++){const f=(i/N*4)%1,m=1-Math.abs(2*f-1),side=Math.floor(i/N*4);const bin=2+Math.floor(Math.pow(1-m,1.3)*90)+side*2;let v=on?buf[bin]/255:0;v=Math.max(0,v-.15)/.85;v=Math.pow(v,1.5);
-    raw[i]=v*Math.pow(Math.sin(Math.PI*f),.6)}
-  for(let pass=0;pass<3;pass++)for(let i=0;i<N;i++)raw[i]=(raw[(i+N-1)%N]+raw[i]*2+raw[(i+1)%N])/4;
-  for(let i=0;i<N;i++)sm[i]=sm[i]*.55+raw[i]*.45;
-  const pt=i=>{const p=(i/N)*4,side=Math.floor(p)%4,f=p-Math.floor(p);let x,y,nx,ny;
-    if(side===0){x=x0+f*s;y=y0;nx=0;ny=-1}else if(side===1){x=x0+s;y=y0+f*s;nx=1;ny=0}else if(side===2){x=x0+s-f*s;y=y0+s;nx=0;ny=1}else{x=x0;y=y0+s-f*s;nx=-1;ny=0}
-    const d=sm[i]*amp*(.9+.1*Math.sin(t*4+i*.45));return [x+nx*d,y+ny*d]};
-  c.beginPath();for(let i=0;i<=N;i++){const [x,y]=pt(i%N);i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath();
+  const on=EN&&EN.an&&!audio.paused,td=on?(VIS.td||(VIS.td=new Uint8Array(EN.an.fftSize))):null;let rms=0;
+  if(on){EN.an.getByteTimeDomainData(td);for(let i=0;i<td.length;i++){const v=(td[i]-128)/128;rms+=v*v}rms=Math.sqrt(rms/td.length)}
+  const lvl=Math.min(1,Math.max(0,(rms-.02)/.22));VIS.sl=(VIS.sl||0)+((lvl>(VIS.sl||0)?.5:.08)*(lvl-(VIS.sl||0)));const L=VIS.sl;
+  const now=performance.now(),dt=Math.min(.05,(now-(VIS.wt0||now))/1000);VIS.wt0=now;
+  const g=5,s=vc+g*2,x0=pad-g,y0=pad-g,P=s*4;VIS.wp=((VIS.wp||0)+dt*P*(.12+L*1.1))%P;
+  const at=d=>{d=((d%P)+P)%P;const side=Math.floor(d/s),f=d-side*s;
+    return side===0?[x0+f,y0,0,-1]:side===1?[x0+s,y0+f,1,0]:side===2?[x0+s-f,y0+s,0,1]:[x0,y0+s-f,-1,0]};
   const acc=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#fff';
-  c.lineJoin='round';c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=2;c.shadowColor=acc;c.shadowBlur=6+(VIS.lv||0)*22;c.stroke();
-  c.shadowBlur=0;c.globalAlpha=.25+(VIS.lv||0)*.4;c.strokeStyle=acc;c.lineWidth=1;c.beginPath();for(let i=0;i<=N;i++){const [x,y]=pt(i%N);const mx=x0+s/2,my=y0+s/2;const X=mx+(x-mx)*1.04,Y=my+(y-my)*1.04;i?c.lineTo(X,Y):c.moveTo(X,Y)}c.closePath();c.stroke();c.globalAlpha=1}
+  // resting outline
+  c.lineWidth=1.5;c.strokeStyle=`rgba(255,255,255,${.55+L*.3})`;c.strokeRect(x0,y0,s,s);
+  if(!on||L<.01)return;
+  const shock=(head,len,amp)=>{const n=Math.max(12,Math.round(len/3)),pts=[];
+    for(let i=0;i<=n;i++){const u=i/n,d=head-len*(1-u),[x,y,nx,ny]=at(d),smp=td[Math.floor((u*.999+(now/1000)*3)%1*td.length)]||128;
+      const jag=((smp-128)/128)*amp*Math.sin(Math.PI*u)*(.6+Math.random()*.8);pts.push([x+nx*jag,y+ny*jag,u])}
+    for(const [lw,blur,col,al] of [[3+L*4,14+L*26,acc,.55],[1.4+L*1.2,6,'#fff',1]]){c.lineWidth=lw;c.shadowBlur=blur;c.shadowColor=acc;c.strokeStyle=col;c.lineJoin='miter';c.lineCap='round';
+      for(let i=1;i<pts.length;i++){c.globalAlpha=al*Math.pow(pts[i][2],1.4);c.beginPath();c.moveTo(pts[i-1][0],pts[i-1][1]);c.lineTo(pts[i][0],pts[i][1]);c.stroke()}}
+    const [hx,hy]=at(head);c.globalAlpha=1;c.shadowBlur=18+L*30;c.fillStyle='#fff';c.beginPath();c.arc(hx,hy,1.8+L*2.6,0,Math.PI*2);c.fill();c.shadowBlur=0;c.globalAlpha=1};
+  const len=P*(.15+L*.35),amp=pad*(.25+L*.9);shock(VIS.wp,len,amp);if(L>.45)shock(VIS.wp+P/2,len*.8,amp*.8)}
 function visLoop(){if(!VIS.open)return;const v=$('#vis');v.classList.toggle('playing',!audio.paused);$('#vVinyl').classList.add('spin');
   let lv=0;if(EN&&EN.an&&!audio.paused){const a=EN.an,buf=VIS.buf||(VIS.buf=new Uint8Array(a.frequencyBinCount));a.getByteFrequencyData(buf);let sum=0;for(let i=1;i<10;i++)sum+=buf[i];lv=Math.max(0,(sum/9/255-.35)/.65)}
   VIS.lv=(VIS.lv||0)*.75+lv*.25;visWave();$('#vDeck').style.setProperty('--lv',VIS.lv.toFixed(3));
