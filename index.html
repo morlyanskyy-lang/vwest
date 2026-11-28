@@ -958,7 +958,7 @@ const VIEWS={
         <label class="sw-row"><span><b>Play the intro</b><small>Logo, the record fading in, then the circle opening.</small></span><input type="checkbox" id="bIntro" ${store.get('intro',true)?'checked':''}><i class="tog"></i></label>
         <div class="crow pconly"><span>Effect during the intro</span><select class="inp" id="bFx">${fxOpts.map(([k,l])=>`<option value="${k}" ${fxc===k?'selected':''}>${l}</option>`).join('')}</select></div>
         <label class="sw-row pconly" id="bKeepRow" ${fxc==='normal'||fxc==='wall'?'hidden':''}><span><b>Keep the effect forever</b><small>Off: the effect lasts for the first song only, and ends when you play another song or restart it. On: it becomes your sound for every song (change it any time in Settings → Sound). Albums with their own sound still use theirs.</small></span><input type="checkbox" id="bKeep" ${store.get('bootKeep',false)?'checked':''}><i class="tog"></i></label>
-        <div class="small pconly">No effect by default. The effect you pick plays through the whole first song.</div>
+        <div class="small pconly">The intro always starts muffled and opens up with the circle. The effect you pick plays through the whole first song.</div>
       </section>
       <div class="actions"><button class="btn pri" data-act="replayintro">Replay the intro now</button></div></div>`},
   home(){return stageHtml()},
@@ -1687,7 +1687,7 @@ function runIntro(){
     // music starts quiet and muffled, like hearing it from outside the club
     const g=await audioGraph();const target=Math.round(store.get('vol',80))/100;
     if(g){let bfx=store.get('bootFx','normal');if(bfx==='wall')bfx='normal';introHold=true;if(bfx!=='normal'){introOverlay=bfx==='intro'||!FX_PRESETS[bfx]?INTRO_FX:{...FX_DEFAULT,...FX_PRESETS[bfx]};introFxOn=true}applyFx(true);const t=g.ctx.currentTime;
-      g.lp.frequency.setValueAtTime(20000,t);g.g.gain.setValueAtTime(0,t);g.g.gain.linearRampToValueAtTime(1,t+1.2);audio.volume=target}
+      g.lp.frequency.setValueAtTime(380,t);g.g.gain.setValueAtTime(0,t);g.g.gain.linearRampToValueAtTime(.32,t+1.4);audio.volume=target}
     else audio.volume=target*.25;
     await startupPlay(true);introHold=false;
     if(clone&&!audio.paused)clone.querySelector('.vinyl')?.classList.add('spin');
