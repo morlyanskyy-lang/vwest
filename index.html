@@ -683,6 +683,24 @@ body:not(.phone) .topbar{min-width:0}body:not(.phone) .tabs{flex:0 1 auto;min-wi
 .pen{background:rgba(14,14,14,.55)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.28)!important}.pen:hover{border-color:rgba(255,255,255,.6)!important;background:rgba(255,255,255,.1)!important}
 .bigplay{background:rgba(14,14,14,.6)!important;color:#fff!important;border:1px solid color-mix(in srgb,var(--accent) 75%,#fff)!important;box-shadow:0 0 20px color-mix(in srgb,var(--accent) 45%,transparent),inset 0 0 12px color-mix(in srgb,var(--accent) 22%,transparent)!important}
 .bigplay:hover{background:color-mix(in srgb,var(--accent) 22%,rgba(14,14,14,.6))!important}
+
+/* bright home backgrounds: switch to dark text instead of white text with shadows */
+.stage.lightbg .sinfo{text-shadow:none!important;color:#111}
+.stage.lightbg .sinfo::before{display:none!important}
+.stage.lightbg .svig{background:linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,0) 16%,rgba(0,0,0,0) 70%,rgba(0,0,0,.35))!important}
+.stage.lightbg .sinfo .tt,.stage.lightbg .sinfo .ar,.stage.lightbg .sinfo .ar a{color:#111!important;text-shadow:none!important}
+.stage.lightbg .sinfo .mt,.stage.lightbg .sinfo .pick{color:#3a3a3a!important;text-shadow:none!important}.stage.lightbg .sinfo .pick b{color:#111}
+.stage.lightbg .sinfo .k{color:color-mix(in srgb,var(--accent) 70%,#000)!important;text-shadow:none!important;filter:none!important}
+.stage.lightbg .btn,body.hdr .stage.lightbg .sinfo .btn:not(.pri){background:rgba(255,255,255,.4);border-color:rgba(0,0,0,.35);color:#111}
+.stage.lightbg .btn:hover,body.hdr .stage.lightbg .sinfo .btn:not(.pri):hover{background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.6)}
+.stage.lightbg .btn.pri{background:rgba(255,255,255,.45);color:#111;border-color:color-mix(in srgb,var(--accent) 80%,#000)}
+.stage.lightbg .pen{background:rgba(255,255,255,.4)!important;border-color:rgba(0,0,0,.35)!important;color:#111!important}
+.stage.lightbg .sside{-webkit-text-stroke-color:rgba(0,0,0,.3)!important}
+.stage.lightbg .sarr{color:#111;filter:none}
+body.lightbg .topbar{background:none!important}
+body.lightbg .tab,body.lightbg .brand,body.lightbg .clock,body.lightbg .topright .icon-btn,body.lightbg .winctl button{color:#2a2a2a!important;text-shadow:none!important}
+body.lightbg .tab.on{color:#000!important}body.lightbg .tab.on,body.lightbg .tab:hover{border-bottom-color:#111}
+body.lightbg .search{background:rgba(255,255,255,.35);border-color:rgba(0,0,0,.25);color:#111}body.lightbg .search::placeholder{color:#555}
 </style>
 </head>
 <body>
