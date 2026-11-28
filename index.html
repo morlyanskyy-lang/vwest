@@ -2021,7 +2021,7 @@ if(IS_DESKTOP){const ping=()=>fetch('/__alive',{cache:'no-store'}).catch(()=>{})
   S.loading=false;
   const q=store.get('queue',null);
   if(q&&q.q){P.queue=q.q.filter(id=>byId(S.songs,id));P.i=Math.min(q.i,P.queue.length-1)}
-  {const bs=bootSong();if(bs&&bs.albumId){S.homeAlbum=bs.albumId;S.homePinned=true;S.feat={albumId:bs.albumId,songId:bs.id}}}
+  {const bs=bootSong();if(bs){const ids=bs.albumId?albumSongs(bs.albumId).map(x=>x.id):[bs.id];P.queue=ids;P.i=Math.max(0,ids.indexOf(bs.id));if(bs.albumId){S.homeAlbum=bs.albumId;S.homePinned=true;S.feat={albumId:bs.albumId,songId:bs.id}}}}
   if(!(P.i>=0&&P.queue.length)){const al=lastAlbum();const ids=al?albumSongs(al.id).map(s=>s.id):[];if(ids.length){P.queue=ids;P.i=0}}
   try{if(P.i>=0&&P.queue.length)await loadCur(false);await applyTheme(true)}catch(e){console.error(e)}
   render();libReadyRes();setTimeout(warmMedia,1500);
