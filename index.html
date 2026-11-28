@@ -572,7 +572,7 @@ body.vison .topbar{background:transparent!important}
 .varr:hover{opacity:1}.varr svg{width:24px;height:24px}
 .varr.l{top:calc(50% - var(--vc)*2.15 - 20px)}.varr.l svg{transform:rotate(90deg)}
 .varr.r{top:calc(50% + var(--vc)*2.15 - 20px)}.varr.r svg{transform:rotate(-90deg)}
-.vname{position:absolute;left:calc(52% + (48% * .14) + var(--vc) + 30px);top:calc(50% + 2px);--vc:clamp(110px,18vh,168px);transform:translateY(-50%);width:min(320px,24vw);text-align:left;text-shadow:0 2px 14px rgba(0,0,0,.8);transition:opacity .25s}
+.vname{position:absolute;left:calc(52% + (48% * .14) + var(--vc)*1.2 + 26px);top:calc(50% + 2px);--vc:clamp(110px,18vh,168px);transform:translateY(-50%);width:min(320px,24vw);text-align:left;text-shadow:0 2px 14px rgba(0,0,0,.8);transition:opacity .25s}
 .vname b{display:block;font-size:20px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vname small{display:block;color:#bbb;font-size:12px;margin-top:4px}
 .vname.fade{opacity:0}
@@ -1703,28 +1703,23 @@ function visLayout(){const n=VIS.list.length,s=cur();VIS.sel=Math.max(0,Math.min
 function visStep(d){const n=VIS.list.length;const to=Math.max(0,Math.min(n-1,VIS.sel+d));if(to===VIS.sel)return;VIS.sel=to;visLayout();visQueuePlay()}
 function visQueuePlay(){clearTimeout(visT);visT=setTimeout(()=>{visT=null;const x=VIS.list[VIS.sel];if(!x||(cur()&&cur().id===x.id))return;
   const ids=VIS.list.map(y=>y.id);if(P.queue.join(',')===ids.join(',')&&!P.shuffle){P.i=ids.indexOf(x.id);loadCur(true)}else playList(ids,VIS.sel)},450)}
-function visWave(){const cv=$('#vWave'),tr=$('#vTrack');if(!cv||!tr)return;const vc=tr.offsetWidth,pad=Math.round(vc*.16),W=vc+pad*2,dpr=devicePixelRatio||1;
+function visWave(){const cv=$('#vWave'),tr=$('#vTrack');if(!cv||!tr)return;const vc=tr.offsetWidth,pad=Math.round(vc*.2),W=vc+pad*2,dpr=devicePixelRatio||1;
   if(cv._w!==W||cv._d!==dpr){cv._w=W;cv._d=dpr;cv.width=W*dpr;cv.height=W*dpr;cv.style.width=cv.style.height=W+'px'}
   cv.style.left=(tr.offsetLeft-pad)+'px';cv.style.top=(tr.offsetTop-pad)+'px';
   const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,W);
-  const on=EN&&EN.an&&!audio.paused,td=on?(VIS.td||(VIS.td=new Uint8Array(EN.an.fftSize))):null;let rms=0;
-  if(on){EN.an.getByteTimeDomainData(td);for(let i=0;i<td.length;i++){const v=(td[i]-128)/128;rms+=v*v}rms=Math.sqrt(rms/td.length)}
-  const lvl=Math.min(1,Math.max(0,(rms-.02)/.22));VIS.sl=(VIS.sl||0)+((lvl>(VIS.sl||0)?.5:.08)*(lvl-(VIS.sl||0)));const L=VIS.sl;
-  const now=performance.now(),dt=Math.min(.05,(now-(VIS.wt0||now))/1000);VIS.wt0=now;
-  const g=5,s=vc+g*2,x0=pad-g,y0=pad-g,P=s*4;VIS.wp=((VIS.wp||0)+dt*P*(.12+L*1.1))%P;
-  const at=d=>{d=((d%P)+P)%P;const side=Math.floor(d/s),f=d-side*s;
-    return side===0?[x0+f,y0,0,-1]:side===1?[x0+s,y0+f,1,0]:side===2?[x0+s-f,y0+s,0,1]:[x0,y0+s-f,-1,0]};
+  const on=EN&&EN.an&&!audio.paused,fb=on?(VIS.fb||(VIS.fb=new Uint8Array(EN.an.frequencyBinCount))):null;if(on)EN.an.getByteFrequencyData(fb);
+  const per=32,N=per*4,sm=VIS.bs||(VIS.bs=new Float32Array(N)),g=6,s=vc+g*2,x0=pad-g,y0=pad-g,maxL=pad*.92;
+  // each side shows the full spectrum (lows in the middle, highs toward the corners), so frequencies run all the way round
+  for(let i=0;i<N;i++){const f=((i%per)+.5)/per,m=Math.abs(2*f-1),bin=1+Math.floor(Math.pow(m,1.7)*150);
+    let v=on?(fb[bin]+(fb[bin+1]||0))/510:0;v=Math.max(0,v-.08)/.92;v=Math.pow(v,1.35);sm[i]=v>sm[i]?sm[i]*.35+v*.65:sm[i]*.82+v*.18}
   const acc=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#fff';
-  // resting outline
-  c.lineWidth=1.5;c.strokeStyle=`rgba(255,255,255,${.55+L*.3})`;c.strokeRect(x0,y0,s,s);
-  if(!on||L<.01)return;
-  const shock=(head,len,amp)=>{const n=Math.max(12,Math.round(len/3)),pts=[];
-    for(let i=0;i<=n;i++){const u=i/n,d=head-len*(1-u),[x,y,nx,ny]=at(d),smp=td[Math.floor((u*.999+(now/1000)*3)%1*td.length)]||128;
-      const jag=((smp-128)/128)*amp*Math.sin(Math.PI*u)*(.6+Math.random()*.8);pts.push([x+nx*jag,y+ny*jag,u])}
-    for(const [lw,blur,col,al] of [[3+L*4,14+L*26,acc,.55],[1.4+L*1.2,6,'#fff',1]]){c.lineWidth=lw;c.shadowBlur=blur;c.shadowColor=acc;c.strokeStyle=col;c.lineJoin='miter';c.lineCap='round';
-      for(let i=1;i<pts.length;i++){c.globalAlpha=al*Math.pow(pts[i][2],1.4);c.beginPath();c.moveTo(pts[i-1][0],pts[i-1][1]);c.lineTo(pts[i][0],pts[i][1]);c.stroke()}}
-    const [hx,hy]=at(head);c.globalAlpha=1;c.shadowBlur=18+L*30;c.fillStyle='#fff';c.beginPath();c.arc(hx,hy,1.8+L*2.6,0,Math.PI*2);c.fill();c.shadowBlur=0;c.globalAlpha=1};
-  const len=P*(.15+L*.35),amp=pad*(.25+L*.9);shock(VIS.wp,len,amp);if(L>.45)shock(VIS.wp+P/2,len*.8,amp*.8)}
+  c.lineWidth=1.5;c.strokeStyle='rgba(255,255,255,.8)';c.strokeRect(x0,y0,s,s);
+  const bw=Math.max(2,s/per*.55);c.lineCap='butt';c.shadowColor=acc;c.shadowBlur=8+(VIS.lv||0)*16;
+  for(let i=0;i<N;i++){const side=Math.floor(i/per),f=((i%per)+.5)/per,len=2+sm[i]*maxL;let x,y,nx,ny;
+    if(side===0){x=x0+f*s;y=y0;nx=0;ny=-1}else if(side===1){x=x0+s;y=y0+f*s;nx=1;ny=0}else if(side===2){x=x0+s-f*s;y=y0+s;nx=0;ny=1}else{x=x0;y=y0+s-f*s;nx=-1;ny=0}
+    c.globalAlpha=.55+sm[i]*.45;c.strokeStyle=sm[i]>.6?'#fff':`color-mix(in srgb, ${acc} ${Math.round(40-sm[i]*40)}%, #fff)`;c.lineWidth=bw;
+    c.beginPath();c.moveTo(x+nx*3,y+ny*3);c.lineTo(x+nx*(3+len),y+ny*(3+len));c.stroke()}
+  c.globalAlpha=1;c.shadowBlur=0}
 function visLoop(){if(!VIS.open)return;const v=$('#vis');v.classList.toggle('playing',!audio.paused);$('#vVinyl').classList.add('spin');
   let lv=0;if(EN&&EN.an&&!audio.paused){const a=EN.an,buf=VIS.buf||(VIS.buf=new Uint8Array(a.frequencyBinCount));a.getByteFrequencyData(buf);let sum=0;for(let i=1;i<10;i++)sum+=buf[i];lv=Math.max(0,(sum/9/255-.35)/.65)}
   VIS.lv=(VIS.lv||0)*.75+lv*.25;visWave();$('#vDeck').style.setProperty('--lv',VIS.lv.toFixed(3));
