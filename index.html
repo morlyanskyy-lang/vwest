@@ -553,7 +553,6 @@ select.inp{padding:9px 10px;font-size:13px;cursor:pointer}
 /* ===== Visualiser (now playing) ===== */
 #vis{position:fixed;inset:0;z-index:15;background:#000;overflow:hidden;opacity:0;transition:opacity .45s ease}
 #vis.show{opacity:1}#vis[hidden]{display:none}
-body.vison .topbar>*:not(.topright),body.vison .topright>*:not(.winctl){visibility:hidden}
 body.vison .topbar{background:transparent!important}
 .vbg{position:absolute;inset:0}.vbg .sbg{position:absolute;inset:0}
 .vbg .sbg img,.vbg .sbg video{filter:blur(var(--bl,0px)) brightness(.55) saturate(1.05)}
@@ -580,23 +579,31 @@ body.vison .topbar{background:transparent!important}
 .vprog i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);width:0}
 .vtime{display:flex;justify-content:space-between;width:100%;margin:5px 0 0;font-size:10px;color:#999;font-variant-numeric:tabular-nums}
 .vname.pending .vprog,.vname.pending .vtime{visibility:hidden}
+.vctl{display:flex;align-items:center;gap:16px;margin-top:12px}
+.vpp{width:44px;height:44px;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#000;border-radius:50%!important;transition:transform .15s}
+.vpp:hover{transform:scale(1.07)}.vpp svg{width:18px;height:18px}
+.vknob{position:relative;width:34px;height:34px;border-radius:50%!important;background:radial-gradient(circle at 35% 30%,#4a4a4a,#141414 70%);box-shadow:0 3px 8px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.12),0 0 0 2px rgba(255,255,255,.06);cursor:ns-resize;touch-action:none}
+.vknob i{position:absolute;left:50%;top:4px;width:2px;height:9px;margin-left:-1px;background:var(--accent);transform-origin:50% 13px}
+.vknob:before{content:"";position:absolute;inset:-6px;border-radius:50%!important;background:conic-gradient(from 225deg,var(--accent) calc(var(--v,1)*270deg),rgba(255,255,255,.12) 0 270deg,transparent 0);-webkit-mask:radial-gradient(circle,transparent 21px,#000 22px);mask:radial-gradient(circle,transparent 21px,#000 22px)}
+.vvol{font-size:10px;color:#999;font-variant-numeric:tabular-nums;width:24px}
 .vdeck{position:absolute;left:-15vh;bottom:-30vh;width:78vh;height:78vh;--lv:0;pointer-events:none}
 .vglow{position:absolute;inset:-4%;border-radius:50%!important;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 60%,transparent) 30%,transparent 68%);opacity:calc(.1 + var(--lv)*.7);transform:scale(calc(1 + var(--lv)*.08));filter:blur(24px)}
-.vrec{position:absolute;inset:0;border-radius:50%!important;cursor:pointer;pointer-events:auto}
+.vrec{position:absolute;inset:0;border-radius:50%!important}
 .vrec .vinyl{inset:0;top:0;left:0;width:100%;height:100%;transform:none!important;transition:none;box-shadow:0 30px 80px rgba(0,0,0,.7)}
 #vis .disc{background:radial-gradient(circle,transparent 0 31%,#050505 31.5% 33%,transparent 33.5%),radial-gradient(circle at 35% 30%,rgba(255,255,255,.07),transparent 55%),repeating-radial-gradient(circle,#141414 0 1px,#0b0b0b 1px 3px)}
 #vis body.hdr .disc{filter:none}
-.varm{position:absolute;left:76vh;top:-6vh;width:10vh;height:40vh;transform-origin:50% 10%;transform:rotate(6deg);transition:transform 1.1s cubic-bezier(.3,.7,.2,1);filter:drop-shadow(0 6px 10px rgba(0,0,0,.8));overflow:visible}
-#vis.playing .varm{transform:rotate(36deg)}
+.varm{position:absolute;left:76vh;top:-6vh;width:10vh;height:40vh;transform-origin:50% 10%;transform:rotate(4deg);transition:transform .55s cubic-bezier(.25,1.25,.5,1);filter:drop-shadow(0 6px 10px rgba(0,0,0,.8));overflow:visible}
+#vis.playing .varm{transform:rotate(36deg);transition:transform .9s cubic-bezier(.45,.05,.25,1)}
 .varm .b1{fill:#1c1c1c;stroke:#666;stroke-width:2}.varm .b2{fill:#ccc}
 .varm .arm{fill:none;stroke:#d4d4d4;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.varm .head{fill:#e6e6e6}
-.vmore{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;color:#ccc;font-size:11px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;padding:8px 18px;touch-action:none;z-index:4}
+.vmore{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;color:#ddd;font-size:12px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;padding:14px 60px 12px;touch-action:none;z-index:4}
 .vmore:hover{color:#fff}.vmore svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;animation:vbob 2.4s ease-in-out infinite}
 @keyframes vbob{50%{transform:translateY(-4px)}}
-.vsheet{position:absolute;inset:0;z-index:30;padding-top:56px;background:rgba(0,0,0,.3);backdrop-filter:blur(28px) brightness(.72) saturate(1.1);-webkit-backdrop-filter:blur(28px) brightness(.72);transform:translateY(100%);transition:transform .5s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.vsheet{position:absolute;inset:0;z-index:30;padding-top:72px;background:rgba(0,0,0,.3);backdrop-filter:blur(28px) brightness(.72) saturate(1.1);-webkit-backdrop-filter:blur(28px) brightness(.72);transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.8,.25,1);display:flex;flex-direction:column}
 .vsheet.drag{transition:none}#vis.sheet .vsheet{transform:none}
-.vclose{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0;color:#bbb;font-size:10px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;padding:6px 16px;z-index:2}
-.vclose:hover{color:#fff}.vclose svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.vclose{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#ccc;font-size:11px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;z-index:2;background:linear-gradient(transparent,rgba(0,0,0,.45))}
+.vclose:hover{color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.vgrab{display:none!important}.vclose svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
 .vgrab{height:26px;display:grid;place-items:center;cursor:grab;touch-action:none;flex:none}.vgrab i{width:46px;height:4px;background:#555}
 .vsh-h{display:flex;align-items:flex-end;gap:34px;padding:0 48px 14px;flex:none}
 .vsh-h h2{font-size:22px;letter-spacing:.02em;margin:0;font-weight:600}
@@ -605,6 +612,7 @@ body.vison .topbar{background:transparent!important}
 .vsh-r{white-space:nowrap;margin-left:auto;display:flex;align-items:center;gap:16px;font-size:11px;color:#999;letter-spacing:.12em;text-transform:uppercase;padding-bottom:6px}
 .vsh-r select{font-size:12px;padding:6px 8px;letter-spacing:0;text-transform:none}
 .vgrid{flex:1;overflow:auto;padding:20px 48px 80px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start}
+.libpage .vtabs{margin-left:auto}.libpage .vsh-h{padding:28px 32px 14px}.libpage .vgrid{padding:12px 32px 40px}
 .vtile{position:relative;aspect-ratio:1;cursor:pointer;outline:2px solid transparent;outline-offset:2px;transition:outline-color .15s,transform .15s}
 .vtile .art{width:100%;height:100%;aspect-ratio:auto}
 .vtile:hover,.vtile:focus-visible{outline-color:var(--accent);transform:scale(1.03);z-index:1}
@@ -618,13 +626,13 @@ body.vison .topbar{background:transparent!important}
 <div id="intro"><div class="ilogo" id="introLogo"></div></div>
 <div id="vis" hidden>
   <div class="vbg" id="vBg"></div><div class="vvig"></div>
-  <button class="vback" id="vBack" title="Back (Esc)"></button>
   <div class="vcar" id="vCar"><div class="vtrack" id="vTrack"></div>
     <button class="varr l" id="vL" title="Previous song"></button><button class="varr r" id="vR" title="Next song"></button></div>
   <div class="vname" id="vName"><b id="vTitle"></b><small id="vArtist"></small>
-    <div class="vprog" id="vProg"><i id="vProgI"></i></div><div class="vtime"><span id="vCurT">0:00</span><span id="vDurT">0:00</span></div></div>
+    <div class="vprog" id="vProg"><i id="vProgI"></i></div><div class="vtime"><span id="vCurT">0:00</span><span id="vDurT">0:00</span></div>
+    <div class="vctl"><button class="vpp" id="vPP" title="Play / pause (Space)"></button><div class="vknob" id="vKnob" title="Volume: drag up or down, or scroll"><i></i></div><span class="vvol" id="vVolT">100</span></div></div>
   <div class="vdeck" id="vDeck"><div class="vglow"></div>
-    <div class="vrec" id="vTT" title="Play / pause"><div class="vinyl" id="vVinyl"><div class="disc"><div class="lbl" id="vLbl"></div></div></div></div>
+    <div class="vrec" id="vTT"><div class="vinyl" id="vVinyl"><div class="disc"><div class="lbl" id="vLbl"></div></div></div></div>
     <svg class="varm" viewBox="0 0 100 400"><circle cx="50" cy="40" r="17" class="b1"/><circle cx="50" cy="40" r="7" class="b2"/><path d="M50 40 L50 352 L41 372" class="arm"/><rect x="31" y="362" width="17" height="26" rx="2" transform="rotate(22 40 375)" class="head"/></svg>
   </div>
   <button class="vmore" id="vMore"><span>More</span><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
@@ -1055,6 +1063,8 @@ const VIEWS={
       </section>
       <div class="actions"><button class="btn pri" data-act="replayintro">Replay the intro now</button></div></div>`},
   home(){return stageHtml()},
+  library(){return `<div class="libpage"><div class="vsh-h"><h1 style="margin:0">Library</h1><div class="vtabs" id="lTabs"><button data-lt="albums">Albums</button><button data-lt="singles">Singles</button><button data-lt="all">All</button></div>
+    <div class="vsh-r" style="margin-left:24px"><select class="inp" id="lSort"><option value="added">Sort by date added</option><option value="az">Sort A–Z</option><option value="played">Sort by last played</option></select><span id="lCount"></span></div></div><div class="vgrid" id="lGrid"></div></div>`},
   songs(){const list=[...S.songs].sort((a,b)=>b.added-a.added);S.cur=list.map(s=>s.id);
     return `<div class="pad"><h1>All songs <span class="t2" style="font-size:14px;letter-spacing:0;text-transform:none">${plural(list.length,'song')} · ${fmtLong(totalDur(list))}</span></h1><div class="actions" style="padding-top:0">${list.length?playBtns():''}<button class="btn" data-act="addfiles">${I.upload} Add songs</button>${IS_IOS?'':'<button class="btn" data-act="addfolder">Add a folder</button>'}</div>${songTable(list,{empty:'No songs yet. Add some!'})}</div>`},
   albums(){return `<div class="pad"><h1>Albums <button class="btn" data-act="importalbum" style="font-size:11px">Import album</button></h1></div><div class="grid">${newCard('newalbum','New album')}${[...S.albums].sort((a,b)=>cmp(a.title,b.title)).map(albumCard).join('')}</div>`},
@@ -1087,10 +1097,10 @@ const VIEWS={
     if(!songs.length&&!albums.length&&!artists.length&&!pls.length)return `<div class="pad"><h1>No results for “${esc(S.q)}”</h1><p class="t2">Check the spelling or try fewer words.</p></div>`;
     return `<div class="pad"><h1>Results for “${esc(S.q)}”</h1></div>${albums.length?`<h2 class="pad">Albums</h2><div class="shelf">${albums.map(albumCard).join('')}</div>`:''}${artists.length?`<h2 class="pad">Artists</h2><div class="shelf">${artists.map(artistCard).join('')}</div>`:''}${pls.length?`<h2 class="pad">Playlists</h2><div class="shelf">${pls.map(plCard).join('')}</div>`:''}${songs.length?`<h2 class="pad">Songs</h2><div class="pad">${songTable(songs.slice(0,60))}</div>`:''}`}
 };
-const TABS=[['home','Home'],['albums','Albums'],['artists','Artists'],['playlists','Playlists'],['songs','Songs'],['liked','Liked'],['custom','Customize']];
+const TABS=[['home','Home'],['albums','Albums'],['artists','Artists'],['playlists','Playlists'],['songs','Songs'],['liked','Liked'],['library','Library'],['custom','Customize']];
 const tabOf=t=>({album:'albums',artist:'artists',playlist:'playlists'}[t]||t);
 const PTABS=[['home','Home','home'],['albums','Albums','disc'],['songs','Songs','music'],['liked','Liked','heart'],['playlists','Lists','list'],['custom','You','sliders']];
-function renderTabs(){const on=tabOf(S.view.type);if(S.view.type!=='home'&&zenAuto)setZen(false);document.body.classList.toggle('onhome',S.view.type==='home');
+function renderTabs(){const on=VIS.open?(VIS.sheet?'library':null):tabOf(S.view.type);if(S.view.type!=='home'&&zenAuto)setZen(false);document.body.classList.toggle('onhome',S.view.type==='home');
   if(IS_PHONE)$('#ptabs').innerHTML=PTABS.map(([k,l,i])=>`<button class="${on===k?'on':''}" data-go="${k}">${I[i]}${l}</button>`).join('');$('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${on===k?'on':''}" data-go="${k}">${l}</button>`).join('')}
 function renderSide(){renderTabs()}
 function render(){
@@ -1100,7 +1110,7 @@ function render(){
   let h=(VIEWS[S.view.type]||VIEWS.home)();
   if(h==null){S.view={type:'home'};h=VIEWS.home()}
   const fade=oldStage&&S.view.type==='home'&&oldAlbum&&oldAlbum!==S.homeAlbum;
-  $('#view').classList.toggle('homev',S.view.type==='home');if(S.view.type!=='home')document.body.classList.remove('lightbg');$('#view').innerHTML=h;hydrate($('#view'));if(S.view.type==='custom')custInit();if(S.view.type==='home')afterStage();S._stageAlbum=S.view.type==='home'?S.homeAlbum:null;markPlaying();updatePlayer();$('#back').disabled=!S.hist.length;
+  $('#view').classList.toggle('homev',S.view.type==='home');if(S.view.type!=='home')document.body.classList.remove('lightbg');$('#view').innerHTML=h;hydrate($('#view'));if(S.view.type==='custom')custInit();if(S.view.type==='library')libInit();if(S.view.type==='home')afterStage();S._stageAlbum=S.view.type==='home'?S.homeAlbum:null;markPlaying();updatePlayer();$('#back').disabled=!S.hist.length&&!VIS.open;
   if(tabFocused)$('#tabs .tab.on')?.focus();
   else if(document.body.classList.contains('kbd')&&(!document.activeElement||document.activeElement===document.body||!document.activeElement.isConnected))
     $('#view').querySelector('.stile.center,.stile.sel,.bigplay,.card,.row.song,.btn')?.focus({preventScroll:true})}
@@ -1673,9 +1683,9 @@ let visT=null,visDrag=null;
 function visContext(){const s=cur();if(!s)return {key:'none',list:[]};const al=albumOf(s);
   if(al&&(albumSongs(al.id).length>1||P.queue.length<2))return {key:'al:'+al.id,al,list:albumSongs(al.id)};
   const q=P.queue.map(id=>byId(S.songs,id)).filter(Boolean);return {key:'q:'+P.queue.join(','),al:null,list:q.length?q:[s]}}
-function openVis(){if(IS_PHONE)return;const v=$('#vis');if(VIS.open)return;VIS.open=true;VIS.key=null;VIS.lastAl=undefined;v.hidden=false;document.body.classList.add('vison');
-  if(document.body.classList.contains('zen'))setZen(false);visSync();requestAnimationFrame(()=>v.classList.add('show'));visLoop()}
-function closeVis(){if(!VIS.open)return;visSheet(false);const v=$('#vis');v.classList.remove('show');VIS.open=false;document.body.classList.remove('vison');
+function openVis(){if(IS_PHONE)return;const v=$('#vis');if(VIS.open)return;VIS.open=true;VIS.pp=null;$('#back').disabled=false;VIS.key=null;VIS.lastAl=undefined;v.hidden=false;document.body.classList.add('vison');
+  if(document.body.classList.contains('zen'))setZen(false);document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.remove('on'));visSync();requestAnimationFrame(()=>v.classList.add('show'));visLoop()}
+function closeVis(){if(!VIS.open)return;VIS.sheet=false;$('#vis').classList.remove('sheet');const v=$('#vis');v.classList.remove('show');VIS.open=false;document.body.classList.remove('vison');renderTabs();$('#back').disabled=!S.hist.length;
   setTimeout(()=>{if(!VIS.open){v.hidden=true;$('#vBg').innerHTML=''}},450)}
 function visSync(){if(!VIS.open)return;const ctx=visContext(),s=cur();
   if(ctx.key!==VIS.key){VIS.key=ctx.key;VIS.list=ctx.list;
@@ -1700,33 +1710,47 @@ function visQueuePlay(){clearTimeout(visT);visT=setTimeout(()=>{visT=null;const 
 function visLoop(){if(!VIS.open)return;const v=$('#vis');v.classList.toggle('playing',!audio.paused);$('#vVinyl').classList.add('spin');
   let lv=0;if(EN&&EN.an&&!audio.paused){const a=EN.an,buf=VIS.buf||(VIS.buf=new Uint8Array(a.frequencyBinCount));a.getByteFrequencyData(buf);let sum=0;for(let i=1;i<10;i++)sum+=buf[i];lv=Math.max(0,(sum/9/255-.35)/.65)}
   VIS.lv=(VIS.lv||0)*.75+lv*.25;$('#vDeck').style.setProperty('--lv',VIS.lv.toFixed(3));
+  const vv=audio.volume;$('#vKnob').style.setProperty('--v',vv);$('#vKnob i').style.transform=`rotate(${-135+vv*270}deg)`;$('#vVolT').textContent=Math.round(vv*100);if(VIS.pp!==audio.paused){VIS.pp=audio.paused;$('#vPP').innerHTML=audio.paused?I.play:I.pause}
   const d=audio.duration||0;$('#vProgI').style.width=d?(audio.currentTime/d*100)+'%':'0';$('#vCurT').textContent=fmt(audio.currentTime||0);$('#vDurT').textContent=fmt(d);
   requestAnimationFrame(visLoop)}
-function visSheet(on){VIS.sheet=on;const sh=$('#vSheet');sh.style.transform='';$('#vis').classList.toggle('sheet',on);if(on)visGrid()}
-function visGrid(){const t=VIS.tab,sort=$('#vSort').value,s=cur();const cnt=id=>albumSongs(id).length;
+function visSheet(on){VIS.sheet=on;document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',VIS.open?(on?t.dataset.go==='library':false):t.dataset.go===tabOf(S.view.type)));const sh=$('#vSheet');sh.style.transform='';$('#vis').classList.toggle('sheet',on);if(on)visGrid()}
+function libGrid(grid,countEl,t,sort){const s=cur();const cnt=id=>albumSongs(id).length;
   const lastAl={};for(const x of S.songs)if(x.albumId)lastAl[x.albumId]=Math.max(lastAl[x.albumId]||0,x.last||0);
   let items;if(t==='albums'){items=S.albums.filter(a=>cnt(a.id)>1);
     items.sort(sort==='az'?(a,b)=>cmp(a.title,b.title):sort==='played'?(a,b)=>(lastAl[b.id]||0)-(lastAl[a.id]||0):(a,b)=>b.added-a.added);
-    $('#vGrid').innerHTML=items.map(a=>`<div class="vtile ${s&&s.albumId===a.id?'now':''}" tabindex="0" data-valb="${a.id}">${art(a.cover,a.title)}<div class="vtl"><span>${esc(a.title)}</span><small>${a.artistId?esc(artistName0(a.artistId))+' · ':''}${cnt(a.id)} songs</small></div></div>`).join('')}
+    grid.innerHTML=items.map(a=>`<div class="vtile ${s&&s.albumId===a.id?'now':''}" tabindex="0" data-valb="${a.id}">${art(a.cover,a.title)}<div class="vtl"><span>${esc(a.title)}</span><small>${a.artistId?esc(artistName0(a.artistId))+' · ':''}${cnt(a.id)} songs</small></div></div>`).join('')}
   else{items=S.songs.filter(x=>t==='all'||!x.albumId||cnt(x.albumId)<=1);
     items.sort(sort==='az'?(a,b)=>cmp(a.title,b.title):sort==='played'?(a,b)=>(b.last||0)-(a.last||0):(a,b)=>b.added-a.added);
-    $('#vGrid').innerHTML=items.map(x=>`<div class="vtile ${s&&s.id===x.id?'now':''}" tabindex="0" data-vsong="${x.id}">${art(songCover(x),x.title)}<div class="vtl"><span>${esc(x.title)}</span><small>${esc(artistName0(x.artistId)||'')}${t==='all'&&albumOf(x)?' · '+esc(albumOf(x).title):''}</small></div></div>`).join('')}
-  if(!items.length)$('#vGrid').innerHTML=`<div class="empty-small">${t==='albums'?'No albums yet.':t==='singles'?'No singles yet. Songs that aren\'t part of an album show up here.':'No songs yet.'}</div>`;
-  $('#vCount').textContent=items.length+' '+(t==='albums'?(items.length===1?'album':'albums'):(items.length===1?'song':'songs'));hydrate($('#vGrid'))}
-(function(){const v=$('#vis');$('#vBack').innerHTML=I.back;$('#vL').innerHTML=I.back;$('#vR').innerHTML=I.back;
-  $('#vBack').onclick=closeVis;$('#vL').onclick=()=>visStep(-1);$('#vR').onclick=()=>visStep(1);
+    grid.innerHTML=items.map(x=>`<div class="vtile ${s&&s.id===x.id?'now':''}" tabindex="0" data-vsong="${x.id}">${art(songCover(x),x.title)}<div class="vtl"><span>${esc(x.title)}</span><small>${esc(artistName0(x.artistId)||'')}${t==='all'&&albumOf(x)?' · '+esc(albumOf(x).title):''}</small></div></div>`).join('')}
+  if(!items.length)grid.innerHTML=`<div class="empty-small">${t==='albums'?'No albums yet.':t==='singles'?'No singles yet. Songs that aren\'t part of an album show up here.':'No songs yet.'}</div>`;
+  countEl.textContent=items.length+' '+(t==='albums'?(items.length===1?'album':'albums'):(items.length===1?'song':'songs'));hydrate(grid)}
+function visGrid(){libGrid($('#vGrid'),$('#vCount'),VIS.tab,$('#vSort').value)}
+function libPlaySong(id,tab,grid){const x=byId(S.songs,id);if(!x)return;let ids;
+  if(tab==='singles')ids=[...grid.querySelectorAll('[data-vsong]')].map(el=>el.dataset.vsong);else ids=x.albumId?albumSongs(x.albumId).map(y=>y.id):[x.id];
+  playList(ids,Math.max(0,ids.indexOf(x.id)))}
+function libInit(){const g=$('#lGrid');if(!g)return;const st=store.get('libTab','albums');const draw=()=>libGrid(g,$('#lCount'),store.get('libTab','albums'),$('#lSort').value);
+  $('#lTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.lt===st));
+  $('#lTabs').onclick=e=>{const b=e.target.closest('[data-lt]');if(!b)return;store.set('libTab',b.dataset.lt);$('#lTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
+  $('#lSort').onchange=draw;
+  g.onclick=e=>{const a=e.target.closest('[data-valb]'),sg=e.target.closest('[data-vsong]');if(a)go({type:'album',id:a.dataset.valb});else if(sg){libPlaySong(sg.dataset.vsong,store.get('libTab','albums'),g);setTimeout(draw,300)}};
+  g.onkeydown=e=>{if(e.key==='Enter'){const t=e.target.closest('.vtile');if(t){e.preventDefault();e.stopPropagation();t.click()}}};draw()}
+(function(){const v=$('#vis');$('#vL').innerHTML=I.back;$('#vR').innerHTML=I.back;
+$('#vL').onclick=()=>visStep(-1);$('#vR').onclick=()=>visStep(1);
   $('#vTrack').onclick=e=>{const it=e.target.closest('.vit');if(!it)return;const d=+it.dataset.vi-VIS.sel;if(d)visStep(d)};
   $('#vCar').addEventListener('wheel',e=>{e.preventDefault();const now=Date.now();if(now-(VIS.wt||0)<180)return;VIS.wt=now;visStep((e.deltaY||e.deltaX)>0?1:-1)},{passive:false});
-  $('#vTT').onclick=()=>togglePlay();
+  $('#vPP').onclick=()=>togglePlay();
+  const kn=$('#vKnob');let kd=null;
+  kn.addEventListener('pointerdown',e=>{kd={y:e.clientY,v:Math.round(audio.volume*100)};kn.setPointerCapture(e.pointerId)});
+  kn.addEventListener('pointermove',e=>{if(kd)setVol(Math.round(kd.v+(kd.y-e.clientY)*.6))});
+  kn.addEventListener('pointerup',()=>kd=null);kn.addEventListener('pointercancel',()=>kd=null);
+  kn.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();setVol(Math.round(audio.volume*100)+(e.deltaY<0?5:-5))},{passive:false});
   $('#vProg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();if(audio.duration)audio.currentTime=(e.clientX-r.left)/r.width*audio.duration};
   $('#vTabs').onclick=e=>{const b=e.target.closest('[data-vt]');if(!b)return;VIS.tab=b.dataset.vt;$('#vTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));visGrid()};
   $('#vSort').onchange=visGrid;
+  $('#vSheet').addEventListener('click',e=>{if(e.target===$('#vGrid')||e.target===$('#vSheet'))visSheet(false)});
   $('#vGrid').onclick=e=>{const a=e.target.closest('[data-valb]'),sg=e.target.closest('[data-vsong]');
     if(a){const ids=albumSongs(a.dataset.valb).map(x=>x.id);if(ids.length)playList(ids,0);visSheet(false)}
-    else if(sg){const x=byId(S.songs,sg.dataset.vsong);if(!x)return;let ids;
-      if(VIS.tab==='singles')ids=$('#vGrid').querySelectorAll('[data-vsong]').length?[...$('#vGrid').querySelectorAll('[data-vsong]')].map(el=>el.dataset.vsong):[x.id];
-      else ids=x.albumId?albumSongs(x.albumId).map(y=>y.id):[x.id];
-      playList(ids,Math.max(0,ids.indexOf(x.id)));visSheet(false)}};
+    else if(sg){libPlaySong(sg.dataset.vsong,VIS.tab,$('#vGrid'));visSheet(false)}};
   $('#vGrid').addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest('.vtile');if(t){e.preventDefault();e.stopPropagation();t.click()}}});
   v.addEventListener('click',e=>{if(VIS.sheet&&!e.target.closest('.vsheet,.vmore'))visSheet(false)});
   // drag the library up from "More", or down by its handle
@@ -1742,6 +1766,12 @@ function visGrid(){const t=VIS.tab,sort=$('#vSort').value,s=cur();const cnt=id=>
   [$('#vMore'),$('#vGrab')].forEach(el=>{el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)});
   $('#vMore').onclick=e=>e.stopPropagation();$('#vClose').onclick=e=>{e.stopPropagation();visSheet(false)};
   // keys while the visualiser is open
+  addEventListener('click',e=>{if(!VIS.open||!e.target.closest)return;
+    if(e.target.closest('#back')){e.stopPropagation();e.preventDefault();VIS.sheet?visSheet(false):closeVis();return}
+    const t=e.target.closest('#tabs .tab');if(!t)return;
+    if(t.dataset.go==='library'){e.stopPropagation();e.preventDefault();visSheet(!VIS.sheet);return}
+    closeVis()},true);
+  $('#q').addEventListener('focus',()=>{if(VIS.open)closeVis()});
   addEventListener('keydown',e=>{if(!VIS.open)return;const t=e.target;if(t.closest&&t.closest('input,select,textarea'))return;
     if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();e.stopPropagation();escape();return}
     if(VIS.sheet)return;
