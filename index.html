@@ -656,6 +656,12 @@ body:not(.phone) .grid .card .meta{position:absolute;left:0;right:0;bottom:0;pad
 body:not(.phone) .grid .card .t1{font-size:12px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body:not(.phone) .grid .card .t2{font-size:11px;color:#aaa;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body:not(.phone) .grid .cardplay{top:8px;right:8px;bottom:auto;width:34px;height:34px}body:not(.phone) .grid .cardplay .ic{width:16px;height:16px}
+
+/* narrow windows: squeeze the top bar so the window buttons always fit */
+body:not(.phone) .topbar{min-width:0}body:not(.phone) .tabs{flex:0 1 auto;min-width:0;overflow:hidden}body:not(.phone) .tab{white-space:nowrap}
+@media (max-width:1560px){body:not(.phone) .tab{padding:0 9px;letter-spacing:.08em;font-size:11px}body:not(.phone) .topbar{gap:16px}body:not(.phone) .search{width:170px}}
+@media (max-width:1380px){body:not(.phone) .clock{display:none}body:not(.phone) .search{width:130px}body:not(.phone) .brand b{display:none}body:not(.phone) .tab{padding:0 7px;letter-spacing:.04em}body:not(.phone) .topbar{gap:12px;padding-left:18px}}
+@media (max-width:1180px){body:not(.phone) .search{width:100px}body:not(.phone) .tab{padding:0 5px;font-size:10.5px;letter-spacing:.02em}}
 </style>
 </head>
 <body>
