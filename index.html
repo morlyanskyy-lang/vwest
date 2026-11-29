@@ -1206,6 +1206,7 @@ function songTable(list,opt={}){
     <div class="r t2">${fmt(s.duration)}</div>
     <div><button class="icon-btn more" tabindex="-1" data-more="${s.id}" title="More (M)">⋯</button></div></div>`}).join('')+'</div>'}
 const card=(attrs,artH,t1,t2,play)=>`<div class="card" tabindex="0" ${attrs}><div class="cwrap">${artH}${play?`<button class="cardplay" tabindex="-1" ${play} title="Play">${I.play}</button>`:''}</div><div class="meta"><div class="t1">${t1}</div><div class="t2">${t2}</div></div></div>`;
+const isSingle=a=>{if(!a)return false;const n=albumSongs(a.id).length;return a.single?n<=1:n===1};
 const albumCard=a=>card(`data-go="album:${a.id}"`,art(a.cover,a.title),esc(a.title),`${a.year?esc(a.year)+' · ':''}${esc(artistName(a.artistId))}`,`data-playalbum="${a.id}"`);
 const artistCard=a=>card(`data-go="artist:${a.id}"`,art(a.photo,a.name),esc(a.name),`Artist · ${plural(S.songs.filter(s=>s.artistId===a.id).length,'song')}`,`data-playartist="${a.id}"`);
 const plCard=p=>card(`data-go="playlist:${p.id}"`,art(plCover(p),p.name),esc(p.name),`Playlist · ${plural(p.songIds.length,'song')}`,`data-playpl="${p.id}"`);
@@ -1287,10 +1288,15 @@ const VIEWS={
     <div class="vsh-r"><select class="inp" id="lSort"><option value="added">Sort by date added</option><option value="az">Sort A–Z</option><option value="played">Sort by last played</option></select><span id="lCount"></span></div></div><div class="vgrid" id="lGrid"></div></div>`},
   songs(){const list=[...S.songs].sort((a,b)=>b.added-a.added);S.cur=list.map(s=>s.id);
     return `<div class="pad"><h1>All songs <span class="t2" style="font-size:14px;letter-spacing:0;text-transform:none">${plural(list.length,'song')} · ${fmtLong(totalDur(list))}</span></h1><div class="actions" style="padding-top:0">${list.length?playBtns():''}<button class="btn" data-act="addfiles">${I.upload} Add songs</button>${IS_IOS?'':'<button class="btn" data-act="addfolder">Add a folder</button>'}</div>${songTable(list,{empty:'No songs yet. Add some!'})}</div>`},
-  albums(){return `<div class="pad"><h1>Albums <button class="btn" data-act="importalbum" style="font-size:11px">Import album</button></h1></div><div class="grid">${newCard('newalbum','New album')}${[...S.albums].sort((a,b)=>cmp(a.title,b.title)).map(albumCard).join('')}</div>`},
+  albums(){const all=[...S.albums].sort((a,b)=>cmp(a.title,b.title)),sg=all.filter(isSingle),al=all.filter(a=>!isSingle(a));
+    return `<div class="pad"><h1>Albums <button class="btn" data-act="importalbum" style="font-size:11px">Import album</button></h1></div><div class="grid">${newCard('newalbum','New album')}${al.map(albumCard).join('')}</div>
+    <div class="pad" style="padding-top:26px"><h1>Singles</h1></div><div class="grid">${newCard('newsingle','New single')}${sg.map(albumCard).join('')}</div>`},
   artists(){return `<div class="pad"><h1>Artists</h1></div><div class="grid">${newCard('newartist','New artist')}${[...S.artists].sort((a,b)=>cmp(a.name,b.name)).map(artistCard).join('')}</div>`},
   playlists(){return `<div class="pad"><h1>Playlists</h1></div><div class="grid">${newCard('newpl','New playlist')}${S.playlists.map(plCard).join('')}</div>`},
   album(){const a=byId(S.albums,S.view.id);if(!a)return null;const list=albumSongs(a.id);S.cur=list.map(s=>s.id);
+    if(isSingle(a))return hero({artHtml:art(a.cover,a.title),kind:'Single',title:a.title,cover:a.cover,bgHtml:bgHtml(a,'hbg'),font:fontCss(a),tal:(a.font||a.tfx)?a:null,sub:`${a.artistId?`<a data-go="artist:${a.artistId}">${esc(artistName(a.artistId))}</a>`:'Unknown artist'}${a.year?' · '+esc(a.year):''}${list.length&&list[0].duration?' · '+fmt(list[0].duration):''}`})+
+      `<div class="pad"><div class="actions">${list.length?playBtns():`<button class="btn pri" data-act="uploadalbum">${I.upload} Upload the song</button><button class="btn" data-act="pickalbum">${I.plus} Pick from library</button>`}<button class="btn${list.length?' pri':''}" data-act="editalbum">${I.edit} Edit single</button>${list.length?`<button class="btn" data-act="songdetails">${I.edit} Song details</button><button class="btn" data-act="makealbum">${I.plus} Add songs (make it an album)</button>`:''}<button class="btn" data-act="exportalbum">${I.upload} Export</button><button class="btn danger ghost" data-act="delalbum">Delete single</button></div>`+
+      songTable(list,{noAlbum:true,noArt:true,albumId:a.id,empty:'This single has no song yet. Upload it, drag the file onto this page, or pick one you already have.'})+'</div>';
     return hero({artHtml:art(a.cover,a.title),kind:'Album',title:a.title,cover:a.cover,bgHtml:bgHtml(a,'hbg'),font:fontCss(a),tal:(a.font||a.tfx)?a:null,sub:`${a.artistId?`<a data-go="artist:${a.artistId}">${esc(artistName(a.artistId))}</a>`:'Unknown artist'}${a.year?' · '+esc(a.year):''} · ${plural(list.length,'song')}${list.length?', '+fmtLong(totalDur(list)):''}`})+
       `<div class="pad"><div class="actions">${list.length?playBtns():''}<button class="btn pri" data-act="uploadalbum">${I.upload} Upload into album</button><button class="btn" data-act="pickalbum">${I.plus} Add from library</button><button class="btn" data-act="editalbum">${I.edit} Edit</button><button class="btn" data-act="exportalbum">${I.upload} Export</button><button class="btn danger ghost" data-act="delalbum">Delete album</button></div>`+
       songTable(list,{noAlbum:true,trackNums:true,noArt:true,albumId:a.id,empty:'This album is empty. Upload songs into it, drag files onto this page, or add songs you already have.'})+'</div>'},
@@ -1525,12 +1531,12 @@ const fxSnap=f=>{const o={};FX_KEYS.forEach(k=>o[k]=f[k]);return o};
 function albumFxOptions(al){const m=al&&al.fx?fxPresetMatch({...FX_DEFAULT,...al.fx}):null;
   return `${al&&al.fx&&!m?'<option value="keep" selected>This album’s saved sound</option>':''}<option value="" ${!(al&&al.fx)?'selected':''}>My sound from Settings</option>`+
   Object.keys(FX_PRESETS).map(k=>`<option value="${k}" ${m===k&&al&&al.fx?'selected':''}>${k==='off'?'Always normal sound':esc(FX_NAMES[k])}</option>`).join('')+'<option value="copy">Copy my current Settings sound</option>'}
-function albumForm(al,presetArtist){
+function albumForm(al,presetArtist,single){single=!!(single||(al&&isSingle(al)));const W=single?'single':'album',WC=single?'Single':'Album';
   const st={trimS:al?al.bgStart||0:0,trimE:al?al.bgEnd||null:null,dur:0,cover:null,bg:undefined,bgBlur:al?al.bgBlur||0:0,font:al?al.font||'':'',theme:al?al.theme||'auto':'auto',tfx:al?al.tfx||'':'',tc1:al?al.tc1||'#d4302a':'#d4302a',tc2:al?al.tc2||'#5a0f0e':'#5a0f0e'};
-  const m=openModal(`<h3>${al?'Edit album':'New album'}</h3><div class="aed">
-    <div class="aprev" id="aPrev"><div class="apbg" id="aBg"></div><div class="vg"></div><div class="apcov" id="aCovP"></div><div class="aptx"><div class="k">ALBUM</div><div class="tt" id="aTT"></div><div class="t2" id="aAR" style="color:#ddd;font-size:15px"></div><span class="pl">PLAY</span></div></div>
+  const m=openModal(`<h3>${al?'Edit '+W:'New '+W}</h3><div class="aed">
+    <div class="aprev" id="aPrev"><div class="apbg" id="aBg"></div><div class="vg"></div><div class="apcov" id="aCovP"></div><div class="aptx"><div class="k">${WC.toUpperCase()}</div><div class="tt" id="aTT"></div><div class="t2" id="aAR" style="color:#ddd;font-size:15px"></div><span class="pl">PLAY</span></div></div>
     <div class="aform">
-      <label class="fl" for="aT">Album name</label><input class="inp" id="aT" value="${esc(al?al.title:'')}" autocomplete="off">
+      <label class="fl" for="aT">${WC} name</label><input class="inp" id="aT" value="${esc(al?al.title:'')}" autocomplete="off">
       <label class="fl" for="aA">Artist</label><input class="inp" id="aA" list="dl-artists2" value="${esc(al?artistName0(al.artistId):artistName0(presetArtist))}" autocomplete="off" placeholder="Who made it?">
       <datalist id="dl-artists2">${S.artists.map(a=>`<option value="${esc(a.name)}">`).join('')}</datalist>
       <label class="fl" for="aY">Year</label><input class="inp" id="aY" value="${esc(al?al.year||'':'')}" autocomplete="off" placeholder="e.g. 2024">
@@ -1553,12 +1559,12 @@ function albumForm(al,presetArtist){
       <label class="fl pconly" for="aFx">Sound</label><select class="inp pconly" id="aFx">${albumFxOptions(al)}</select>
       <div class="small pconly">Give this album its own sound. It switches automatically whenever the album plays.</div>
     </div></div>
-    <div class="mfoot"><button type="button" class="btn ghost" data-close>Cancel</button><button type="button" class="btn pri" id="aSave">${al?'Save':'Create album'}</button></div>`);
+    <div class="mfoot"><button type="button" class="btn ghost" data-close>Cancel</button><button type="button" class="btn pri" id="aSave">${al?'Save':'Create '+W}</button></div>`);
   m.classList.add('wide');const q=s=>m.querySelector(s);const temp=[];const ou=f=>{const u=URL.createObjectURL(f);temp.push(u);return u};
   async function coverSrc(){if(st.cover)return ou(st.cover);return al&&al.cover?await fileUrl(al.cover):null}
   async function upd(){
     const f=fontCss({font:st.font});
-    const tt=q('#aTT'),ar=q('#aAR');tt.textContent=q('#aT').value||'Album name';ar.textContent=q('#aA').value||'Artist';
+    const tt=q('#aTT'),ar=q('#aAR');tt.textContent=q('#aT').value||WC+' name';ar.textContent=q('#aA').value||'Artist';
     tt.removeAttribute('style');tt.setAttribute('style',`font-family:${f||'inherit'};font-weight:${f?fontWeight({font:st.font}):800};`+tfxCss(st));ar.style.fontFamily=f;
     q('#aTfx').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tfx===st.tfx));q('#aTcols').style.display=['solid','gradient','chrome'].includes(st.tfx)?'flex':'none';
     q('#aTc1').value=st.tc1;q('#aTc2').value=st.tc2;q('#aTc2').parentNode.style.display=st.tfx==='gradient'?'flex':'none';
@@ -1616,7 +1622,7 @@ function albumForm(al,presetArtist){
   q('#aSw').onclick=e=>{const b=e.target.closest('.sw');if(b){st.theme=b.dataset.c;upd()}};
   q('#aPick').oninput=e=>{st.theme=e.target.value;upd()};
   q('#aAuto').onclick=()=>{st.theme='auto';upd()};
-  q('#aSave').onclick=async()=>{const title=q('#aT').value.trim();if(!title){toast('Give the album a name');q('#aT').focus();return}
+  q('#aSave').onclick=async()=>{const title=q('#aT').value.trim(),oldT=al?al.title:null;if(!title){toast('Give the '+W+' a name');q('#aT').focus();return}
     q('#aSave').disabled=true;
     try{const a=al||{id:uid(),added:Date.now(),cover:null};const artist=q('#aA').value.trim();
       a.title=title;a.artistId=artist?(await ensureArtist(artist)).id:null;a.year=q('#aY').value.trim();
@@ -1626,9 +1632,10 @@ function albumForm(al,presetArtist){
       a.bgBlur=st.bgBlur;a.font=st.font;a.theme=st.theme;a.tfx=st.tfx||'';a.tc1=st.tc1;a.tc2=st.tc2;if(!a.tfx){delete a.tfx;delete a.tc1;delete a.tc2}
       {const fv=q('#aFx')?q('#aFx').value:'keep';if(fv==='')a.fx=null;else if(fv==='copy')a.fx=fxSnap(FX);else if(fv!=='keep'&&FX_PRESETS[fv])a.fx=fxSnap({...FX_DEFAULT,...FX_PRESETS[fv]});if(!a.fx)delete a.fx}
       if(a.bgFile&&a.bgType==='video'){a.bgStart=st.trimS>0.05?+st.trimS.toFixed(2):0;a.bgEnd=st.trimE?+st.trimE.toFixed(2):null}else{a.bgStart=0;a.bgEnd=null}
+      if(single){if(!al)a.single=true;const one=albumSongs(a.id);if(al&&one.length===1){const x=one[0];if(oldT!==title)x.title=title;if(a.artistId)x.artistId=a.artistId;await DB.put('songs',x)}}
       if(!al)S.albums.push(a);await DB.put('albums',a);temp.forEach(u=>URL.revokeObjectURL(u));closeModal();
       await applyTheme(true);applyFx();
-      if(!al){toast('Album created. Now add songs to it');go({type:'album',id:a.id})}else{toast('Saved');render()}}
+      if(!al){toast(single?'Single created. Now add its song':'Album created. Now add songs to it');go({type:'album',id:a.id})}else{toast('Saved');render()}}
     catch(err){console.error(err);toast('Could not save: '+(err&&err.message||err));q('#aSave').disabled=false}}}
 
 /* ---------- modals, forms, menus ---------- */
@@ -1726,11 +1733,14 @@ const ACT={
   shuffleall:()=>{P.shuffle=true;store.set('shuffle',true);playList(S.cur,Math.floor(Math.random()*S.cur.length))},
   addfiles:()=>pickFiles(),addfolder:()=>pickFiles({},true),
   newalbum:()=>albumForm(null,view().type==='artist'?view().id:null),
+  newsingle:()=>albumForm(null,view().type==='artist'?view().id:null,true),
+  songdetails:()=>{const al=byId(S.albums,view().id),x=al&&albumSongs(al.id)[0];if(x)songForm(x)},
+  makealbum:()=>{const al=byId(S.albums,view().id);pickSongs(`Add songs to “${al.title}”`,new Set(albumSongs(al.id).map(s=>s.id)),async ids=>{for(const id of ids){const s=byId(S.songs,id);s.albumId=al.id;if(!s.artistId&&al.artistId)s.artistId=al.artistId;await DB.put('songs',s)}if(ids.length){delete al.single;await DB.put('albums',al)}toast(ids.length?`It’s an album now · added ${plural(ids.length,'song')}`:'Nothing added');render()})},
   newartist:()=>artistForm(null),newpl:()=>playlistForm(null),
   uploadalbum:()=>{const al=byId(S.albums,view().id);pickFiles({albumId:al.id,artistId:al.artistId||undefined})},
   pickalbum:()=>{const al=byId(S.albums,view().id);pickSongs(`Add songs to “${al.title}”`,new Set(albumSongs(al.id).map(s=>s.id)),async ids=>{for(const id of ids){const s=byId(S.songs,id);s.albumId=al.id;if(!s.artistId&&al.artistId)s.artistId=al.artistId;await DB.put('songs',s)}toast(`Added ${plural(ids.length,'song')}`);render()})},
   editalbum:()=>albumForm(byId(S.albums,view().id)),
-  delalbum:()=>{const al=byId(S.albums,view().id);confirmBox(`Delete the album “${esc(al.title)}”? Its songs stay in your library, just without an album.`,async()=>{for(const s of S.songs)if(s.albumId===al.id){s.albumId=null;await DB.put('songs',s)}await delImage(al.cover);await delImage(al.bgFile);S.albums=S.albums.filter(x=>x!==al);await DB.del('albums',al.id);back()})},
+  delalbum:()=>{const al=byId(S.albums,view().id);confirmBox(isSingle(al)?`Delete the single “${esc(al.title)}”? The song stays in your library, just without its cover and style.`:`Delete the album “${esc(al.title)}”? Its songs stay in your library, just without an album.`,async()=>{for(const s of S.songs)if(s.albumId===al.id){s.albumId=null;await DB.put('songs',s)}await delImage(al.cover);await delImage(al.bgFile);S.albums=S.albums.filter(x=>x!==al);await DB.del('albums',al.id);back()})},
   editartist:()=>artistForm(byId(S.artists,view().id)),
   delartist:()=>{const ar=byId(S.artists,view().id);confirmBox(`Delete the artist “${esc(ar.name)}”? Their songs and albums stay, marked as unknown artist.`,async()=>{for(const s of S.songs)if(s.artistId===ar.id){s.artistId=null;await DB.put('songs',s)}for(const a of S.albums)if(a.artistId===ar.id){a.artistId=null;await DB.put('albums',a)}await delImage(ar.photo);S.artists=S.artists.filter(x=>x!==ar);await DB.del('artists',ar.id);back()})},
   pickpl:()=>{const p=byId(S.playlists,view().id);pickSongs(`Add songs to “${p.name}”`,new Set(p.songIds),ids=>addToPlaylist(p,ids))},
