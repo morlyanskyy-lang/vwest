@@ -820,6 +820,24 @@ body:not(.phone) #npCd.out{opacity:1;transform:none;margin-left:-36px}
 #npCd i{position:absolute;inset:0;border-radius:50%!important;background:conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.55) 12%,transparent 18% 55%,rgba(255,255,255,.35) 60%,transparent 66%);animation:cdspin 2.4s linear infinite;animation-play-state:paused}
 #npCd.spin i{animation-play-state:running}
 @keyframes cdspin{to{transform:rotate(360deg)}}
+
+/* bottom bar theme: frosted glass over the playing album's art */
+#barGlass{display:none}
+body:not(.phone) #barGlass{display:block;position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:#141018;transition:opacity .5s}
+body:not(.phone) #barGlass .art{position:absolute;left:-8%;right:-8%;top:-140%;bottom:-140%;width:auto;height:auto;aspect-ratio:auto;background:none}
+body:not(.phone) #barGlass .art span{display:none}
+body:not(.phone) #barGlass img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(34px) saturate(1.25) brightness(.48)!important;opacity:1!important;transition:none!important}
+body:not(.phone) .bar{background:#0b0b0d}
+body:not(.phone) .bar:before{width:auto;right:0;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 60%,rgba(0,0,0,.12))!important}
+body:not(.phone) .bar:after{background:linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,.4) 50%,rgba(255,255,255,.2))!important}
+body:not(.phone) .bar .cb{color:#fff;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.24),0 2px 6px rgba(0,0,0,.2)}
+body:not(.phone) .bar .cb:hover{color:#fff;background:rgba(255,255,255,.22)}
+body:not(.phone) .bar .playbtn{background:rgba(255,255,255,.93)!important;color:#141018!important;box-shadow:0 0 0 1px rgba(255,255,255,.4),0 3px 12px rgba(0,0,0,.35)!important}
+body:not(.phone) .bar .playbtn:hover{background:#fff!important}
+body:not(.phone) .bar #seek,body:not(.phone) .bar #vol{background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.25) var(--p,0%))}
+body:not(.phone) .np-txt .t2,body:not(.phone) #npArtist,body:not(.phone) .seek{color:rgba(255,255,255,.72)}
+body:not(.phone) .hints{color:rgba(255,255,255,.55)}body:not(.phone) .hints b{border-color:rgba(255,255,255,.3);color:#fff}
+body.zen #barGlass{opacity:0}
 </style>
 </head>
 <body>
@@ -895,6 +913,7 @@ body:not(.phone) #npCd.out{opacity:1;transform:none;margin-left:-36px}
   <main class="main" id="main"><div class="content" id="view"></div></main>
   <nav class="ptabs" id="ptabs"></nav>
   <footer class="bar">
+    <div id="barGlass" aria-hidden="true"></div>
     <div class="np">
       <div id="npArt"></div>
       <div id="npCd" aria-hidden="true"><i></i></div>
@@ -1174,6 +1193,7 @@ function updatePlayer(){spkKick();updateLPlayer();if(VIS.open)visSync();
   $('#bRep').classList.toggle('on',P.repeat!=='off');$('#bRep').innerHTML=I.rep+(P.repeat==='one'?'<span class="badge">1</span>':'');
   $('#bPlay').innerHTML=audio.paused?I.play:I.pause;
   $('#bQueue').classList.toggle('on',S.view.type==='queue');
+  {const g=$('#barGlass'),gk=s?songCover(s)||'':'';if(g&&g.dataset.k!==gk){g.dataset.k=gk;g.innerHTML=gk?art(gk,''):'';hydrate(g)}}
   if(!s){$('#npArt').innerHTML='';$('#npTitle').textContent='';$('#npArtist').innerHTML='<span class="t2">Nothing playing</span>';$('#tDur').textContent='0:00';return}
   $('#npArt').innerHTML=art(songCover(s),albumOf(s)?.title||s.title);hydrate($('#npArt'));
   const nal=albumOf(s),nf=fontCss(nal),nt=$('#npTitle');nt.textContent=s.title;nt.dataset.go=s.albumId?'album:'+s.albumId:'';
