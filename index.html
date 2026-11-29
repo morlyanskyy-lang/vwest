@@ -793,7 +793,7 @@ body:not(.phone) .bar{position:relative;isolation:isolate;background:#000;border
 body:not(.phone) .bar:before{content:"";position:absolute;left:0;top:0;bottom:0;width:min(620px,45%);z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 120% at 14% 50%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 70%);transition:background .8s}
 body:not(.phone) .bar:after{content:"";position:absolute;left:0;right:0;top:0;height:1px;z-index:-1;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 45%,transparent),rgba(255,255,255,.12) 40%,rgba(255,255,255,.08))}
 body.zen .bar:before,body.zen .bar:after{opacity:0}
-body:not(.phone) #npArt{width:46px;box-shadow:0 4px 12px rgba(0,0,0,.6)}body:not(.phone) .np{gap:12px}
+body:not(.phone) #npArt{width:54px;height:54px;box-shadow:0 4px 12px rgba(0,0,0,.6)}body:not(.phone) #npArt .art{width:54px;height:54px}body:not(.phone) .np{gap:14px}
 body:not(.phone) .np-txt .t1{font-size:15px;font-size-adjust:ex-height .53;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
 body:not(.phone) .np-txt .t1.afont{line-height:1.2;letter-spacing:.01em}
 body:not(.phone) .np-txt .t2,body:not(.phone) #npArtist{font-size:9px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#7c7c7c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
@@ -808,13 +808,13 @@ body:not(.phone) .np-txt,body:not(.phone) .ctl,body:not(.phone) .vol{text-shadow
 
 #npSpk{display:none}
 body:not(.phone) #npArt{position:relative;z-index:2;box-shadow:6px 0 14px rgba(0,0,0,.85)}
-body:not(.phone) #npSpk{display:block;position:relative;flex:none;width:54px;height:54px;margin-left:-40px;border-radius:50%;z-index:1;--k:0;
+body:not(.phone) #npSpk{display:block;position:relative;flex:none;width:44px;height:44px;margin-left:-58px;border-radius:50%;z-index:1;--k:0;
  background:radial-gradient(circle,#2a2a2a 0 60%,#111 61% 70%,#050505 71%);box-shadow:0 0 0 1px #000,0 3px 10px rgba(0,0,0,.7);
  transform:translateX(-14px);opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s,margin .55s cubic-bezier(.2,.8,.2,1)}
-body:not(.phone) #npSpk.out{transform:none;opacity:1;margin-left:-26px}
+body:not(.phone) #npSpk.out{transform:none;opacity:1;margin-left:-36px}
 #npSpk>i{position:absolute;width:3px;height:3px;background:radial-gradient(circle at 35% 30%,#aaa,#333)}
 #npSpk,#npSpk *{border-radius:50%!important}
-#npSpk>i:nth-child(1){left:7px;top:7px}#npSpk>i:nth-child(2){right:7px;top:7px}#npSpk>i:nth-child(3){left:7px;bottom:7px}#npSpk>i:nth-child(4){right:7px;bottom:7px}
+#npSpk>i:nth-child(1){left:6px;top:6px}#npSpk>i:nth-child(2){right:6px;top:6px}#npSpk>i:nth-child(3){left:6px;bottom:6px}#npSpk>i:nth-child(4){right:6px;bottom:6px}
 body:not(.phone) #npSpk.out{transform:translateX(calc(var(--k)*6px)) scale(calc(1 + var(--k)*.18));transition:opacity .4s,margin .55s cubic-bezier(.2,.8,.2,1)}
 #npSpk .sur{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a3a3a,#141414 70%);box-shadow:inset 0 1px 1px rgba(255,255,255,.18),inset 0 -1px 2px #000;transform:scale(calc(1 + var(--k)*.35))}
 #npSpk .cone{position:absolute;inset:15%;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),conic-gradient(from 210deg,#1e1e1e,#2e2e2e 20%,#151515 45%,#2a2a2a 70%,#1a1a1a);box-shadow:inset 0 0 6px rgba(0,0,0,.9);transform:scale(calc(1 + var(--k)*1.1));filter:brightness(calc(1 + var(--k)*2.6));will-change:transform}
