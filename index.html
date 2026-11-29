@@ -1171,13 +1171,15 @@ function spkKick(){const el=$('#npSpk');if(!el||IS_PHONE)return;el.classList.tog
 function spkLoop(){const el=$('#npSpk');if(!el){SPK.run=false;return}
   let hit=0,lvl=0;
   if(EN&&EN.ctx&&!audio.paused&&!document.hidden){
-    if(!SPK.an){const a=EN.ctx.createAnalyser();a.fftSize=2048;a.smoothingTimeConstant=0;a.minDecibels=-100;a.maxDecibels=0;EN.master.connect(a);SPK.an=a;SPK.buf=new Float32Array(a.frequencyBinCount);SPK.hz=EN.ctx.sampleRate/a.fftSize}
-    const a=SPK.an,b=SPK.buf;a.getFloatFrequencyData(b);const lo=Math.max(1,Math.round(35/SPK.hz)),hi=Math.max(lo+1,Math.round(130/SPK.hz));
-    let e=0;for(let i=lo;i<=hi;i++)e+=Math.pow(10,b[i]/20);e/=hi-lo+1;
-    /* everything is relative to the song's own recent bass, so heavy 808s and quiet mixes both still kick */
-    SPK.slow=SPK.slow?SPK.slow*.92+e*.08:e;SPK.peak=Math.max(e,(SPK.peak||e)*.997);
-    const r=e/(SPK.slow+1e-7);hit=Math.max(0,Math.min(1,(r-1.06)/.3));lvl=SPK.peak?Math.pow(e/SPK.peak,1.5):0}
-  SPK.v=Math.max(hit,SPK.v*.84);SPK.l=(SPK.l||0)*.7+lvl*.3;const k=SPK.v*.2+SPK.l*.06;
+    if(!SPK.an){const c=EN.ctx,f1=c.createBiquadFilter(),f2=c.createBiquadFilter(),a=c.createAnalyser();
+      /* steep low-pass: only the sub / 808 / kick range reaches the speaker, vocals and synths are cut out */
+      f1.type=f2.type='lowpass';f1.frequency.value=f2.frequency.value=95;f1.Q.value=f2.Q.value=.6;
+      a.fftSize=1024;EN.master.connect(f1);f1.connect(f2);f2.connect(a);SPK.an=a;SPK.buf=new Float32Array(a.fftSize)}
+    const b=SPK.buf;SPK.an.getFloatTimeDomainData(b);let sq=0;for(let i=0;i<b.length;i++)sq+=b[i]*b[i];const e=Math.sqrt(sq/b.length);
+    SPK.slow=SPK.slow?SPK.slow*.9+e*.1:e;SPK.peak=Math.max(e,(SPK.peak||e)*.996);
+    const rel=SPK.peak>1e-4?e/SPK.peak:0,gate=Math.max(0,Math.min(1,(rel-.4)/.3));
+    hit=Math.max(0,Math.min(1,(e/(SPK.slow+1e-6)-1.08)/.3))*gate;lvl=rel*rel}
+  SPK.v=Math.max(hit,SPK.v*.84);SPK.l=(SPK.l||0)*.7+lvl*.3;const k=SPK.v*.2+SPK.l*.05;
   el.style.setProperty('--k',k.toFixed(4));
   if(audio.paused&&SPK.v<.005){el.style.setProperty('--k','0');SPK.run=false;return}
   requestAnimationFrame(spkLoop)}
