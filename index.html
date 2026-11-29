@@ -815,9 +815,10 @@ body:not(.phone) #npSpk.out{transform:none;opacity:1;margin-left:-26px}
 #npSpk>i{position:absolute;width:3px;height:3px;background:radial-gradient(circle at 35% 30%,#aaa,#333)}
 #npSpk,#npSpk *{border-radius:50%!important}
 #npSpk>i:nth-child(1){left:7px;top:7px}#npSpk>i:nth-child(2){right:7px;top:7px}#npSpk>i:nth-child(3){left:7px;bottom:7px}#npSpk>i:nth-child(4){right:7px;bottom:7px}
+body:not(.phone) #npSpk.out{transform:translateX(calc(var(--k)*6px)) scale(calc(1 + var(--k)*.18));transition:opacity .4s,margin .55s cubic-bezier(.2,.8,.2,1)}
 #npSpk .sur{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a3a3a,#141414 70%);box-shadow:inset 0 1px 1px rgba(255,255,255,.18),inset 0 -1px 2px #000;transform:scale(calc(1 + var(--k)*.35))}
-#npSpk .cone{position:absolute;inset:15%;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),conic-gradient(from 210deg,#1e1e1e,#2e2e2e 20%,#151515 45%,#2a2a2a 70%,#1a1a1a);box-shadow:inset 0 0 6px rgba(0,0,0,.9);transform:scale(calc(1 + var(--k)));filter:brightness(calc(1 + var(--k)*2.2));will-change:transform}
-#npSpk .cap{position:absolute;inset:32%;border-radius:50%;background:radial-gradient(circle at 38% 32%,#5a5a5a,#1a1a1a 60%,#0a0a0a);box-shadow:0 1px 3px rgba(0,0,0,.8);transform:scale(calc(1 + var(--k)*.6))}
+#npSpk .cone{position:absolute;inset:15%;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),conic-gradient(from 210deg,#1e1e1e,#2e2e2e 20%,#151515 45%,#2a2a2a 70%,#1a1a1a);box-shadow:inset 0 0 6px rgba(0,0,0,.9);transform:scale(calc(1 + var(--k)*1.1));filter:brightness(calc(1 + var(--k)*2.6));will-change:transform}
+#npSpk .cap{position:absolute;inset:32%;border-radius:50%;background:radial-gradient(circle at 38% 32%,#5a5a5a,#1a1a1a 60%,#0a0a0a);box-shadow:0 1px 3px rgba(0,0,0,.8);transform:scale(calc(1 + var(--k)*1.4)) translateY(calc(var(--k)*-2px))}
 </style>
 </head>
 <body>
@@ -1175,8 +1176,8 @@ function spkLoop(){const el=$('#npSpk');if(!el){SPK.run=false;return}
     let e=0;for(let i=lo;i<=hi;i++)e+=Math.pow(10,b[i]/20);e/=hi-lo+1;
     /* everything is relative to the song's own recent bass, so heavy 808s and quiet mixes both still kick */
     SPK.slow=SPK.slow?SPK.slow*.92+e*.08:e;SPK.peak=Math.max(e,(SPK.peak||e)*.997);
-    const r=e/(SPK.slow+1e-7);hit=Math.max(0,Math.min(1,(r-1.15)/.55));lvl=SPK.peak?e/SPK.peak:0}
-  SPK.v=Math.max(hit,SPK.v*.8);const k=SPK.v*.1+lvl*.015;
+    const r=e/(SPK.slow+1e-7);hit=Math.max(0,Math.min(1,(r-1.06)/.3));lvl=SPK.peak?Math.pow(e/SPK.peak,1.5):0}
+  SPK.v=Math.max(hit,SPK.v*.84);SPK.l=(SPK.l||0)*.7+lvl*.3;const k=SPK.v*.2+SPK.l*.06;
   el.style.setProperty('--k',k.toFixed(4));
   if(audio.paused&&SPK.v<.005){el.style.setProperty('--k','0');SPK.run=false;return}
   requestAnimationFrame(spkLoop)}
