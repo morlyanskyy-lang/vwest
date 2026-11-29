@@ -793,14 +793,14 @@ body:not(.phone) .bar{position:relative;isolation:isolate;background:#000;border
 body:not(.phone) .bar:before{content:"";position:absolute;left:0;top:0;bottom:0;width:min(620px,45%);z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 120% at 14% 50%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 70%);transition:background .8s}
 body:not(.phone) .bar:after{content:"";position:absolute;left:0;right:0;top:0;height:1px;z-index:-1;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 45%,transparent),rgba(255,255,255,.12) 40%,rgba(255,255,255,.08))}
 body.zen .bar:before,body.zen .bar:after{opacity:0}
-body:not(.phone) #npArt{box-shadow:0 6px 16px rgba(0,0,0,.7)}
-body:not(.phone) .np-txt .t1{font-size:15px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
-body:not(.phone) .np-txt .t1.afont{font-size:24px;line-height:1.05;letter-spacing:.01em;padding-bottom:1px}
-body:not(.phone) .np-txt .t2,body:not(.phone) #npArtist{font-size:10px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+body:not(.phone) #npArt{width:46px;box-shadow:0 4px 12px rgba(0,0,0,.6)}body:not(.phone) .np{gap:12px}
+body:not(.phone) .np-txt .t1{font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+body:not(.phone) .np-txt .t1.afont{font-size:17px;line-height:1.1;letter-spacing:.02em;padding-bottom:1px}
+body:not(.phone) .np-txt .t2,body:not(.phone) #npArtist{font-size:9px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#7c7c7c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 body:not(.phone) #npArtist a{color:inherit}body:not(.phone) #npArtist a:hover{color:#fff}
-body:not(.phone) .bar #seek{height:3px;border-radius:2px;background:linear-gradient(90deg,#fff var(--p,0%),#262626 var(--p,0%))}
-body:not(.phone) .bar #seek::-webkit-slider-thumb{width:11px;height:11px;border-radius:50%;opacity:1;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.7),0 0 0 1px rgba(0,0,0,.4)}
-body:not(.phone) .bar #vol{height:3px;border-radius:2px;background:linear-gradient(90deg,#fff var(--p,0%),#262626 var(--p,0%))}
+body:not(.phone) .bar #seek{height:2px;border-radius:2px;background:linear-gradient(90deg,#fff var(--p,0%),#262626 var(--p,0%))}
+body:not(.phone) .bar #seek::-webkit-slider-thumb{width:9px;height:9px;border-radius:50%;opacity:0;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.5);transition:opacity .2s}body:not(.phone) .bar #seek:hover::-webkit-slider-thumb{opacity:1}
+body:not(.phone) .bar #vol{height:2px;border-radius:2px;background:linear-gradient(90deg,#fff var(--p,0%),#262626 var(--p,0%))}
 body:not(.phone) .bar #vol::-webkit-slider-thumb{opacity:1;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.5)}
 body:not(.phone) .seek{font-variant-numeric:tabular-nums;font-size:11px;color:#8a8a8a}
 </style>
