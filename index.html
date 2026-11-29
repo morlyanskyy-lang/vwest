@@ -805,6 +805,19 @@ body:not(.phone) .bar #vol::-webkit-slider-thumb{opacity:1;width:9px;height:9px;
 body:not(.phone) .seek{font-variant-numeric:tabular-nums;font-size:11px;color:#8a8a8a}
 
 body:not(.phone) .np-txt,body:not(.phone) .ctl,body:not(.phone) .vol{text-shadow:0 0 6px #000,0 0 2px #000}
+
+#npSpk{display:none}
+body:not(.phone) #npArt{position:relative;z-index:2;box-shadow:6px 0 14px rgba(0,0,0,.85)}
+body:not(.phone) #npSpk{display:block;position:relative;flex:none;width:54px;height:54px;margin-left:-40px;border-radius:50%;z-index:1;--k:0;
+ background:radial-gradient(circle,#2a2a2a 0 60%,#111 61% 70%,#050505 71%);box-shadow:0 0 0 1px #000,0 3px 10px rgba(0,0,0,.7);
+ transform:translateX(-14px);opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s,margin .55s cubic-bezier(.2,.8,.2,1)}
+body:not(.phone) #npSpk.out{transform:none;opacity:1;margin-left:-26px}
+#npSpk>i{position:absolute;width:3px;height:3px;background:radial-gradient(circle at 35% 30%,#aaa,#333)}
+#npSpk,#npSpk *{border-radius:50%!important}
+#npSpk>i:nth-child(1){left:7px;top:7px}#npSpk>i:nth-child(2){right:7px;top:7px}#npSpk>i:nth-child(3){left:7px;bottom:7px}#npSpk>i:nth-child(4){right:7px;bottom:7px}
+#npSpk .sur{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a3a3a,#141414 70%);box-shadow:inset 0 1px 1px rgba(255,255,255,.18),inset 0 -1px 2px #000;transform:scale(calc(1 + var(--k)*.35))}
+#npSpk .cone{position:absolute;inset:15%;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),conic-gradient(from 210deg,#1e1e1e,#2e2e2e 20%,#151515 45%,#2a2a2a 70%,#1a1a1a);box-shadow:inset 0 0 6px rgba(0,0,0,.9);transform:scale(calc(1 + var(--k)));filter:brightness(calc(1 + var(--k)*2.2));will-change:transform}
+#npSpk .cap{position:absolute;inset:32%;border-radius:50%;background:radial-gradient(circle at 38% 32%,#5a5a5a,#1a1a1a 60%,#0a0a0a);box-shadow:0 1px 3px rgba(0,0,0,.8);transform:scale(calc(1 + var(--k)*.6))}
 </style>
 </head>
 <body>
@@ -882,6 +895,7 @@ body:not(.phone) .np-txt,body:not(.phone) .ctl,body:not(.phone) .vol{text-shadow
   <footer class="bar">
     <div class="np">
       <div id="npArt"></div>
+      <div id="npSpk" aria-hidden="true"><i></i><i></i><i></i><i></i><div class="sur"></div><div class="cone"><div class="cap"></div></div></div>
       <div class="np-txt"><div id="npTitle" class="t1"></div><div id="npArtist" class="t2"></div></div>
     </div>
     <div class="ctl">
@@ -1128,7 +1142,7 @@ function next(auto){if(!P.queue.length)return;
   loadCur(true)}
 function prev(){if(audio.currentTime>3||P.i<=0){audio.currentTime=0;endIntroFx();return}P.i--;loadCur(true)}
 audio.onended=()=>next(true);
-audio.onplay=audio.onpause=()=>{updateLPlayer();if(EN)EN.crackG.gain.setTargetAtTime(effFx().vinyl&&!audio.paused?.55:0,EN.ctx.currentTime,.05);if(EN&&!audio.paused)EN.ctx.resume();$('#bPlay').innerHTML=audio.paused?I.play:I.pause;markPlaying()};
+audio.onplay=audio.onpause=()=>{updateLPlayer();spkKick();if(EN)EN.crackG.gain.setTargetAtTime(effFx().vinyl&&!audio.paused?.55:0,EN.ctx.currentTime,.05);if(EN&&!audio.paused)EN.ctx.resume();$('#bPlay').innerHTML=audio.paused?I.play:I.pause;markPlaying()};
 audio.addEventListener('playing',()=>{if(EN&&!introFxOn)applyFx(false,.03)});
 audio.onloadedmetadata=()=>{const s=cur();if(s&&!s.duration&&isFinite(audio.duration)){s.duration=audio.duration;DB.put('songs',s)}$('#tDur').textContent=fmt(audio.duration)};
 let seeking=false;
@@ -1149,7 +1163,18 @@ function updateLPlayer(){if(!IS_PHONE)return;const s=cur();
   const cov=s?songCover(s):null,key=(cov||'')+'|'+(s?s.id:'');if($('#lpArt').dataset.k!==key){$('#lpArt').dataset.k=key;$('#lpArt').innerHTML=s?art(cov,albumOf(s)?.title||s.title):'';hydrate($('#lpArt'))}
   $('#lpPlay').innerHTML=audio.paused?I.play:I.pause;
   $('#lpShuf').classList.toggle('on',P.shuffle);$('#lpRep').classList.toggle('on',P.repeat!=='off');$('#lpRep').innerHTML=I.rep+(P.repeat==='one'?'<span class="badge">1</span>':'')}
-function updatePlayer(){updateLPlayer();if(VIS.open)visSync();
+
+/* bottom-bar speaker: kicks with the song's own bass, read live from the audio (no internet needed) */
+var SPK={run:false,v:0,avg:0};
+function spkKick(){const el=$('#npSpk');if(!el||IS_PHONE)return;el.classList.toggle('out',!!cur());if(!SPK.run&&!audio.paused){SPK.run=true;requestAnimationFrame(spkLoop)}}
+function spkLoop(){const el=$('#npSpk');if(!el){SPK.run=false;return}
+  let hit=0,lvl=0;if(EN&&EN.an&&!audio.paused&&!document.hidden){const a=EN.an,b=SPK.buf||(SPK.buf=new Uint8Array(a.frequencyBinCount));a.getByteFrequencyData(b);
+    const e=(b[1]+b[2]*1.2+b[3]*.8)/(3*255);const f=SPK.avg?e-SPK.avg:0;SPK.avg=SPK.avg?SPK.avg*.55+e*.45:e;lvl=Math.max(0,(e-.35)/.65);hit=Math.max(0,Math.min(1,(f-.012)*14))}
+  SPK.v=Math.max(hit,SPK.v*.8);const k=SPK.v*.1+lvl*.02;
+  el.style.setProperty('--k',k.toFixed(4));
+  if(audio.paused&&SPK.v<.005){el.style.setProperty('--k','0');SPK.run=false;return}
+  requestAnimationFrame(spkLoop)}
+function updatePlayer(){spkKick();updateLPlayer();if(VIS.open)visSync();
   const s=cur();
   $('#bShuf').classList.toggle('on',P.shuffle);
   $('#bRep').classList.toggle('on',P.repeat!=='off');$('#bRep').innerHTML=I.rep+(P.repeat==='one'?'<span class="badge">1</span>':'');
