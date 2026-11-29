@@ -820,6 +820,9 @@ body:not(.phone) #npCd.out{opacity:1;transform:none;margin-left:-36px}
 #npCd i{position:absolute;inset:0;border-radius:50%!important;background:conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.55) 12%,transparent 18% 55%,rgba(255,255,255,.35) 60%,transparent 66%);animation:cdspin 2.4s linear infinite;animation-play-state:paused}
 #npCd.spin i{animation-play-state:running}
 @keyframes cdspin{to{transform:rotate(360deg)}}
+.vedit{position:absolute;top:6px;right:6px;z-index:2;width:28px;height:28px;border-radius:50%!important;display:grid;place-items:center;color:#ddd;background:linear-gradient(180deg,#2c2c2c,#121212);box-shadow:0 0 0 1px #000,inset 0 1px 0 rgba(255,255,255,.12);opacity:0;transition:opacity .15s}
+.vedit .ic{width:13px;height:13px}.vtile:hover .vedit,.vtile:focus-within .vedit{opacity:1}.vedit:hover{color:#fff}
+.libpage .vsh-r .btn{font-size:11px;padding:8px 14px}
 </style>
 </head>
 <body>
@@ -1285,7 +1288,7 @@ const VIEWS={
       <div class="actions"><button class="btn pri" data-act="replayintro">Replay the intro now</button></div></div>`},
   home(){return stageHtml()},
   library(){return `<div class="libpage"><div class="vsh-h"><h2>Library</h2><div class="vtabs" id="lTabs"><button data-lt="albums">Albums</button><button data-lt="singles">Singles</button><button data-lt="all">All</button></div>
-    <div class="vsh-r"><select class="inp" id="lSort"><option value="added">Sort by date added</option><option value="az">Sort A–Z</option><option value="played">Sort by last played</option></select><span id="lCount"></span></div></div><div class="vgrid" id="lGrid"></div></div>`},
+    <div class="vsh-r"><button class="btn" data-act="newalbum">${I.plus} New album</button><button class="btn" data-act="newsingle">${I.plus} New single</button><button class="btn" data-act="importalbum">Import album</button><select class="inp" id="lSort"><option value="added">Sort by date added</option><option value="az">Sort A–Z</option><option value="played">Sort by last played</option></select><span id="lCount"></span></div></div><div class="vgrid" id="lGrid"></div></div>`},
   songs(){const list=[...S.songs].sort((a,b)=>b.added-a.added);S.cur=list.map(s=>s.id);
     return `<div class="pad"><h1>All songs <span class="t2" style="font-size:14px;letter-spacing:0;text-transform:none">${plural(list.length,'song')} · ${fmtLong(totalDur(list))}</span></h1><div class="actions" style="padding-top:0">${list.length?playBtns():''}<button class="btn" data-act="addfiles">${I.upload} Add songs</button>${IS_IOS?'':'<button class="btn" data-act="addfolder">Add a folder</button>'}</div>${songTable(list,{empty:'No songs yet. Add some!'})}</div>`},
   albums(){const all=[...S.albums].sort((a,b)=>cmp(a.title,b.title)),sg=all.filter(isSingle),al=all.filter(a=>!isSingle(a));
@@ -1321,8 +1324,8 @@ const VIEWS={
     if(!songs.length&&!albums.length&&!artists.length&&!pls.length)return `<div class="pad"><h1>No results for “${esc(S.q)}”</h1><p class="t2">Check the spelling or try fewer words.</p></div>`;
     return `<div class="pad"><h1>Results for “${esc(S.q)}”</h1></div>${albums.length?`<h2 class="pad">Albums</h2><div class="shelf">${albums.map(albumCard).join('')}</div>`:''}${artists.length?`<h2 class="pad">Artists</h2><div class="shelf">${artists.map(artistCard).join('')}</div>`:''}${pls.length?`<h2 class="pad">Playlists</h2><div class="shelf">${pls.map(plCard).join('')}</div>`:''}${songs.length?`<h2 class="pad">Songs</h2><div class="pad">${songTable(songs.slice(0,60))}</div>`:''}`}
 };
-const TABS=[['home','Home'],['nowplaying','Now Playing'],['albums','Albums'],['artists','Artists'],['playlists','Playlists'],['songs','Songs'],['library','Library'],['custom','Customize']];
-const tabOf=t=>({album:'albums',artist:'artists',playlist:'playlists'}[t]||t);
+const TABS=[['home','Home'],['nowplaying','Now Playing'],['library','Library'],['artists','Artists'],['playlists','Playlists'],['songs','Songs'],['custom','Customize']];
+const tabOf=t=>({album:'library',albums:'library',artist:'artists',playlist:'playlists'}[t]||t);
 const PTABS=[['home','Home','home'],['albums','Albums','disc'],['songs','Songs','music'],['playlists','Lists','list'],['custom','You','sliders']];
 function renderTabs(){const on=VIS.open?(VIS.sheet?'library':'nowplaying'):tabOf(S.view.type);if(S.view.type!=='home'&&zenAuto)setZen(false);document.body.classList.toggle('onhome',S.view.type==='home');
   if(IS_PHONE)$('#ptabs').innerHTML=PTABS.map(([k,l,i])=>`<button class="${on===k?'on':''}" data-go="${k}">${I[i]}${l}</button>`).join('');$('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${on===k?'on':''}" data-go="${k}">${l}</button>`).join('')}
@@ -2002,12 +2005,12 @@ function visLoop(){if(!VIS.open)return;const v=$('#vis');v.classList.toggle('pla
 function visSheet(on){if(on&&!VIS.sheet){VIS.tab='all';$('#vTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.vt==='all'))}VIS.sheet=on;document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',VIS.open?t.dataset.go===(on?'library':'nowplaying'):t.dataset.go===tabOf(S.view.type)));const sh=$('#vSheet');sh.style.transform='';$('#vis').classList.toggle('sheet',on);if(on)visGrid()}
 function libGrid(grid,countEl,t,sort){const s=cur();const cnt=id=>albumSongs(id).length;
   const lastAl={};for(const x of S.songs)if(x.albumId)lastAl[x.albumId]=Math.max(lastAl[x.albumId]||0,x.last||0);
-  let items;if(t==='albums'){items=S.albums.filter(a=>cnt(a.id)>1);
+  let items;if(t==='albums'){items=S.albums.filter(a=>!isSingle(a));
     items.sort(sort==='az'?(a,b)=>cmp(a.title,b.title):sort==='played'?(a,b)=>(lastAl[b.id]||0)-(lastAl[a.id]||0):(a,b)=>b.added-a.added);
     grid.innerHTML=items.map(a=>`<div class="vtile ${s&&s.albumId===a.id?'now':''}" tabindex="0" data-valb="${a.id}">${art(a.cover,a.title)}<div class="vtl"><span>${esc(a.title)}</span><small>${a.artistId?esc(artistName0(a.artistId))+' · ':''}${cnt(a.id)} songs</small></div></div>`).join('')}
   else{items=S.songs.filter(x=>t==='all'||!x.albumId||cnt(x.albumId)<=1);
     items.sort(sort==='az'?(a,b)=>cmp(a.title,b.title):sort==='played'?(a,b)=>(b.last||0)-(a.last||0):(a,b)=>b.added-a.added);
-    grid.innerHTML=items.map(x=>`<div class="vtile ${s&&s.id===x.id?'now':''}" tabindex="0" data-vsong="${x.id}">${art(songCover(x),x.title)}<div class="vtl"><span>${esc(x.title)}</span><small>${esc(artistName0(x.artistId)||'')}${t==='all'&&albumOf(x)?' · '+esc(albumOf(x).title):''}</small></div></div>`).join('')}
+    grid.innerHTML=items.map(x=>`<div class="vtile ${s&&s.id===x.id?'now':''}" tabindex="0" data-vsong="${x.id}">${art(songCover(x),x.title)}${albumOf(x)&&isSingle(albumOf(x))?`<button class="vedit" data-vedit="${x.albumId}" title="Open single">${I.edit}</button>`:''}<div class="vtl"><span>${esc(x.title)}</span><small>${esc(artistName0(x.artistId)||'')}${t==='all'&&albumOf(x)?' · '+esc(albumOf(x).title):''}</small></div></div>`).join('')}
   if(!items.length)grid.innerHTML=`<div class="empty-small">${t==='albums'?'No albums yet.':t==='singles'?'No singles yet. Songs that aren\'t part of an album show up here.':'No songs yet.'}</div>`;
   countEl.textContent=items.length+' '+(t==='albums'?(items.length===1?'album':'albums'):(items.length===1?'song':'songs'));hydrate(grid)}
 function visGrid(){libGrid($('#vGrid'),$('#vCount'),VIS.tab,$('#vSort').value)}
@@ -2018,7 +2021,7 @@ function libInit(){const g=$('#lGrid');if(!g)return;store.set('libTab','all');co
   $('#lTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.lt===st));
   $('#lTabs').onclick=e=>{const b=e.target.closest('[data-lt]');if(!b)return;store.set('libTab',b.dataset.lt);$('#lTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
   $('#lSort').onchange=draw;
-  g.onclick=e=>{const a=e.target.closest('[data-valb]'),sg=e.target.closest('[data-vsong]');if(a)go({type:'album',id:a.dataset.valb});else if(sg){libPlaySong(sg.dataset.vsong,store.get('libTab','all'),g);setTimeout(draw,300)}};
+  g.onclick=e=>{const ve=e.target.closest('[data-vedit]');if(ve){go({type:'album',id:ve.dataset.vedit});return}const a=e.target.closest('[data-valb]'),sg=e.target.closest('[data-vsong]');if(a)go({type:'album',id:a.dataset.valb});else if(sg){libPlaySong(sg.dataset.vsong,store.get('libTab','all'),g);setTimeout(draw,300)}};
   g.onkeydown=e=>{if(e.key==='Enter'){const t=e.target.closest('.vtile');if(t){e.preventDefault();e.stopPropagation();t.click()}}};draw()}
 (function(){const v=$('#vis');$('#vL').innerHTML=I.back;$('#vR').innerHTML=I.back;
 $('#vL').onclick=()=>visStep(-1);$('#vR').onclick=()=>visStep(1);
@@ -2035,7 +2038,7 @@ $('#vL').onclick=()=>visStep(-1);$('#vR').onclick=()=>visStep(1);
   $('#vTabs').onclick=e=>{const b=e.target.closest('[data-vt]');if(!b)return;VIS.tab=b.dataset.vt;$('#vTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));visGrid()};
   $('#vSort').onchange=visGrid;
   $('#vSheet').addEventListener('click',e=>{if(e.target===$('#vGrid')||e.target===$('#vSheet'))visSheet(false)});
-  $('#vGrid').onclick=e=>{const a=e.target.closest('[data-valb]'),sg=e.target.closest('[data-vsong]');
+  $('#vGrid').onclick=e=>{const ve=e.target.closest('[data-vedit]');if(ve){if(typeof closeVis==='function')closeVis();go({type:'album',id:ve.dataset.vedit});return}const a=e.target.closest('[data-valb]'),sg=e.target.closest('[data-vsong]');
     if(a){const ids=albumSongs(a.dataset.valb).map(x=>x.id);if(ids.length)playList(ids,0);visSheet(false)}
     else if(sg){libPlaySong(sg.dataset.vsong,VIS.tab,$('#vGrid'));visSheet(false)}};
   $('#vGrid').addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest('.vtile');if(t){e.preventDefault();e.stopPropagation();t.click()}}});
