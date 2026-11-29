@@ -756,6 +756,19 @@ body:not(.onhome) .main{--muted:#a3a3a3}
 #vis.light .vrec .vinyl{box-shadow:0 24px 60px rgba(0,0,0,.35)}
 #vis.light .vit{filter:none!important}
 #vis.light .varm .arm{stroke:#6a6a6a}#vis.light .varm .head{fill:#8a8a8a}#vis.light .varm .b1{fill:#2a2a2a}
+
+/* Library button at the bottom of Now Playing */
+.vmore,#vis.light .vmore{bottom:22px;flex-direction:row!important;gap:10px!important;height:40px;padding:0 20px 0 16px!important;border-radius:20px!important;color:#dcdcdc!important;text-shadow:none!important;font:700 11px/1 "Segoe UI",system-ui,sans-serif!important;letter-spacing:.16em!important;
+  background:linear-gradient(180deg,#2a2a2a 0%,#1b1b1b 45%,#121212 100%);box-shadow:0 0 0 1px #000,inset 0 1px 0 rgba(255,255,255,.1),0 4px 14px rgba(0,0,0,.45);transition:transform .15s,background .15s}
+.vmore:hover{color:#fff!important;background:linear-gradient(180deg,#323232 0%,#212121 45%,#161616 100%);transform:translateX(-50%) translateY(-2px)}
+.vmore svg{filter:none!important;animation:none!important}.vmore .vg{width:14px;height:14px;fill:currentColor;stroke:none}.vmore .vc{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;opacity:.6;animation:vbob 2.4s ease-in-out infinite!important}
+/* no background shadows in Now Playing */
+.vvig,#vis.light .vvig{display:none!important}.vname:before{display:none!important}
+.vname b{text-shadow:0 1px 3px rgba(0,0,0,.35)}#vis.light .vname b{text-shadow:none}
+/* home banner switch: old background stays until the new one is ready */
+.sbg.sghost{transition:opacity .45s ease;pointer-events:none}
+.sbg.sghost.go{opacity:0}
+.sbg.instant img,.sbg.instant video{transition:none!important}
 </style>
 </head>
 <body>
@@ -771,10 +784,10 @@ body:not(.onhome) .main{--muted:#a3a3a3}
     <div class="vrec" id="vTT"><div class="vinyl" id="vVinyl"><div class="disc"><div class="lbl" id="vLbl"></div></div></div><div class="vsheen"></div></div>
     <svg class="varm" viewBox="0 0 100 400"><circle cx="50" cy="40" r="17" class="b1"/><circle cx="50" cy="40" r="7" class="b2"/><path d="M50 40 L50 352 L41 372" class="arm"/><rect x="31" y="362" width="17" height="26" rx="2" transform="rotate(22 40 375)" class="head"/></svg>
   </div>
-  <button class="vmore" id="vMore"><span>More</span><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+  <button class="vmore" id="vMore" title="Library (drag up or click)"><svg class="vg" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg><span>Library</span><svg class="vc" viewBox="0 0 24 24"><path d="M7 14l5-5 5 5"/></svg></button>
   <div class="vsheet" id="vSheet"><button class="vclose" id="vClose"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span>Close</span></button>
     <div class="vgrab" id="vGrab"><i></i></div>
-    <div class="vsh-h"><h2>Library</h2><div class="vtabs" id="vTabs"><button data-vt="albums" class="on">Albums</button><button data-vt="singles">Singles</button><button data-vt="all">All</button></div>
+    <div class="vsh-h"><h2>Library</h2><div class="vtabs" id="vTabs"><button data-vt="albums">Albums</button><button data-vt="singles">Singles</button><button data-vt="all" class="on">All</button></div>
       <div class="vsh-r"><select class="inp" id="vSort"><option value="added">Sort by date added</option><option value="az">Sort A–Z</option><option value="played">Sort by last played</option></select><span id="vCount"></span></div></div>
     <div class="vgrid" id="vGrid"></div>
   </div>
@@ -863,7 +876,7 @@ body:not(.onhome) .main{--muted:#a3a3a3}
 const SIGIL=id=>`<svg viewBox="0 0 100 100"><defs><linearGradient id="ch${id}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#8d8d8d"/><stop offset=".5" stop-color="#f4f4f4"/><stop offset=".75" stop-color="#454545"/><stop offset="1" stop-color="#cfcfcf"/></linearGradient></defs><g fill="none" stroke="url(#ch${id})" stroke-width="6"><path d="M 59 12.2 A 39 39 0 0 1 87.8 41"/><path d="M 87.8 59 A 39 39 0 0 1 59 87.8"/><path d="M 41 87.8 A 39 39 0 0 1 12.2 59"/><path d="M 12.2 41 A 39 39 0 0 1 41 12.2"/></g><g fill="url(#ch${id})" stroke="#000" stroke-width=".7" stroke-linejoin="miter"><polygon points="50,2 55,15 50,22 45,15"/><polygon points="98,50 85,55 78,50 85,45"/><polygon points="50,98 45,85 50,78 55,85"/><polygon points="2,50 15,45 22,50 15,55"/><polygon points="50,28 54,46 72,50 54,54 50,72 46,54 28,50 46,46"/></g></svg>`;
 
 const sv=(p,fill)=>`<svg class="ic" viewBox="0 0 24 24" ${fill?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'}>${p}</svg>`;
-const VIS={open:false,sheet:false,key:null,list:[],sel:0,tab:'albums',lastAl:undefined};
+const VIS={open:false,sheet:false,key:null,list:[],sel:0,tab:'all',lastAl:undefined};
 const I={
   play:sv('<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/>',1),
   pause:sv('<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',1),
@@ -1258,7 +1271,21 @@ function render(){
   let h=(VIEWS[S.view.type]||VIEWS.home)();
   if(h==null){S.view={type:'home'};h=VIEWS.home()}
   const fade=oldStage&&S.view.type==='home'&&oldAlbum&&oldAlbum!==S.homeAlbum;
-  document.body.dataset.view=S.view.type;$('#view').classList.toggle('homev',S.view.type==='home');if(S.view.type!=='home')document.body.classList.remove('lightbg');$('#view').innerHTML=h;hydrate($('#view'));if(S.view.type==='custom')custInit();if(S.view.type==='library')libInit();if(S.view.type==='home')afterStage();S._stageAlbum=S.view.type==='home'?S.homeAlbum:null;markPlaying();updatePlayer();$('#back').disabled=!S.hist.length&&!VIS.open;
+  document.body.dataset.view=S.view.type;$('#view').classList.toggle('homev',S.view.type==='home');if(S.view.type!=='home')document.body.classList.remove('lightbg');let ghost=null,keepBg=null,keepGhost=null,oldTiles=null;
+  if(oldStage&&S.view.type==='home'){const ob=oldStage.querySelector(':scope > .sbg:not(.sghost)');keepGhost=oldStage.querySelector(':scope > .sbg.sghost');
+    if(oldAlbum===S.homeAlbum){keepBg=ob}else{ghost=ob;if(keepGhost){keepGhost.remove();keepGhost=null}}
+    [ob,keepGhost].forEach(x=>x&&x.remove());
+    oldTiles=new Map();document.querySelectorAll('#strack .stile').forEach(t=>{const k=t.dataset.home||t.dataset.pl||t.dataset.act;if(k&&!oldTiles.has(k))oldTiles.set(k,t)})}
+  $('#view').innerHTML=h;
+  if(oldTiles&&oldTiles.size){document.querySelectorAll('#strack .stile').forEach(t=>{const k=t.dataset.home||t.dataset.pl||t.dataset.act,o=oldTiles.get(k);if(o){o.className=t.className;o.removeAttribute('style');t.replaceWith(o);oldTiles.delete(k)}})}
+  {const st=$('#stage'),nb=st&&st.querySelector(':scope > .sbg');
+   if(st&&nb&&keepBg){nb.replaceWith(keepBg);if(keepGhost)keepBg.after(keepGhost)}S._sameStage=!!keepBg}
+  hydrate($('#view'));
+  if(ghost){const st=$('#stage'),nb=st&&st.querySelector(':scope > .sbg');if(st&&nb){nb.classList.add('instant');ghost.classList.add('sghost');ghost.classList.remove('go');nb.after(ghost);const m=nb.querySelector('img,video');let done=false;
+    const go=()=>{if(done)return;done=true;requestAnimationFrame(()=>{ghost.classList.add('go');setTimeout(()=>ghost.remove(),500)})};
+    if(!m)go();else if(m.tagName==='VIDEO'){m.addEventListener('playing',go,{once:true});m.addEventListener('loadeddata',()=>setTimeout(go,120),{once:true})}else{const chk=()=>!m.isConnected?go():m.classList.contains('ok')?setTimeout(go,60):setTimeout(chk,30);chk()}
+    setTimeout(go,1500)}}
+  if(S.view.type==='custom')custInit();if(S.view.type==='library')libInit();if(S.view.type==='home')afterStage();S._stageAlbum=S.view.type==='home'?S.homeAlbum:null;markPlaying();updatePlayer();$('#back').disabled=!S.hist.length&&!VIS.open;
   if(tabFocused)$('#tabs .tab.on')?.focus();
   else if(document.body.classList.contains('kbd')&&(!document.activeElement||document.activeElement===document.body||!document.activeElement.isConnected))
     $('#view').querySelector('.stile.center,.stile.sel,.bigplay,.card,.row.song,.btn')?.focus({preventScroll:true})}
@@ -1406,7 +1433,8 @@ function setStripPage(p){const tr=$('#strack');if(!tr)return;const n=tr.children
 function afterStage(){const pc=$('#pcar');if(pc){const s=pc.querySelector('.pal.sel');if(s)pc.scrollLeft=s.offsetLeft-(pc.clientWidth-s.offsetWidth)/2;const v=$('#vinyl');if(v)requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.add('out')));updateSpin();adaptStage();return}const tr=$('#strack');if(!tr)return;const kids=[...tr.children];const si=kids.findIndex(k=>k.classList.contains('sel'));
   if(S.wheelFrom!=null){const to=S.wheel;S.wheel=S.wheelFrom;S.wheelFrom=null;layoutWheel(true);S.wheel=to;requestAnimationFrame(()=>layoutWheel())}
   else{if(si>=0)S.wheel=si;layoutWheel(true)}
-  const v=$('#vinyl');if(v)requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.add('out')));updateSpin();adaptStage()}
+  const v=$('#vinyl');if(v){if(S._sameStage){v.style.transition='none';v.classList.add('out');void v.offsetWidth;v.style.transition=''}else requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.add('out')))}S._sameStage=false;updateSpin();adaptStage();warmLum()}
+let warmT=null;function warmLum(){clearTimeout(warmT);warmT=setTimeout(async()=>{for(const t of document.querySelectorAll('#strack .stile[data-home]')){const a=byId(S.albums,t.dataset.home);if(a)await mediaLum(a)}},1200)}
 function selectHome(id){S.homeAlbum=id;S.homePinned=true;S.feat=null;const kb=isKbd();render();if(kb)$(`.stile[data-home="${id}"]`)?.focus({preventScroll:true})}
 function updateSpin(){const v=$('#vinyl');if(!v)return;const s=cur();v.classList.toggle('spin',!audio.paused&&!!s&&!!S.homeAlbum&&s.albumId===S.homeAlbum)}
 function introUnlock(){if(!S.introLock)return;S.introLock=false;const s=cur(),al=s&&albumOf(s);if(al&&al.id!==S.homeAlbum)refreshHero()}
@@ -1732,7 +1760,7 @@ setTimeout(enforceMinSize,300);
 /* ---------- settings ---------- */
 function applySettings(){document.body.classList.toggle('hdr',store.get('hdr',true))}
 applySettings();
-function toggleSettings(show){const p=$('#setPanel');p.hidden=show===undefined?!p.hidden:!show;if(!p.hidden){drawSound();$('#optHdr').checked=store.get('hdr',true);$('#optZen').checked=store.get('zenIdle',true);$('#optIntro').checked=store.get('intro',true);drawDiscordSettings();if(isKbd())$('#optHdr').focus()}}
+function toggleSettings(show){const p=$('#setPanel');p.hidden=show===undefined?!p.hidden:!show;if(!p.hidden){drawSound();$('#optHdr').checked=store.get('hdr',true);$('#optZen').checked=store.get('zenIdle',false);$('#optIntro').checked=store.get('intro',true);drawDiscordSettings();if(isKbd())$('#optHdr').focus()}}
 $('#setBtn').addEventListener('click',e=>{e.stopPropagation();toggleSettings()});
 $('#optHdr').onchange=e=>{store.set('hdr',e.target.checked);applySettings();toast(e.target.checked?'HDR background on':'HDR background off')};
 $('#optIntro').onchange=e=>{store.set('intro',e.target.checked);toast(e.target.checked?'Intro on':'Intro off')};
@@ -1857,7 +1885,7 @@ function visSync(){if(!VIS.open)return;const ctx=visContext(),s=cur();
   if(ctx.key!==VIS.key){VIS.key=ctx.key;VIS.list=ctx.list;
     $('#vTrack').innerHTML=VIS.list.map((x,i)=>`<div class="vit" data-vi="${i}">${art(songCover(x),x.title)}</div>`).join('');hydrate($('#vTrack'))}
   const al=s&&albumOf(s),alId=al?al.id:null;
-  if(VIS.lastAl!==alId){VIS.lastAl=alId;$('#vBg').innerHTML=bgHtml(al);hydrate($('#vBg'));$('#vis').classList.remove('light');[300,900,2000].forEach(t=>setTimeout(visTone,t));
+  if(VIS.lastAl!==alId){VIS.lastAl=alId;$('#vBg').innerHTML=bgHtml(al);hydrate($('#vBg'));{const want=alId;mediaLum(al).then(L=>{if(!VIS.open||VIS.lastAl!==want)return;const lt=L>.5;$('#vis').classList.toggle('light',lt);document.body.classList.toggle('vislight',lt)})}
     const cv=al?al.cover:(s&&songCover(s)),nm=al?al.title:(s?s.title:'');$('#vLbl').innerHTML=art(cv,nm);hydrate($('#vLbl'))}
   const i=s?VIS.list.findIndex(x=>x.id===s.id):-1;if(i>=0&&!visT)VIS.sel=i;visLayout()}
 function visTone(){const v=$('#vis'),m=$('#vBg img.ok, #vBg video.ok');if(!m){v.classList.remove('light');return}
@@ -1878,13 +1906,13 @@ function visLayout(){const n=VIS.list.length,s=cur();VIS.sel=Math.max(0,Math.min
 function visStep(d){const n=VIS.list.length;const to=Math.max(0,Math.min(n-1,VIS.sel+d));if(to===VIS.sel)return;VIS.sel=to;visLayout();visQueuePlay()}
 function visQueuePlay(){clearTimeout(visT);visT=setTimeout(()=>{visT=null;const x=VIS.list[VIS.sel];if(!x||(cur()&&cur().id===x.id))return;
   const ids=VIS.list.map(y=>y.id);if(P.queue.join(',')===ids.join(',')&&!P.shuffle){P.i=ids.indexOf(x.id);loadCur(true)}else playList(ids,VIS.sel)},450)}
-function visLoop(){if(!VIS.open)return;if(performance.now()-(VIS.tt||0)>2500){VIS.tt=performance.now();visTone()}const v=$('#vis');v.classList.toggle('playing',!audio.paused);$('#vVinyl').classList.add('spin');
+function visLoop(){if(!VIS.open)return;const v=$('#vis');v.classList.toggle('playing',!audio.paused);$('#vVinyl').classList.add('spin');
   let lv=0;if(EN&&EN.an&&!audio.paused){const a=EN.an,buf=VIS.buf||(VIS.buf=new Uint8Array(a.frequencyBinCount));a.getByteFrequencyData(buf);let sum=0;for(let i=1;i<10;i++)sum+=buf[i];lv=Math.max(0,(sum/9/255-.35)/.65)}
   VIS.lv=(VIS.lv||0)*.75+lv*.25;$('#vDeck').style.setProperty('--lv',VIS.lv.toFixed(3));
   const vv=audio.volume;$('#vKnob i').style.transform=`rotate(${-135+vv*270}deg)`;$('#vVolT').textContent=Math.round(vv*100);if(VIS.pp!==audio.paused){VIS.pp=audio.paused;$('#vPP').innerHTML=audio.paused?I.play:I.pause}
   const d=audio.duration||0;$('#vProgI').style.width=d?(audio.currentTime/d*100)+'%':'0';$('#vCurT').textContent=fmt(audio.currentTime||0);$('#vDurT').textContent=fmt(d);
   requestAnimationFrame(visLoop)}
-function visSheet(on){VIS.sheet=on;document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',VIS.open?t.dataset.go===(on?'library':'nowplaying'):t.dataset.go===tabOf(S.view.type)));const sh=$('#vSheet');sh.style.transform='';$('#vis').classList.toggle('sheet',on);if(on)visGrid()}
+function visSheet(on){if(on&&!VIS.sheet){VIS.tab='all';$('#vTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.vt==='all'))}VIS.sheet=on;document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',VIS.open?t.dataset.go===(on?'library':'nowplaying'):t.dataset.go===tabOf(S.view.type)));const sh=$('#vSheet');sh.style.transform='';$('#vis').classList.toggle('sheet',on);if(on)visGrid()}
 function libGrid(grid,countEl,t,sort){const s=cur();const cnt=id=>albumSongs(id).length;
   const lastAl={};for(const x of S.songs)if(x.albumId)lastAl[x.albumId]=Math.max(lastAl[x.albumId]||0,x.last||0);
   let items;if(t==='albums'){items=S.albums.filter(a=>cnt(a.id)>1);
@@ -1899,11 +1927,11 @@ function visGrid(){libGrid($('#vGrid'),$('#vCount'),VIS.tab,$('#vSort').value)}
 function libPlaySong(id,tab,grid){const x=byId(S.songs,id);if(!x)return;let ids;
   if(tab==='singles'||tab==='all')ids=[...grid.querySelectorAll('[data-vsong]')].map(el=>el.dataset.vsong);else ids=x.albumId?albumSongs(x.albumId).map(y=>y.id):[x.id];
   playList(ids,Math.max(0,ids.indexOf(x.id)));P.libQ=tab==='albums'?null:new Set(ids)}
-function libInit(){const g=$('#lGrid');if(!g)return;const st=store.get('libTab','albums');const draw=()=>libGrid(g,$('#lCount'),store.get('libTab','albums'),$('#lSort').value);
+function libInit(){const g=$('#lGrid');if(!g)return;store.set('libTab','all');const st='all';const draw=()=>libGrid(g,$('#lCount'),store.get('libTab','all'),$('#lSort').value);
   $('#lTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.lt===st));
   $('#lTabs').onclick=e=>{const b=e.target.closest('[data-lt]');if(!b)return;store.set('libTab',b.dataset.lt);$('#lTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
   $('#lSort').onchange=draw;
-  g.onclick=e=>{const a=e.target.closest('[data-valb]'),sg=e.target.closest('[data-vsong]');if(a)go({type:'album',id:a.dataset.valb});else if(sg){libPlaySong(sg.dataset.vsong,store.get('libTab','albums'),g);setTimeout(draw,300)}};
+  g.onclick=e=>{const a=e.target.closest('[data-valb]'),sg=e.target.closest('[data-vsong]');if(a)go({type:'album',id:a.dataset.valb});else if(sg){libPlaySong(sg.dataset.vsong,store.get('libTab','all'),g);setTimeout(draw,300)}};
   g.onkeydown=e=>{if(e.key==='Enter'){const t=e.target.closest('.vtile');if(t){e.preventDefault();e.stopPropagation();t.click()}}};draw()}
 (function(){const v=$('#vis');$('#vL').innerHTML=I.back;$('#vR').innerHTML=I.back;
 $('#vL').onclick=()=>visStep(-1);$('#vR').onclick=()=>visStep(1);
@@ -2132,7 +2160,7 @@ if(IS_PHONE){
 /* ---------- clean view: eye button + automatic after 5s idle ---------- */
 let idleT=null,zenAuto=false;
 function setZen(on,auto){document.body.classList.toggle('zen',on);if(EN)applyFx(false,.9,true);zenAuto=!!(on&&auto);const b=$('#eyeBtn');b.innerHTML=on?I.eyeOff:I.eye;b.classList.toggle('on',on);b.title=on?'Show everything again':'Clean view (hides the banners and the bottom bar)'}
-function canAutoZen(){return !IS_PHONE&&!VIS.open&&store.get('zenIdle',true)&&!document.body.classList.contains('zen')&&S.view.type==='home'&&!document.querySelector('.ov,.menu,#intro')&&$('#setPanel').hidden&&document.activeElement!==$('#q')&&!document.hidden&&S.songs.length>0}
+function canAutoZen(){return !IS_PHONE&&!VIS.open&&store.get('zenIdle',false)&&!document.body.classList.contains('zen')&&S.view.type==='home'&&!document.querySelector('.ov,.menu,#intro')&&$('#setPanel').hidden&&document.activeElement!==$('#q')&&!document.hidden&&S.songs.length>0}
 function poke(){if(zenAuto)setZen(false);clearTimeout(idleT);idleT=setTimeout(()=>{if(canAutoZen())setZen(true,true)},5000)}
 let lastMX=null,lastMY=null;
 addEventListener('mousemove',e=>{if(e.screenX===lastMX&&e.screenY===lastMY)return;lastMX=e.screenX;lastMY=e.screenY;poke()},{passive:true,capture:true});
