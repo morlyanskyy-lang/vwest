@@ -780,6 +780,13 @@ body:not(.onhome) .main{--muted:#a3a3a3}
 .art img{transition-duration:.12s!important}.sbg img,.sbg video,.hbg img,.hbg video{transition-duration:.18s!important}
 #pageBg{transition-duration:.2s!important}
 .sbg.sghost{transition:opacity .18s ease!important}
+
+/* Close button in the library: same pill as the Library button */
+.vclose{left:50%!important;right:auto!important;bottom:22px!important;transform:translateX(-50%);height:40px!important;flex-direction:row!important;gap:9px!important;padding:0 20px 0 16px!important;border-radius:20px!important;
+  color:#dcdcdc!important;font:700 11px/1 "Segoe UI",system-ui,sans-serif!important;letter-spacing:.16em!important;
+  background:linear-gradient(180deg,#2a2a2a 0%,#1b1b1b 45%,#121212 100%)!important;box-shadow:0 0 0 1px #000,inset 0 1px 0 rgba(255,255,255,.1),0 6px 18px rgba(0,0,0,.55)!important;transition:transform .15s,background .15s}
+.vclose:hover{color:#fff!important;background:linear-gradient(180deg,#323232 0%,#212121 45%,#161616 100%)!important;transform:translateX(-50%) translateY(-2px)}
+.vclose svg{width:16px!important;height:16px!important;opacity:.7}
 </style>
 </head>
 <body>
