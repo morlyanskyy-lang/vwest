@@ -794,8 +794,8 @@ body:not(.phone) .bar:before{content:"";position:absolute;left:0;top:0;bottom:0;
 body:not(.phone) .bar:after{content:"";position:absolute;left:0;right:0;top:0;height:1px;z-index:-1;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 45%,transparent),rgba(255,255,255,.12) 40%,rgba(255,255,255,.08))}
 body.zen .bar:before,body.zen .bar:after{opacity:0}
 body:not(.phone) #npArt{width:46px;box-shadow:0 4px 12px rgba(0,0,0,.6)}body:not(.phone) .np{gap:12px}
-body:not(.phone) .np-txt .t1{font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
-body:not(.phone) .np-txt .t1.afont{font-size:17px;line-height:1.1;letter-spacing:.02em;padding-bottom:1px}
+body:not(.phone) .np-txt .t1{font-size:15px;font-size-adjust:ex-height .53;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+body:not(.phone) .np-txt .t1.afont{line-height:1.2;letter-spacing:.01em}
 body:not(.phone) .np-txt .t2,body:not(.phone) #npArtist{font-size:9px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#7c7c7c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 body:not(.phone) #npArtist a{color:inherit}body:not(.phone) #npArtist a:hover{color:#fff}
 body:not(.phone) .bar #seek{height:2px;border-radius:2px;background:linear-gradient(90deg,#fff var(--p,0%),#262626 var(--p,0%))}
@@ -803,6 +803,13 @@ body:not(.phone) .bar #seek::-webkit-slider-thumb{width:9px;height:9px;border-ra
 body:not(.phone) .bar #vol{height:2px;border-radius:2px;background:linear-gradient(90deg,#fff var(--p,0%),#262626 var(--p,0%))}
 body:not(.phone) .bar #vol::-webkit-slider-thumb{opacity:1;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.5)}
 body:not(.phone) .seek{font-variant-numeric:tabular-nums;font-size:11px;color:#8a8a8a}
+
+#barOl{display:none}
+body:not(.phone) #barOl{display:block;position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+body:not(.phone) #barOl span{position:absolute;left:84px;top:50%;white-space:nowrap;font-family:'Segoe UI Black','Arial Black',system-ui,sans-serif;font-weight:900;font-size:112px;line-height:1;letter-spacing:.02em;color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--accent) 80%,#fff);transform:translateY(-46%);opacity:0;transition:opacity .6s ease,-webkit-text-stroke-color .8s}
+body:not(.phone) #barOl span.in{opacity:.42}
+body.zen #barOl span{opacity:0!important}
+body:not(.phone) .np-txt,body:not(.phone) .ctl,body:not(.phone) .vol{text-shadow:0 0 6px #000,0 0 2px #000}
 </style>
 </head>
 <body>
@@ -878,6 +885,7 @@ body:not(.phone) .seek{font-variant-numeric:tabular-nums;font-size:11px;color:#8
   <main class="main" id="main"><div class="content" id="view"></div></main>
   <nav class="ptabs" id="ptabs"></nav>
   <footer class="bar">
+    <div id="barOl" aria-hidden="true"><span></span></div>
     <div class="np">
       <div id="npArt"></div>
       <div class="np-txt"><div id="npTitle" class="t1"></div><div id="npArtist" class="t2"></div></div>
@@ -1157,6 +1165,7 @@ function updatePlayer(){updateLPlayer();if(VIS.open)visSync();
   $('#npArt').innerHTML=art(songCover(s),albumOf(s)?.title||s.title);hydrate($('#npArt'));
   const nal=albumOf(s),nf=fontCss(nal),nt=$('#npTitle');nt.textContent=s.title;nt.dataset.go=s.albumId?'album:'+s.albumId:'';
   nt.classList.toggle('afont',!!nf);nt.style.fontFamily=nf||'';nt.style.fontWeight=nf?fontWeight(nal):'';
+  const ol=$('#barOl span');if(ol){const ot=nal&&nal.title||'';if(ol.textContent!==ot){ol.classList.remove('in');ol.textContent=ot;ol.style.fontFamily=nf||'';ol.style.fontWeight=nf?fontWeight(nal):'';requestAnimationFrame(()=>requestAnimationFrame(()=>ol.classList.add('in')))}}
   $('#npArtist').innerHTML=(s.artistId?`<a data-go="artist:${s.artistId}">${esc(artistName(s.artistId))}</a>`:'Unknown artist')+(nal&&nal.title&&nal.title!==s.title?` · <a data-go="album:${nal.id}">${esc(nal.title)}</a>`:'');
   
   document.title=`${s.title} · ${artistName(s.artistId)}`}
