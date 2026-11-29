@@ -822,7 +822,7 @@ body:not(.phone) #npCd.out{opacity:1;transform:none;margin-left:-36px}
 @keyframes cdspin{to{transform:rotate(360deg)}}
 .vedit{position:absolute;top:6px;right:6px;z-index:2;width:28px;height:28px;border-radius:50%!important;display:grid;place-items:center;color:#ddd;background:linear-gradient(180deg,#2c2c2c,#121212);box-shadow:0 0 0 1px #000,inset 0 1px 0 rgba(255,255,255,.12);opacity:0;transition:opacity .15s}
 .vedit .ic{width:13px;height:13px}.vtile:hover .vedit,.vtile:focus-within .vedit{opacity:1}.vedit:hover{color:#fff}
-.libpage .vsh-r .btn{font-size:11px;padding:8px 14px}
+.libpage .vsh-r .btn,#vSheet .vsh-r .btn{font-size:11px;padding:8px 14px}
 </style>
 </head>
 <body>
@@ -842,7 +842,7 @@ body:not(.phone) #npCd.out{opacity:1;transform:none;margin-left:-36px}
   <div class="vsheet" id="vSheet"><button class="vclose" id="vClose"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span>Close</span></button>
     <div class="vgrab" id="vGrab"><i></i></div>
     <div class="vsh-h"><h2>Library</h2><div class="vtabs" id="vTabs"><button data-vt="albums">Albums</button><button data-vt="singles">Singles</button><button data-vt="all" class="on">All</button></div>
-      <div class="vsh-r"><select class="inp" id="vSort"><option value="added">Sort by date added</option><option value="az">Sort A–Z</option><option value="played">Sort by last played</option></select><span id="vCount"></span></div></div>
+      <div class="vsh-r"><button class="btn" data-vact="newalbum">+ New album</button><button class="btn" data-vact="newsingle">+ New single</button><button class="btn" data-vact="openlib">Open full library</button><select class="inp" id="vSort"><option value="added">Sort by date added</option><option value="az">Sort A–Z</option><option value="played">Sort by last played</option></select><span id="vCount"></span></div></div>
     <div class="vgrid" id="vGrid"></div>
   </div>
 </div>
@@ -2054,12 +2054,13 @@ $('#vL').onclick=()=>visStep(-1);$('#vR').onclick=()=>visStep(1);
   $('#vMore').addEventListener('pointerdown',e=>{if(e.button)return;if(!VIS.sheet)visGrid();start(e,'more')});
   $('#vGrab').addEventListener('pointerdown',e=>start(e,'grab'));
   [$('#vMore'),$('#vGrab')].forEach(el=>{el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)});
+  $('#vSheet').addEventListener('click',e=>{const b=e.target.closest('[data-vact]');if(!b)return;e.stopPropagation();const a=b.dataset.vact;closeVis();go({type:'library'});if(a!=='openlib'&&ACT[a])setTimeout(()=>ACT[a](),60)},true);
   $('#vMore').onclick=e=>e.stopPropagation();$('#vClose').onclick=e=>{e.stopPropagation();visSheet(false)};
   // keys while the visualiser is open
   addEventListener('click',e=>{if(!VIS.open||!e.target.closest)return;
     if(e.target.closest('#back')){e.stopPropagation();e.preventDefault();VIS.sheet?visSheet(false):closeVis();return}
     const t=e.target.closest('#tabs .tab');if(!t)return;
-    if(t.dataset.go==='library'){e.stopPropagation();e.preventDefault();visSheet(!VIS.sheet);return}
+    if(t.dataset.go==='library'){e.stopPropagation();e.preventDefault();closeVis();go({type:'library'});return}
     if(t.dataset.go==='nowplaying'){e.stopPropagation();e.preventDefault();if(VIS.sheet)visSheet(false);return}
     closeVis()},true);
   $('#q').addEventListener('focus',()=>{if(VIS.open)closeVis()});
