@@ -787,6 +787,22 @@ body:not(.onhome) .main{--muted:#a3a3a3}
   background:linear-gradient(180deg,#2a2a2a 0%,#1b1b1b 45%,#121212 100%)!important;box-shadow:0 0 0 1px #000,inset 0 1px 0 rgba(255,255,255,.1),0 6px 18px rgba(0,0,0,.55)!important;transition:transform .15s,background .15s}
 .vclose:hover{color:#fff!important;background:linear-gradient(180deg,#323232 0%,#212121 45%,#161616 100%)!important;transform:translateX(-50%) translateY(-2px)}
 .vclose svg{width:16px!important;height:16px!important;opacity:.7}
+
+/* bottom bar: album styled (revamp D) */
+body:not(.phone) .bar{position:relative;isolation:isolate;background:#000;border-top:0}
+body:not(.phone) .bar:before{content:"";position:absolute;left:0;top:0;bottom:0;width:min(620px,45%);z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 120% at 14% 50%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 70%);transition:background .8s}
+body:not(.phone) .bar:after{content:"";position:absolute;left:0;right:0;top:0;height:1px;z-index:-1;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 45%,transparent),rgba(255,255,255,.12) 40%,rgba(255,255,255,.08))}
+body.zen .bar:before,body.zen .bar:after{opacity:0}
+body:not(.phone) #npArt{box-shadow:0 6px 16px rgba(0,0,0,.7)}
+body:not(.phone) .np-txt .t1{font-size:15px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+body:not(.phone) .np-txt .t1.afont{font-size:24px;line-height:1.05;letter-spacing:.01em;padding-bottom:1px}
+body:not(.phone) .np-txt .t2,body:not(.phone) #npArtist{font-size:10px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+body:not(.phone) #npArtist a{color:inherit}body:not(.phone) #npArtist a:hover{color:#fff}
+body:not(.phone) .bar #seek{height:3px;border-radius:2px;background:linear-gradient(90deg,#fff var(--p,0%),#262626 var(--p,0%))}
+body:not(.phone) .bar #seek::-webkit-slider-thumb{width:11px;height:11px;border-radius:50%;opacity:1;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.7),0 0 0 1px rgba(0,0,0,.4)}
+body:not(.phone) .bar #vol{height:3px;border-radius:2px;background:linear-gradient(90deg,#fff var(--p,0%),#262626 var(--p,0%))}
+body:not(.phone) .bar #vol::-webkit-slider-thumb{opacity:1;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.5)}
+body:not(.phone) .seek{font-variant-numeric:tabular-nums;font-size:11px;color:#8a8a8a}
 </style>
 </head>
 <body>
@@ -1139,8 +1155,9 @@ function updatePlayer(){updateLPlayer();if(VIS.open)visSync();
   $('#bQueue').classList.toggle('on',S.view.type==='queue');
   if(!s){$('#npArt').innerHTML='';$('#npTitle').textContent='';$('#npArtist').innerHTML='<span class="t2">Nothing playing</span>';$('#tDur').textContent='0:00';return}
   $('#npArt').innerHTML=art(songCover(s),albumOf(s)?.title||s.title);hydrate($('#npArt'));
-  $('#npTitle').textContent=s.title;$('#npTitle').dataset.go=s.albumId?'album:'+s.albumId:'';
-  $('#npArtist').innerHTML=s.artistId?`<a data-go="artist:${s.artistId}">${esc(artistName(s.artistId))}</a>`:'Unknown artist';
+  const nal=albumOf(s),nf=fontCss(nal),nt=$('#npTitle');nt.textContent=s.title;nt.dataset.go=s.albumId?'album:'+s.albumId:'';
+  nt.classList.toggle('afont',!!nf);nt.style.fontFamily=nf||'';nt.style.fontWeight=nf?fontWeight(nal):'';
+  $('#npArtist').innerHTML=(s.artistId?`<a data-go="artist:${s.artistId}">${esc(artistName(s.artistId))}</a>`:'Unknown artist')+(nal&&nal.title&&nal.title!==s.title?` · <a data-go="album:${nal.id}">${esc(nal.title)}</a>`:'');
   
   document.title=`${s.title} · ${artistName(s.artistId)}`}
 function markPlaying(){updateSpin();const id=P.queue[P.i];document.querySelectorAll('.row.song').forEach(r=>r.classList.toggle('playing',r.dataset.id===id))}
