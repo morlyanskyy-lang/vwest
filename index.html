@@ -1177,7 +1177,7 @@ function updatePlayer(){spkKick();updateLPlayer();if(VIS.open)visSync();
   if(!s){$('#npArt').innerHTML='';$('#npTitle').textContent='';$('#npArtist').innerHTML='<span class="t2">Nothing playing</span>';$('#tDur').textContent='0:00';return}
   $('#npArt').innerHTML=art(songCover(s),albumOf(s)?.title||s.title);hydrate($('#npArt'));
   const nal=albumOf(s),nf=fontCss(nal),nt=$('#npTitle');nt.textContent=s.title;nt.dataset.go=s.albumId?'album:'+s.albumId:'';
-  nt.classList.toggle('afont',!!nf);nt.style.fontFamily=nf||'';nt.style.fontWeight=nf?fontWeight(nal):'';
+  nt.classList.remove('afont');nt.style.fontFamily='';nt.style.fontWeight='';
   $('#npArtist').innerHTML=(s.artistId?`<a data-go="artist:${s.artistId}">${esc(artistName(s.artistId))}</a>`:'Unknown artist')+(nal&&nal.title&&nal.title!==s.title?` · <a data-go="album:${nal.id}">${esc(nal.title)}</a>`:'');
   
   document.title=`${s.title} · ${artistName(s.artistId)}`}
