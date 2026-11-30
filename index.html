@@ -823,6 +823,12 @@ body:not(.phone) #npCd.out{opacity:1;transform:none;margin-left:-36px}
 .vedit{position:absolute;top:6px;right:6px;z-index:2;width:28px;height:28px;border-radius:50%!important;display:grid;place-items:center;color:#ddd;background:linear-gradient(180deg,#2c2c2c,#121212);box-shadow:0 0 0 1px #000,inset 0 1px 0 rgba(255,255,255,.12);opacity:0;transition:opacity .15s}
 .vedit .ic{width:13px;height:13px}.vtile:hover .vedit,.vtile:focus-within .vedit{opacity:1}.vedit:hover{color:#fff}
 .libpage .vsh-r .btn,#vSheet .vsh-r .btn{font-size:11px;padding:8px 14px}
+
+.vvolw{display:flex;align-items:center;gap:10px}
+.vvolw .vmute{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%!important;color:#d6d6d6;background:linear-gradient(180deg,#2c2c2c,#121212);box-shadow:0 0 0 1px #000,inset 0 1px 0 rgba(255,255,255,.12)}.vvolw .vmute:hover{color:#fff}.vvolw .vmute svg{width:15px;height:15px}
+#vVol{width:110px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.22) var(--p,0%))}
+#vVol::-webkit-slider-thumb{opacity:1;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.5)}
+#vis.light #vVol{background:linear-gradient(90deg,#111 var(--p,0%),rgba(0,0,0,.2) var(--p,0%))}#vis.light #vVol::-webkit-slider-thumb{background:#111;box-shadow:none}
 </style>
 </head>
 <body>
@@ -833,7 +839,7 @@ body:not(.phone) #npCd.out{opacity:1;transform:none;margin-left:-36px}
     <button class="varr l" id="vL" title="Previous song"></button><button class="varr r" id="vR" title="Next song"></button></div>
   <div class="vname" id="vName"><b id="vTitle"></b><small id="vArtist"></small>
     <div class="vprog" id="vProg"><i id="vProgI"></i></div><div class="vtime"><span id="vCurT">0:00</span><span id="vDurT">0:00</span></div>
-    <div class="vctl"><button class="vpp" id="vPP" title="Play / pause (Space)"></button><div class="vknob" id="vKnob" title="Volume: drag up or down, or scroll"><i></i></div><span class="vvol" id="vVolT">100</span></div></div>
+    <div class="vctl"><button class="vpp" id="vPP" title="Play / pause (Space)"></button><div class="vvolw" title="Volume (scroll to change)"><button class="cb vmute" id="vMute" title="Mute"></button><input type="range" id="vVol" min="0" max="100" value="80"></div></div></div>
   <div class="vdeck" id="vDeck"><div class="vglow"></div>
     <div class="vrec" id="vTT"><div class="vinyl" id="vVinyl"><div class="disc"><div class="lbl" id="vLbl"></div></div></div><div class="vsheen"></div></div>
     <svg class="varm" viewBox="0 0 100 400"><circle cx="50" cy="40" r="17" class="b1"/><circle cx="50" cy="40" r="7" class="b2"/><path d="M50 40 L50 352 L41 372" class="arm"/><rect x="31" y="362" width="17" height="26" rx="2" transform="rotate(22 40 375)" class="head"/></svg>
@@ -2001,7 +2007,7 @@ function visQueuePlay(){clearTimeout(visT);visT=setTimeout(()=>{visT=null;const 
 function visLoop(){if(!VIS.open)return;const v=$('#vis');v.classList.toggle('playing',!audio.paused);$('#vVinyl').classList.add('spin');
   let lv=0;if(EN&&EN.an&&!audio.paused){const a=EN.an,buf=VIS.buf||(VIS.buf=new Uint8Array(a.frequencyBinCount));a.getByteFrequencyData(buf);let sum=0;for(let i=1;i<10;i++)sum+=buf[i];lv=Math.max(0,(sum/9/255-.35)/.65)}
   VIS.lv=(VIS.lv||0)*.75+lv*.25;$('#vDeck').style.setProperty('--lv',VIS.lv.toFixed(3));
-  const vv=audio.volume;$('#vKnob i').style.transform=`rotate(${-135+vv*270}deg)`;$('#vVolT').textContent=Math.round(vv*100);if(VIS.pp!==audio.paused){VIS.pp=audio.paused;$('#vPP').innerHTML=audio.paused?I.play:I.pause}
+  const vv=Math.round(audio.volume*100),vr=$('#vVol');if(+vr.value!==vv&&document.activeElement!==vr){vr.value=vv;setP(vr,vv)}if(VIS.vm!==!vv){VIS.vm=!vv;$('#vMute').innerHTML=vv?I.vol:I.mute}if(VIS.pp!==audio.paused){VIS.pp=audio.paused;$('#vPP').innerHTML=audio.paused?I.play:I.pause}
   const d=audio.duration||0;$('#vProgI').style.width=d?(audio.currentTime/d*100)+'%':'0';$('#vCurT').textContent=fmt(audio.currentTime||0);$('#vDurT').textContent=fmt(d);
   requestAnimationFrame(visLoop)}
 function visSheet(on){if(on&&!VIS.sheet){VIS.tab='all';$('#vTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.vt==='all'))}VIS.sheet=on;document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',VIS.open?t.dataset.go===(on?'library':'nowplaying'):t.dataset.go===tabOf(S.view.type)));const sh=$('#vSheet');sh.style.transform='';$('#vis').classList.toggle('sheet',on);if(on)visGrid()}
@@ -2030,12 +2036,10 @@ $('#vL').onclick=()=>visStep(-1);$('#vR').onclick=()=>visStep(1);
   $('#vTrack').onclick=e=>{const it=e.target.closest('.vit');if(!it)return;const d=+it.dataset.vi-VIS.sel;if(d)visStep(d)};
   $('#vCar').addEventListener('wheel',e=>{e.preventDefault();const now=Date.now();if(now-(VIS.wt||0)<180)return;VIS.wt=now;visStep((e.deltaY||e.deltaX)>0?1:-1)},{passive:false});
   $('#vPP').onclick=()=>togglePlay();
-  const kn=$('#vKnob');let kd=null;
-  kn.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 52 52">'+Array.from({length:11},(_,i)=>{const a=(-135+i*27)*Math.PI/180,r1=i%5===0?20.5:22,r2=25;return `<line class="${i%5===0?'big':''}" x1="${26+r1*Math.sin(a)}" y1="${26-r1*Math.cos(a)}" x2="${26+r2*Math.sin(a)}" y2="${26-r2*Math.cos(a)}"/>`}).join('')+'</svg>');
-  kn.addEventListener('pointerdown',e=>{kd={y:e.clientY,v:Math.round(audio.volume*100)};kn.setPointerCapture(e.pointerId)});
-  kn.addEventListener('pointermove',e=>{if(kd)setVol(Math.round(kd.v+(kd.y-e.clientY)*.6))});
-  kn.addEventListener('pointerup',()=>kd=null);kn.addEventListener('pointercancel',()=>kd=null);
-  kn.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();setVol(Math.round(audio.volume*100)+(e.deltaY<0?5:-5))},{passive:false});
+  {const vr=$('#vVol');vr.value=Math.round(audio.volume*100);setP(vr,+vr.value);$('#vMute').innerHTML=audio.volume?I.vol:I.mute;
+   vr.addEventListener('input',()=>{setVol(+vr.value);setP(vr,+vr.value);$('#vMute').innerHTML=+vr.value?I.vol:I.mute});
+   $('#vMute').onclick=e=>{e.stopPropagation();$('#bMute').click();vr.value=Math.round(audio.volume*100);setP(vr,+vr.value);$('#vMute').innerHTML=audio.volume?I.vol:I.mute};
+   vr.parentElement.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();setVol(Math.round(audio.volume*100)+(e.deltaY<0?5:-5));vr.value=Math.round(audio.volume*100);setP(vr,+vr.value)},{passive:false})}
   $('#vProg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();if(audio.duration)audio.currentTime=(e.clientX-r.left)/r.width*audio.duration};
   $('#vTabs').onclick=e=>{const b=e.target.closest('[data-vt]');if(!b)return;VIS.tab=b.dataset.vt;$('#vTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));visGrid()};
   $('#vSort').onchange=visGrid;
