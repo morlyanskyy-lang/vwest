@@ -1995,7 +1995,9 @@ function visLayout(){const n=VIS.list.length,s=cur();VIS.sel=Math.max(0,Math.min
   nm.classList.toggle('pending',!(s&&s.id===x.id))}
 function visStep(d){const n=VIS.list.length;const to=Math.max(0,Math.min(n-1,VIS.sel+d));if(to===VIS.sel)return;VIS.sel=to;visLayout();visQueuePlay()}
 function visQueuePlay(){clearTimeout(visT);visT=setTimeout(()=>{visT=null;const x=VIS.list[VIS.sel];if(!x||(cur()&&cur().id===x.id))return;
-  const ids=VIS.list.map(y=>y.id);if(P.queue.join(',')===ids.join(',')&&!P.shuffle){P.i=ids.indexOf(x.id);loadCur(true)}else playList(ids,VIS.sel)},450)}
+  const ids=VIS.list.map(y=>y.id),qi=P.queue.indexOf(x.id);
+  /* the wheel is showing the play queue (e.g. All / shuffle): just jump within it, never rebuild or reshuffle it, so the songs you passed stay above */
+  if((VIS.key.startsWith('q:')||(P.queue.join(',')===ids.join(',')&&!P.shuffle))&&qi>=0){const lq=P.libQ;P.i=qi;loadCur(true);P.libQ=lq}else playList(ids,VIS.sel)},450)}
 function visLoop(){if(!VIS.open)return;const v=$('#vis');v.classList.toggle('playing',!audio.paused);$('#vVinyl').classList.add('spin');
   let lv=0;if(EN&&EN.an&&!audio.paused){const a=EN.an,buf=VIS.buf||(VIS.buf=new Uint8Array(a.frequencyBinCount));a.getByteFrequencyData(buf);let sum=0;for(let i=1;i<10;i++)sum+=buf[i];lv=Math.max(0,(sum/9/255-.35)/.65)}
   VIS.lv=(VIS.lv||0)*.75+lv*.25;$('#vDeck').style.setProperty('--lv',VIS.lv.toFixed(3));
