@@ -1118,8 +1118,12 @@ addEventListener('drop',async e=>{e.preventDefault();dragN=0;document.body.class
 const audio=new Audio();
 const P={queue:[],i:-1,shuffle:store.get('shuffle',false),repeat:store.get('repeat','off'),url:null};
 const cur=()=>byId(S.songs,P.queue[P.i]);
-function shuffleRest(){const c=P.queue[P.i];const rest=P.queue.filter((_,k)=>k!==P.i);for(let k=rest.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[rest[k],rest[j]]=[rest[j],rest[k]]}P.queue=[c,...rest];P.i=0}
-async function playList(ids,start=0){if(!ids.length)return;P.queue=[...ids];P.i=Math.max(0,Math.min(start,ids.length-1));if(P.shuffle)shuffleRest();await loadCur(true)}
+/* shuffle only what comes after the current song: songs before it stay where they are, so you can still go back to them.
+   full=true (Shuffle all buttons) mixes the whole list and starts from the top. */
+function shuffleRest(full){const mix=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+  if(full){const c=P.queue[P.i];P.queue=[c,...mix(P.queue.filter((_,k)=>k!==P.i))];P.i=0;return}
+  P.queue=[...P.queue.slice(0,P.i+1),...mix(P.queue.slice(P.i+1))]}
+async function playList(ids,start=0,full){if(!ids.length)return;P.queue=[...ids];P.i=Math.max(0,Math.min(start,ids.length-1));if(P.shuffle)shuffleRest(full);await loadCur(true)}
 async function loadCur(play){
   const s=cur();if(!s){updatePlayer();return}
   const r=await DB.get('files',s.fileId);if(!r){toast('That song\'s audio is missing');return}
@@ -1737,9 +1741,9 @@ const ACT={
   edithome:()=>{const al=byId(S.albums,S.homeAlbum);if(al)albumForm(al)},
   rerollfeat:()=>{if(!S.feat)return;S.feat.force=true;const kb=isKbd();render();ACT.playfeat();if(kb)$('[data-act=rerollfeat]')?.focus()},
   stripprev:()=>wheelStep(-1),stripnext:()=>wheelStep(1),
-  shufflelib:()=>{if(!S.songs.length)return toast('Add some music first');P.shuffle=true;store.set('shuffle',true);playList(S.songs.map(s=>s.id),Math.floor(Math.random()*S.songs.length))},
+  shufflelib:()=>{if(!S.songs.length)return toast('Add some music first');P.shuffle=true;store.set('shuffle',true);playList(S.songs.map(s=>s.id),Math.floor(Math.random()*S.songs.length),true)},
   playall:()=>{const v=S.view.type,s=cur();if(v==='album'&&s&&audio.getAttribute('src')&&S.cur.includes(s.id)){if(audio.paused)softPlay();openVis();return}playList(S.cur,0);if(v==='album')openVis()},
-  shuffleall:()=>{P.shuffle=true;store.set('shuffle',true);playList(S.cur,Math.floor(Math.random()*S.cur.length))},
+  shuffleall:()=>{P.shuffle=true;store.set('shuffle',true);playList(S.cur,Math.floor(Math.random()*S.cur.length),true)},
   addfiles:()=>pickFiles(),addfolder:()=>pickFiles({},true),
   newalbum:()=>albumForm(null,view().type==='artist'?view().id:null),
   newsingle:()=>albumForm(null,view().type==='artist'?view().id:null,true),
