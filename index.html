@@ -580,7 +580,7 @@ body.vison .topbar{background:transparent!important}
 .varr.r{top:calc(50% + var(--vc)*2.15 - 20px)}.varr.r svg{transform:rotate(-90deg)}
 .vname{position:absolute;left:calc(52% + (48% * .14) + var(--vc)*1.2 + 26px);top:calc(50% + 2px);--vc:clamp(110px,18vh,168px);transform:translateY(-50%);width:min(320px,24vw);text-align:left;text-shadow:none;transition:opacity .25s}
 .vname:before{content:"";position:absolute;inset:-34px -48px -30px -40px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(0,0,0,.5),rgba(0,0,0,.28) 55%,transparent);filter:blur(6px)}
-.vname b{text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.vname b{text-shadow:none}
 #vis.light .vname:before{background:radial-gradient(closest-side,rgba(255,255,255,.35),transparent)}
 #vis.light .vname b{color:#111;text-shadow:none}#vis.light .vname small{color:#444}
 #vis.light .vprog{background:rgba(0,0,0,.18)}#vis.light .vtime,#vis.light .vvol{color:#333}
@@ -838,8 +838,10 @@ body:not(.phone) #npCd.out{opacity:1;transform:none;margin-left:-36px}
 .vctx{position:absolute;left:0;right:-40px;bottom:calc(100% + 22px);transition:opacity .2s}
 .vctx.fade{opacity:0}.vctx.none{display:none}
 .vctx small{display:block;font:700 10px/1 'Segoe UI',system-ui,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:8px}
-.vctx b{font:800 30px/1.08 'Segoe UI',system-ui,sans-serif;color:#fff;letter-spacing:-.01em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-shadow:0 2px 14px rgba(0,0,0,.45)}
-#vis.light .vctx small{color:rgba(0,0,0,.55)}#vis.light .vctx b{color:#111;text-shadow:none}
+.vctx b{font:700 26px/1.25 'Segoe UI',system-ui,sans-serif;color:#fff;letter-spacing:0;padding-bottom:.12em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-shadow:none!important;filter:none!important}
+.vctx,.vctx *{text-shadow:none!important}
+#vis.light .vctx small{color:rgba(0,0,0,.55)}#vis.light .vctx b{color:#111}
+.vctx b{white-space:normal}
 .vtile.vnew .art{display:grid;place-items:center;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.vtile.vnew .art span{font:200 46px/1 system-ui;color:#999}
 </style>
 </head>
