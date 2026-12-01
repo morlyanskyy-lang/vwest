@@ -908,8 +908,7 @@ body.zen #barName{opacity:0!important}
     <label class="sw-row pconly"><span><b>Clean view when idle</b><small>After 5 seconds without moving the mouse, hide the banners and the bottom bar.</small></span><input type="checkbox" id="optZen"><i class="tog"></i></label>
     <label class="sw-row pconly"><span><b>Discord activity</b><small>Show the song you're playing on your Discord profile.</small></span><input type="checkbox" id="optDiscord"><i class="tog"></i></label>
     <div class="dset pconly" id="dSet">
-      <label class="fl" for="optDiscordId" style="margin-top:4px">Discord Application ID</label>
-      <input class="inp" id="optDiscordId" placeholder="Paste the long number here" autocomplete="off" spellcheck="false">
+      <input type="hidden" id="optDiscordId">
       <label class="sw-row" style="border-top:0;padding-top:8px"><span><b>Cover art on Discord</b><small>Looks up the album cover online so Discord can show it. Off = the Vwest logo.</small></span><input type="checkbox" id="optDiscordArt"><i class="tog"></i></label>
       <div class="small" id="dStatus"></div>
     </div>
@@ -1941,17 +1940,19 @@ async function cmdLoop(){for(;;){try{const r=await fetch('/__cmd',{cache:'no-sto
   if(c==='toggle')togglePlay();else if(c==='next')next();else if(c==='prev')prev()}catch(e){await new Promise(r=>setTimeout(r,2000))}}}
 
 /* ---------- Discord activity ---------- */
-const dcfg=()=>({enabled:store.get('discord',false),clientId:(store.get('discordId','')||'').trim(),lookup:store.get('discordArt',true)});
+/* Vwest's own Discord application, built in like games do: users just need Discord open. (A custom ID saved earlier still wins.) */
+const VWEST_DISCORD_ID='1576041695911608370';
+const dcfg=()=>({enabled:store.get('discord',true),clientId:(store.get('discordId','')||'').trim()||VWEST_DISCORD_ID,lookup:store.get('discordArt',true)});
 let presT;
 function sendPresence(){clearTimeout(presT);presT=setTimeout(()=>{if(!IS_DESKTOP)return;const c=dcfg(),s=cur(),al=s&&albumOf(s);
   const playing=!!s&&!audio.paused&&c.enabled;const dur=isFinite(audio.duration)?audio.duration:(s&&s.duration)||0;const rr=audio.playbackRate||1;const start=Date.now()-audio.currentTime/rr*1000;
   fetch('/__presence',{method:'POST',cache:'no-store',body:JSON.stringify({...c,playing,title:s?s.title:'',artist:s?artistName0(s.artistId):'',album:al?al.title:'',start:playing?start:0,end:playing&&dur?start+dur/rr*1000:0})}).catch(()=>{})},400)}
 ['play','pause','seeked','loadedmetadata','ended'].forEach(ev=>audio.addEventListener(ev,sendPresence));
-async function showDiscordStatus(){const el=$('#dStatus');if(!el)return;if(!store.get('discord',false)){el.textContent='';return}
+async function showDiscordStatus(){const el=$('#dStatus');if(!el)return;if(!store.get('discord',true)){el.textContent='';return}
   if(!dcfg().clientId){el.textContent='Paste your Application ID above to switch it on.';return}
   await new Promise(r=>setTimeout(r,2600));const t=await fetch('/__presence/status',{cache:'no-store'}).then(r=>r.text()).catch(()=>'');
-  el.textContent={connected:'✓ Connected to Discord',  'no-discord':'Discord isn\'t open on this PC (open the Discord app, then play a song).','bad-id':'Discord didn\'t accept that Application ID. Check you copied it correctly.',disconnected:'Lost the connection to Discord. Play a song to reconnect.',off:''}[t]||''}
-function drawDiscordSettings(){$('#optDiscord').checked=store.get('discord',false);$('#optDiscordId').value=store.get('discordId','');$('#optDiscordArt').checked=store.get('discordArt',true);$('#dSet').classList.toggle('off',!store.get('discord',false));showDiscordStatus()}
+  el.textContent={connected:'✓ Connected to Discord',  'no-discord':'Discord isn\'t open on this PC (open the Discord app, then play a song).','bad-id':'Discord refused the connection. Try restarting Discord.',disconnected:'Lost the connection to Discord. Play a song to reconnect.',off:''}[t]||''}
+function drawDiscordSettings(){$('#optDiscord').checked=store.get('discord',true);$('#optDiscordId').value=store.get('discordId','');$('#optDiscordArt').checked=store.get('discordArt',true);$('#dSet').classList.toggle('off',!store.get('discord',true));showDiscordStatus()}
 $('#optDiscord').onchange=e=>{store.set('discord',e.target.checked);drawDiscordSettings();sendPresence()};
 $('#optDiscordId').onchange=e=>{store.set('discordId',e.target.value.trim());sendPresence();showDiscordStatus()};
 $('#optDiscordArt').onchange=e=>{store.set('discordArt',e.target.checked);sendPresence()};
