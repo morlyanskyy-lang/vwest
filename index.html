@@ -1948,10 +1948,11 @@ function sendPresence(){clearTimeout(presT);presT=setTimeout(()=>{if(!IS_DESKTOP
   const playing=!!s&&!audio.paused&&c.enabled;const dur=isFinite(audio.duration)?audio.duration:(s&&s.duration)||0;const rr=audio.playbackRate||1;const start=Date.now()-audio.currentTime/rr*1000;
   fetch('/__presence',{method:'POST',cache:'no-store',body:JSON.stringify({...c,playing,title:s?s.title:'',artist:s?artistName0(s.artistId):'',album:al?al.title:'',start:playing?start:0,end:playing&&dur?start+dur/rr*1000:0})}).catch(()=>{})},400)}
 ['play','pause','seeked','loadedmetadata','ended'].forEach(ev=>audio.addEventListener(ev,sendPresence));
+setInterval(()=>{if(IS_DESKTOP&&!audio.paused&&dcfg().enabled)sendPresence()},20000); /* re-send now and then, so it shows up even if Discord was opened after Vwest */
 async function showDiscordStatus(){const el=$('#dStatus');if(!el)return;if(!store.get('discord',true)){el.textContent='';return}
   if(!dcfg().clientId){el.textContent='Paste your Application ID above to switch it on.';return}
   await new Promise(r=>setTimeout(r,2600));const t=await fetch('/__presence/status',{cache:'no-store'}).then(r=>r.text()).catch(()=>'');
-  el.textContent={connected:'✓ Connected to Discord',  'no-discord':'Discord isn\'t open on this PC (open the Discord app, then play a song).','bad-id':'Discord refused the connection. Try restarting Discord.',disconnected:'Lost the connection to Discord. Play a song to reconnect.',off:''}[t]||''}
+  el.textContent={connected:'✓ Connected to Discord',  'no-discord':'Discord isn\'t open on this PC (open the Discord app, then play a song).','bad-id':'Discord refused the connection. Try restarting Discord.',disconnected:'Lost the connection to Discord. Play a song to reconnect.',off:''}[t]||(t.startsWith('error:')?'Discord didn\'t accept the song info ('+t.slice(6)+'). Showing a simpler version.':'')}
 function drawDiscordSettings(){$('#optDiscord').checked=store.get('discord',true);$('#optDiscordId').value=store.get('discordId','');$('#optDiscordArt').checked=store.get('discordArt',true);$('#dSet').classList.toggle('off',!store.get('discord',true));showDiscordStatus()}
 $('#optDiscord').onchange=e=>{store.set('discord',e.target.checked);drawDiscordSettings();sendPresence()};
 $('#optDiscordId').onchange=e=>{store.set('discordId',e.target.value.trim());sendPresence();showDiscordStatus()};
