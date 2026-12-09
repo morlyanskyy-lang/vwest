@@ -1145,7 +1145,7 @@ addEventListener('dragleave',()=>{dragN=Math.max(0,dragN-1);if(!dragN)document.b
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',async e=>{e.preventDefault();dragN=0;document.body.classList.remove('dragging');
   const v=S.view,force={};if(v.type==='album'){const al=byId(S.albums,v.id);if(al){force.albumId=al.id;if(al.artistId)force.artistId=al.artistId}}
-  const dropped=await filesFromDrop(e.dataTransfer);const packs=dropped.filter(f=>/\.vwest$/i.test(f.name));for(const f of packs)await importAlbumFile(f);
+  const dropped=await filesFromDrop(e.dataTransfer);const packs=dropped.filter(f=>/\.vwest$/i.test(f.name));for(const f of packs)await importAnyFile(f);
   const rest=dropped.filter(f=>!/\.vwest$/i.test(f.name));if(rest.length||!packs.length)importFiles(rest,force)});
 
 /* ---------- player ---------- */
@@ -1346,7 +1346,7 @@ const VIEWS={
       <div class="actions"><button class="btn pri" data-act="replayintro">Replay the intro now</button></div></div>`},
   home(){return stageHtml()},
   library(){return `<div class="libpage"><div class="vsh-h"><h2>Library</h2><div class="vtabs" id="lTabs"><button data-lt="albums">Albums</button><button data-lt="singles">Singles</button><button data-lt="playlists">Playlists</button><button data-lt="all">All</button></div>
-    <div class="vsh-r"><button class="btn" data-act="newalbum">${I.plus} New album</button><button class="btn" data-act="newsingle">${I.plus} New single</button><button class="btn" data-act="importalbum">Import album</button><select class="inp" id="lSort"><option value="added">Sort by date added</option><option value="az">Sort A–Z</option><option value="played">Sort by last played</option></select><span id="lCount"></span></div></div><div class="vgrid" id="lGrid"></div></div>`},
+    <div class="vsh-r"><button class="btn" data-act="newalbum">${I.plus} New album</button><button class="btn" data-act="newsingle">${I.plus} New single</button><button class="btn" data-act="exportlib">Export library</button><button class="btn" data-act="importalbum">Import</button><select class="inp" id="lSort"><option value="added">Sort by date added</option><option value="az">Sort A–Z</option><option value="played">Sort by last played</option></select><span id="lCount"></span></div></div><div class="vgrid" id="lGrid"></div></div>`},
   songs(){const list=[...S.songs].sort((a,b)=>b.added-a.added);S.cur=list.map(s=>s.id);
     return `<div class="pad"><h1>All songs <span class="t2" style="font-size:14px;letter-spacing:0;text-transform:none">${plural(list.length,'song')} · ${fmtLong(totalDur(list))}</span></h1><div class="actions" style="padding-top:0">${list.length?playBtns():''}<button class="btn" data-act="addfiles">${I.upload} Add songs</button>${IS_IOS?'':'<button class="btn" data-act="addfolder">Add a folder</button>'}</div>${songTable(list,{empty:'No songs yet. Add some!'})}</div>`},
   albums(){const all=[...S.albums].sort((a,b)=>cmp(a.title,b.title)),sg=all.filter(isSingle),al=all.filter(a=>!isSingle(a));
@@ -1500,31 +1500,63 @@ async function adaptStage(){const st=$('#stage');if(!st){document.body.classList
 
 /* ---------- export / import a whole album as one .vwest file ---------- */
 const VW_MAGIC='VWESTALB';
-async function exportAlbum(al){
-  const songs=albumSongs(al.id);const files=[],parts=[];
+async function packAlbum(al,songsOverride){
+  const songs=songsOverride||albumSongs(al.id);const files=[],parts=[];
   const addFile=async(id,name)=>{if(!id)return null;const r=await DB.get('files',id);if(!r||!r.blob)return null;files.push({size:r.blob.size,type:r.blob.type||'',name:name||r.blob.name||''});parts.push(r.blob);return files.length-1};
-  toast(`Packing “${al.title}”…`);
-  const head={v:1,artist:artistName0(al.artistId),
+  const head={v:1,loose:!!songsOverride,artist:artistName0(al.artistId),
     album:{title:al.title,year:al.year||'',bgType:al.bgType||null,bgBlur:al.bgBlur||0,bgStart:al.bgStart||0,bgEnd:al.bgEnd||null,theme:al.theme||'auto',font:al.font&&(al.font.startsWith('sys:')||al.font.startsWith('bi:'))?al.font:'',fx:al.fx||null,tfx:al.tfx||'',tc1:al.tc1||null,tc2:al.tc2||null},
     cover:await addFile(al.cover,'cover'),bg:await addFile(al.bgFile,'background'),font:null,songs:[],files};
   if(al.font&&al.font.startsWith('up:')){const fr=S.fonts.find(f=>f.id===al.font.slice(3));if(fr)head.font={name:fr.name,file:await addFile(fr.fileId,fr.name)}}
   for(const s of songs){const fi=await addFile(s.fileId,s.title);if(fi==null)continue;head.songs.push({title:s.title,artist:artistName0(s.artistId),track:s.track||null,duration:s.duration||0,file:fi})}
   const hb=new TextEncoder().encode(JSON.stringify(head));const len=new Uint8Array(4);new DataView(len.buffer).setUint32(0,hb.length,true);
-  const blob=new Blob([VW_MAGIC,len,hb,...parts],{type:'application/octet-stream'});
+  return new Blob([VW_MAGIC,len,hb,...parts],{type:'application/octet-stream'})}
+async function saveBlobAs(blob,name,desc){
+  if(window.showSaveFilePicker){const fh=await showSaveFilePicker({suggestedName:name,types:[{description:desc,accept:{'application/octet-stream':['.vwest']}}]});const w=await fh.createWritable();await w.write(blob);await w.close()}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}}
+/* the whole library (every album, single and loose song, plus playlists) in one file, to move to another PC */
+const VW_LIB='VWESTLIB';
+async function exportLibrary(){
+  if(!S.songs.length&&!S.albums.length)return toast('Your library is empty');
+  try{
+    const parts=[],sizes=[];let k=0;
+    for(const al of S.albums){k++;toast(`Packing ${k}/${S.albums.length}: “${al.title}”…`);const b=await packAlbum(al);parts.push(b);sizes.push(b.size)}
+    const loose=S.songs.filter(x=>!x.albumId||!byId(S.albums,x.albumId));
+    if(loose.length){const b=await packAlbum({title:'',artistId:null},loose);parts.push(b);sizes.push(b.size)}
+    const pls=S.playlists.map(p=>({name:p.name,font:p.font&&p.font.startsWith('sys:')?p.font:'',tfx:p.tfx||'',tc1:p.tc1||null,tc2:p.tc2||null,
+      songs:p.songIds.map(id=>{const x=byId(S.songs,id);if(!x)return null;const a=albumOf(x);return {title:x.title,album:a?a.title:'',artist:artistName0(x.artistId)}}).filter(Boolean)}));
+    const hb=new TextEncoder().encode(JSON.stringify({v:1,sizes,playlists:pls}));const len=new Uint8Array(4);new DataView(len.buffer).setUint32(0,hb.length,true);
+    const blob=new Blob([VW_LIB,len,hb,...parts],{type:'application/octet-stream'});
+    const d=new Date(),name=`Vwest library ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.vwest`;
+    toast('Saving the library file…');await saveBlobAs(blob,name,'Vwest library');
+    toast(`Library exported · ${plural(S.albums.length,'album')} · ${plural(S.songs.length,'song')} (${(blob.size/1048576).toFixed(0)} MB)`)}
+  catch(e){if(e&&e.name!=='AbortError')showError('Could not export the library: '+(e.message||e))}}
+async function importLibraryFile(file){
+  try{const top=new Uint8Array(await file.slice(0,12).arrayBuffer());const hl=new DataView(top.buffer).getUint32(8,true);
+    const head=JSON.parse(new TextDecoder().decode(await file.slice(12,12+hl).arrayBuffer()));let off=12+hl,n=0;
+    for(const sz of head.sizes){n++;toast(`Importing ${n}/${head.sizes.length}…`);await importAlbumFile(file.slice(off,off+sz),true);off+=sz}
+    for(const p of head.playlists||[]){const ids=[];
+      for(const r of p.songs){const x=S.songs.find(y=>y.title===r.title&&((albumOf(y)||{}).title||'')===r.album&&artistName0(y.artistId)===r.artist)||S.songs.find(y=>y.title===r.title&&((albumOf(y)||{}).title||'')===r.album);if(x&&!ids.includes(x.id))ids.push(x.id)}
+      const pl={id:uid(),name:p.name,songIds:ids,added:Date.now()};if(p.font)pl.font=p.font;if(p.tfx){pl.tfx=p.tfx;pl.tc1=p.tc1;pl.tc2=p.tc2}
+      S.playlists.push(pl);await DB.put('playlists',pl)}
+    warmed=false;toast(`Library imported · ${plural(head.sizes.length,'album')}${(head.playlists||[]).length?' · '+plural(head.playlists.length,'playlist'):''}`);go({type:'library'})}
+  catch(e){console.error(e);showError('Could not import '+file.name+': '+(e.message||e))}}
+async function importAnyFile(file){const m=new TextDecoder().decode(new Uint8Array(await file.slice(0,8).arrayBuffer()));
+  if(m===VW_LIB)return importLibraryFile(file);return importAlbumFile(file)}
+async function exportAlbum(al){
+  toast(`Packing “${al.title}”…`);const blob=await packAlbum(al);
   const name=(al.title.replace(/[\\/:*?"<>|]+/g,'').trim()||'album')+'.vwest';
   try{
     const asFile=new File([blob],name,{type:'application/octet-stream'});
     if(IS_PHONE&&navigator.canShare&&navigator.canShare({files:[asFile]})){await navigator.share({files:[asFile],title:al.title});toast('Album ready to send');return}
-    if(window.showSaveFilePicker){const fh=await showSaveFilePicker({suggestedName:name,types:[{description:'Vwest album',accept:{'application/octet-stream':['.vwest']}}]});const w=await fh.createWritable();await w.write(blob);await w.close()}
-    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+    await saveBlobAs(blob,name,'Vwest album');
     toast(`Exported “${al.title}” (${(blob.size/1048576).toFixed(1)} MB)`)}
   catch(e){if(e&&e.name!=='AbortError')showError('Could not export: '+(e.message||e))}}
-async function importAlbumFile(file){
+async function importAlbumFile(file,quiet){
   try{
     const top=new Uint8Array(await file.slice(0,12).arrayBuffer());
     if(new TextDecoder().decode(top.slice(0,8))!==VW_MAGIC)throw new Error('That isn’t a Vwest album file');
     const hl=new DataView(top.buffer).getUint32(8,true);const head=JSON.parse(new TextDecoder().decode(await file.slice(12,12+hl).arrayBuffer()));
-    toast(`Importing “${head.album.title}”…`);
+    if(!quiet)toast(`Importing “${head.album.title}”…`);
     let off=12+hl;const blobs=head.files.map(f=>{const b=file.slice(off,off+f.size,f.type);off+=f.size;return b});
     const keep=async i=>i==null||!blobs[i]?null:await saveFile(blobs[i]);
     const a={id:uid(),added:Date.now(),title:head.album.title,year:head.album.year||'',artistId:head.artist?(await ensureArtist(head.artist)).id:null,
@@ -1533,13 +1565,13 @@ async function importAlbumFile(file){
     if(head.font&&head.font.file!=null){const fr={id:uid(),name:head.font.name||'Imported font',fileId:await keep(head.font.file)};
       try{const ff=new FontFace('vwf-'+fr.id,await blobs[head.font.file].arrayBuffer());await ff.load();document.fonts.add(ff)}catch(e){}
       S.fonts.push(fr);store.set('fonts',S.fonts);a.font='up:'+fr.id}
-    S.albums.push(a);await DB.put('albums',a);
+    if(head.loose)a.id=null;else{S.albums.push(a);await DB.put('albums',a)}
     let n=0;for(const x of head.songs){const fileId=await keep(x.file);if(!fileId)continue;
       const s={id:uid(),title:x.title,artistId:x.artist?(await ensureArtist(x.artist)).id:a.artistId,albumId:a.id,track:x.track||null,duration:x.duration||0,fileId,added:Date.now()+n,liked:false,plays:0};
       S.songs.push(s);await DB.put('songs',s);n++}
-    warmed=false;toast(`Imported “${a.title}” · ${plural(n,'song')}`);go({type:'album',id:a.id})}
+    if(quiet)return;warmed=false;toast(`Imported “${a.title}” · ${plural(n,'song')}`);go({type:'album',id:a.id})}
   catch(e){console.error(e);showError('Could not import '+file.name+': '+(e.message||e))}}
-function pickAlbumFiles(){const i=document.createElement('input');i.type='file';if(!IS_IOS)i.accept='.vwest';i.multiple=true;i.onchange=async()=>{for(const f of i.files)await importAlbumFile(f)};i.click()}
+function pickAlbumFiles(){const i=document.createElement('input');i.type='file';if(!IS_IOS)i.accept='.vwest';i.multiple=true;i.onchange=async()=>{for(const f of i.files)await importAnyFile(f)};i.click()}
 /* ---------- album wheel ---------- */
 let swX=null,swY=0,swT=0;
 addEventListener('touchstart',e=>{const s=e.target.closest&&e.target.closest('.sstrip');if(!s){swX=null;return}swX=e.touches[0].clientX;swY=e.touches[0].clientY;swT=Date.now()},{passive:true});
@@ -1802,6 +1834,7 @@ const ACT={
   replayintro:()=>{store.set('intro',true);location.reload()},
   exportalbum:()=>{const al=byId(S.albums,S.view.id);if(al)exportAlbum(al)},
   importalbum:()=>pickAlbumFiles(),
+  exportlib:()=>exportLibrary(),
   playfeat:()=>{const s=byId(S.songs,S.feat&&S.feat.songId);if(!s)return;{const hp=S.homePl&&byId(S.playlists,S.homePl);if(hp){playList(hp.songIds,Math.max(0,hp.songIds.indexOf(s.id)),undefined,{t:'pl',id:hp.id});return}}const al=byId(S.albums,S.homeAlbum);const ids=(al?albumSongs(al.id):S.songs).map(x=>x.id);playList(ids,Math.max(0,ids.indexOf(s.id)))},
   playvis:()=>{const s=cur(),al=S.homeAlbum;const same=s&&audio.getAttribute('src')&&(S.homePl?(P.ctx&&P.ctx.t==='pl'&&P.ctx.id===S.homePl):al?s.albumId===al:true);if(!same)ACT.playfeat();else if(audio.paused)softPlay();openVis()},
   openfeat:()=>{if(S.homePl)return go({type:'playlist',id:S.homePl});if(S.homeAlbum)go({type:'album',id:S.homeAlbum})},
