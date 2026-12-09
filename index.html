@@ -1350,7 +1350,7 @@ const VIEWS={
   songs(){const list=[...S.songs].sort((a,b)=>b.added-a.added);S.cur=list.map(s=>s.id);
     return `<div class="pad"><h1>All songs <span class="t2" style="font-size:14px;letter-spacing:0;text-transform:none">${plural(list.length,'song')} · ${fmtLong(totalDur(list))}</span></h1><div class="actions" style="padding-top:0">${list.length?playBtns():''}<button class="btn" data-act="addfiles">${I.upload} Add songs</button>${IS_IOS?'':'<button class="btn" data-act="addfolder">Add a folder</button>'}</div>${songTable(list,{empty:'No songs yet. Add some!'})}</div>`},
   albums(){const all=[...S.albums].sort((a,b)=>cmp(a.title,b.title)),sg=all.filter(isSingle),al=all.filter(a=>!isSingle(a));
-    return `<div class="pad"><h1>Albums <button class="btn" data-act="importalbum" style="font-size:11px">Import album</button></h1></div><div class="grid">${newCard('newalbum','New album')}${al.map(albumCard).join('')}</div>
+    return `<div class="pad"><h1>Albums <button class="btn" data-act="importalbum" style="font-size:11px">Import</button></h1></div><div class="grid">${newCard('newalbum','New album')}${al.map(albumCard).join('')}</div>
     <div class="pad" style="padding-top:26px"><h1>Singles</h1></div><div class="grid">${newCard('newsingle','New single')}${sg.map(albumCard).join('')}</div>`},
   artists(){return `<div class="pad"><h1>Artists</h1></div><div class="grid">${newCard('newartist','New artist')}${[...S.artists].sort((a,b)=>cmp(a.name,b.name)).map(artistCard).join('')}</div>`},
   playlists(){return `<div class="pad"><h1>Playlists</h1></div><div class="grid">${newCard('newpl','New playlist')}${S.playlists.map(plCard).join('')}</div>`},
@@ -1860,7 +1860,7 @@ const ACT={
   editpl:()=>albumForm(byId(S.playlists,view().id),null,false,true),
   delpl:()=>{const p=byId(S.playlists,view().id);confirmBox(`Delete the playlist “${esc(p.name)}”? The songs stay in your library.`,async()=>{S.playlists=S.playlists.filter(x=>x!==p);await DB.del('playlists',p.id);back()})}
 };
-$('#addBtn').onclick=e=>openMenu(e.currentTarget,[{label:'Add song files…',fn:()=>pickFiles()},...(IS_IOS?[]:[{label:'Add a whole folder…',fn:()=>pickFiles({},true)}]),{label:'Import album file (.vwest)…',fn:()=>pickAlbumFiles()},'-',{label:'New album',fn:()=>albumForm(null)},{label:'New artist',fn:()=>artistForm(null)},{label:'New playlist',fn:()=>playlistForm(null)}]);
+$('#addBtn').onclick=e=>openMenu(e.currentTarget,[{label:'Add song files…',fn:()=>pickFiles()},...(IS_IOS?[]:[{label:'Add a whole folder…',fn:()=>pickFiles({},true)}]),{label:'Import (.vwest file)…',fn:()=>pickAlbumFiles()},'-',{label:'New album',fn:()=>albumForm(null)},{label:'New artist',fn:()=>artistForm(null)},{label:'New playlist',fn:()=>playlistForm(null)}]);
 
 document.addEventListener('click',async e=>{
   const t=e.target;
