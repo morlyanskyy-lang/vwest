@@ -1185,6 +1185,16 @@ body.phone .sxwh{margin-left:14px}body.phone .sxwbody{grid-template-columns:1fr;
 @media (max-width:1100px){.sxwbody{grid-template-columns:1fr!important}}
 .sxdbwarn{margin:0 0 18px;padding:12px 16px;border:1px solid #e8203a;background:rgba(232,32,58,.08);font-size:13px;line-height:1.5;color:#ddd;max-width:900px}
 .tab:has(.sxbadge){padding-right:24px!important}.tab .sxbadge{right:2px}
+
+#updWall{position:fixed;inset:64px 0 0 0;z-index:100000;display:grid;place-items:center;background:rgba(0,0,0,.92);backdrop-filter:blur(12px);-webkit-app-region:no-drag}
+#updWall .uw{width:min(440px,86vw);text-align:center;color:#ddd}
+#updWall .uwlogo{width:84px;height:84px;margin:0 auto 18px}
+#updWall h2{font:700 22px/1.2 'Segoe UI',system-ui;letter-spacing:.14em;text-transform:uppercase;color:#fff;margin:0 0 12px}
+#updWall p{font-size:14px;line-height:1.55;margin:0 0 10px}
+#updWall .uwn{color:#999;font-size:13px}
+#updWall .uwbar{height:3px;background:#262626;margin:22px 0 10px}#updWall .uwbar i{display:block;height:100%;background:#fff;transition:width .3s}
+#updWall .uws{font-size:12px;color:#888;margin:10px 0 14px}
+#updWall .btn{margin-top:14px;min-width:180px;display:inline-flex;justify-content:center}
 </style>
 </head>
 <body>
@@ -3149,17 +3159,26 @@ function sxStart(){sxMeChip();if(sxCfg()&&SX.ses)sxBoot()}
 /* ===== self-update (desktop app) ===== */
 const UPD={st:null,shown:null};
 const updNum=v=>String(v||'').replace('vwest-','');
-async function updPoll(){if(!IS_DESKTOP)return;try{const r=await fetch('/__update',{cache:'no-store'});if(!r.ok)return;UPD.st=await r.json();updRender();if(/checking|downloading/.test(UPD.st.state)){clearTimeout(UPD.t);UPD.t=setTimeout(updPoll,1500)}}catch(e){}}
-function updRender(){const st=UPD.st;if(!st)return;const el=$('#updStatus'),btn=$('#updBtn');
+async function updPoll(){if(!IS_DESKTOP)return;try{const r=await fetch('/__update',{cache:'no-store'});if(!r.ok)return;UPD.st=await r.json();updRender();if(/checking|downloading/.test(UPD.st.state)||(UPD.st.required&&UPD.st.state!=='latest')){clearTimeout(UPD.t);UPD.t=setTimeout(updPoll,1500)}}catch(e){}}
+function updWall(st){let w=$('#updWall');const need=st&&st.required&&/downloading|ready|failed/.test(st.state);
+  if(!need){if(w)w.remove();return}
+  if(!w){w=document.createElement('div');w.id='updWall';document.body.appendChild(w);try{softPause()}catch(e){}if(VIS.open)try{closeVis()}catch(e){}}
+  const pct=st.size?Math.min(100,Math.round(100*(st.got||0)/st.size)):0;
+  w.innerHTML=`<div class="uw"><div class="uwlogo"><div class="vwspin"></div></div><h2>Update required</h2><p>A new version of Vwest is out${st.version?` (${esc(updNum(st.version))})`:''}. Update to keep using the app. Your library and settings stay as they are.</p>${st.notes?`<p class="uwn">${esc(st.notes)}</p>`:''}
+    ${st.state==='downloading'?`<div class="uwbar"><i style="width:${pct}%"></i></div><div class="uws">Downloading… ${pct}%</div>`:st.state==='ready'?`<button class="btn pri" id="uwGo">Update now</button>`:`<div class="uws">The download didn't finish: ${esc(st.error||'')}</div><button class="btn pri" id="uwRetry">Try again</button>`}</div>`;
+  const g=$('#uwGo');if(g)g.onclick=()=>{g.disabled=true;g.textContent='Restarting…';updApply()};
+  const r=$('#uwRetry');if(r)r.onclick=async()=>{try{await fetch('/__update/check',{method:'POST'})}catch(e){}setTimeout(updPoll,500)}}
+function updRender(){const st=UPD.st;if(!st)return;updWall(st);if(st.required)return updRenderBox(st);updRenderBox(st)}
+function updRenderBox(st){const el=$('#updStatus'),btn=$('#updBtn');
   const t={idle:'Vwest updates itself.',checking:'Checking for updates…',latest:`You're on the latest version (${updNum(st.current)}).`,offline:`Version ${updNum(st.current)}. Couldn't check for updates (offline?).`,
     downloading:`Downloading version ${updNum(st.version)}${st.size?` · ${Math.round(100*(st.got||0)/st.size)}%`:''}…`,ready:`Version ${updNum(st.version)} is ready.`,failed:`Update failed: ${st.error||'unknown error'}`}[st.state]||'';
   if(el)el.textContent=t;if(btn){btn.textContent=st.state==='ready'?'Restart to update':'Check now';btn.disabled=st.state==='checking'||st.state==='downloading'}
-  if(st.state==='ready'&&UPD.shown!==st.version&&!store.get('updLater:'+st.version,false)){UPD.shown=st.version;let b=$('#updBar');if(!b){b=document.createElement('div');b.id='updBar';document.body.appendChild(b)}
+  if(st.state==='ready'&&!st.required&&UPD.shown!==st.version&&!store.get('updLater:'+st.version,false)){UPD.shown=st.version;let b=$('#updBar');if(!b){b=document.createElement('div');b.id='updBar';document.body.appendChild(b)}
     b.innerHTML=`<span><b>Update ready</b> · Vwest ${esc(updNum(st.version))}${st.notes?`<br><small class="t2" style="white-space:normal">${esc(st.notes)}</small>`:''}</span><button class="pill s" id="updNow">Restart</button><button class="pill" id="updLater">Later</button>`;
     requestAnimationFrame(()=>b.classList.add('show'));$('#updNow').onclick=updApply;$('#updLater').onclick=()=>{store.set('updLater:'+st.version,true);b.classList.remove('show');toast('Vwest will update next time you open it')}}}
 async function updApply(){try{toast('Restarting to update…');const r=await fetch('/__update/apply',{method:'POST'});if(!r.ok)toast('Could not update: '+await r.text())}catch(e){}}
 if(IS_DESKTOP){$('#updBtn').onclick=async()=>{if(UPD.st&&UPD.st.state==='ready')return updApply();try{await fetch('/__update/check',{method:'POST'})}catch(e){}setTimeout(updPoll,400);setTimeout(updPoll,3000)};
-  setTimeout(updPoll,12000);setInterval(updPoll,60000)}
+  setTimeout(updPoll,3000);setTimeout(updPoll,10000);setTimeout(updPoll,25000);setInterval(updPoll,60000)}
 sxStart();
 </script>
 </body>
