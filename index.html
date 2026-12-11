@@ -1468,14 +1468,14 @@ const VPOOL=new Map();
 const vkey=v=>v.dataset.fv+'|'+(v.dataset.ts||0)+'|'+(v.dataset.te||'');
 function vpoolPut(v){const k=vkey(v);let L=VPOOL.get(k);if(!L){L=[];VPOOL.set(k,L)}if(!L.includes(v))L.push(v);
   while(VPOOL.size>8){const [k0,L0]=VPOOL.entries().next().value;if(L0.some(x=>x.isConnected)){VPOOL.delete(k0);VPOOL.set(k0,L0);break}L0.forEach(x=>{x.removeAttribute('src');try{x.load()}catch(e){}});VPOOL.delete(k0)}}
-function vpoolTake(k){const L=VPOOL.get(k);if(!L)return null;const v=L.find(x=>!x.isConnected&&x.getAttribute('src'));if(v){VPOOL.delete(k);VPOOL.set(k,L)}return v||null}
+function vpoolTake(k){const L=VPOOL.get(k);if(!L)return null;const now=performance.now();const v=L.find(x=>!x.isConnected&&x.getAttribute('src')&&(!x._shown||(x._pausedAt&&now-x._pausedAt>450)));if(v){VPOOL.delete(k);VPOOL.set(k,L)}return v||null}
 function vSetup(v){v._pooled=1;trimLoop(v,+v.dataset.ts||0,v.dataset.te?+v.dataset.te:null);v.addEventListener('pause',()=>{v._pausedAt=performance.now()});v.addEventListener('play',()=>{v._pausedAt=0})}
 function vResume(v){const ts=+v.dataset.ts||0,te=v.dataset.te?+v.dataset.te:(v.duration||0);if(v._pausedAt&&te>ts+.5&&isFinite(te)){const el=(performance.now()-v._pausedAt)/1000,len=te-ts;try{v.currentTime=ts+((Math.max(ts,v.currentTime)-ts+el)%len)}catch(e){}}v._pausedAt=0}
 const vIdleTile=v=>{const t=v.closest('.stile');return t&&!t.classList.contains('sel')&&!t.matches(':hover')};
-async function vHydrate(v){if(v.getAttribute('src')||v._pooled)return;const old=vpoolTake(vkey(v));
-  if(old){old.className=v.className;const st=v.getAttribute('style');if(st)old.setAttribute('style',st);else old.removeAttribute('style');v.replaceWith(old);if(vIdleTile(old))return;vResume(old);old.play().catch(()=>{});return}
-  vSetup(v);const idle=vIdleTile(v);if(idle){v.removeAttribute('autoplay');v.autoplay=false;v.preload='metadata'}
-  const u=await fileUrl(v.dataset.fv);if(!u)return;v.src=u;v.muted=true;v.classList.add('ok');vpoolPut(v);if(!idle)v.play().catch(()=>{})}
+async function vHydrate(v){if(v.getAttribute('src')||v._pooled)return;const reuse=!!v.closest('#view')&&!v.closest('#vis,#pageBg');const old=reuse?vpoolTake(vkey(v)):null;
+  if(old){old._shown=true;old.className=v.className;old.classList.add('ok');const st=v.getAttribute('style');if(st)old.setAttribute('style',st);else old.removeAttribute('style');v.replaceWith(old);if(vIdleTile(old))return;vResume(old);old.play().catch(()=>{});return}
+  vSetup(v);v._shown=true;const idle=vIdleTile(v);if(idle){v.removeAttribute('autoplay');v.autoplay=false;v.preload='metadata'}
+  const u=await fileUrl(v.dataset.fv);if(!u)return;v.src=u;v.muted=true;v.classList.add('ok');if(reuse)vpoolPut(v);if(!idle)v.play().catch(()=>{})}
 function vPrewarm(al){if(!al||al.bgType!=='video'||!al.bgFile||IS_PHONE)return;const k=al.bgFile+'|'+(al.bgStart||0)+'|'+(al.bgEnd||'');if(VPOOL.has(k))return;
   const v=document.createElement('video');v.dataset.fv=al.bgFile;v.dataset.ts=al.bgStart||0;if(al.bgEnd)v.dataset.te=al.bgEnd;['muted','loop','autoplay','playsinline'].forEach(a=>v.setAttribute(a,''));v.muted=true;v.preload='auto';vSetup(v);
   VPOOL.set(k,[v]);fileUrl(al.bgFile).then(u=>{if(u){v.src=u;v.classList.add('ok');try{v.load()}catch(e){}}})}
