@@ -698,10 +698,7 @@ body:not(.phone) .topbar{min-width:0}body:not(.phone) .tabs{flex:0 1 auto;min-wi
 .stage.lightbg .pen{background:rgba(255,255,255,.4)!important;border-color:rgba(0,0,0,.35)!important;color:#111!important}
 .stage.lightbg .sside{-webkit-text-stroke-color:rgba(0,0,0,.3)!important}
 .stage.lightbg .sarr{color:#111;filter:none}
-body.lightbg .topbar{background:none!important}
-body.lightbg .tab,body.lightbg .brand,body.lightbg .clock,body.lightbg .topright .icon-btn,body.lightbg .winctl button{color:#2a2a2a!important;text-shadow:none!important}
-body.lightbg .tab.on{color:#000!important}body.lightbg .tab.on,body.lightbg .tab:hover{border-bottom-color:#111}
-body.lightbg .search{background:rgba(255,255,255,.35);border-color:rgba(0,0,0,.25);color:#111}body.lightbg .search::placeholder{color:#555}
+
 
 /* calmer Play/primary glow so light album colours (white, grey) never look bright */
 .btn.pri,.bigplay{border-color:color-mix(in srgb,var(--accent) 55%,#3a3a3a)!important;box-shadow:0 0 10px color-mix(in srgb,var(--accent) 22%,transparent)!important}
@@ -1261,6 +1258,20 @@ html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
 .sxtrk{white-space:normal!important;line-height:1.4;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sxalbb{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 #sxProg{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:400;background:#0b0b0b;border:1px solid #2a2a2a;padding:10px 16px;font-size:13px;color:#ddd;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+
+/* v145 clean-up: same style, tidier */
+body:not(.phone) .topbar{background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.3) 65%,rgba(0,0,0,0))!important}
+body:not(.phone) .topbar .sxsign{color:rgba(255,255,255,.82);text-shadow:0 1px 6px rgba(0,0,0,.75)}
+body:not(.phone) .tab,body:not(.phone) .brand,body:not(.phone) .clock,body:not(.phone) .topright .icon-btn,body:not(.phone) .winctl button{color:rgba(255,255,255,.82)!important;text-shadow:0 1px 6px rgba(0,0,0,.75)!important}
+body:not(.phone) .tab.on,body:not(.phone) .tab:hover,body:not(.phone) .topright .icon-btn:hover,body:not(.phone) .winctl button:hover{color:#fff!important}
+body:not(.phone) .search{background:rgba(0,0,0,.42)!important;border-color:rgba(255,255,255,.2)!important;color:#fff!important}
+body:not(.phone) .search::placeholder{color:rgba(255,255,255,.55)!important}
+body:not(.phone) .pad{padding-left:48px;padding-right:48px}
+body:not(.phone) .grid{padding-left:48px;padding-right:48px}
+body:not(.phone) #view h1,body:not(.phone) .sxt{font:600 22px/1.1 "Segoe UI",Inter,system-ui,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase;color:#fff!important;margin:28px 0 18px}
+body:not(.phone) .sxt{margin:0!important}
+body:not(.phone) #view h2{font-weight:600;letter-spacing:.04em}
+body:not(.phone) .bar .hints{display:none!important}
 </style>
 </head>
 <body>
@@ -1749,7 +1760,7 @@ function homeHero(){
 const VIEWS={
   custom(){const b=bootCfg(),fxc0=store.get('bootFx','normal'),fxc=fxc0==='wall'||(fxc0!=='intro'&&fxc0!=='custom'&&!FX_PRESETS[fxc0])?'normal':fxc0,bs=byId(S.songs,b.songId);
     const fxOpts=[['normal','No effect'],['custom','Custom (set below)'],['intro','Reverb that fades away'],...Object.keys(FX_PRESETS).filter(k=>k!=='off').map(k=>[k,esc(FX_NAMES[k])])];
-    return `<div class="pad custpage"><h1>Customize your experience</h1>
+    return `<div class="pad custpage"><h1>Customize</h1>
       <section><h2>When Vwest opens, play…</h2>
         <label class="opt"><input type="radio" name="bmode" value="random" ${b.mode!=='song'?'checked':''}><span><b>A random song</b><small>From the album you played last.</small></span></label>
         <label class="opt"><input type="radio" name="bmode" value="song" ${b.mode==='song'?'checked':''}><span><b>A specific song</b><small>The same song every time you open Vwest.</small></span></label>
@@ -2096,7 +2107,7 @@ function albumForm(al,presetArtist,single,pl){single=!pl&&!!(single||(al&&isSing
       <label class="fl">Background</label>
       <div class="rowb"><label class="btn">Photo or GIF<input type="file" accept="image/*" id="aBgI" hidden></label><label class="btn">Video<input type="file" accept="video/*" id="aBgV" hidden></label><button type="button" class="btn" id="aBgC">Blurred cover</button></div>
       <div class="rowb seg" id="aBlur" style="margin-top:6px"><button type="button" data-bl="0">Sharp</button><button type="button" data-bl="6">Soft</button><button type="button" data-bl="18">Blurry</button></div>
-      <div class="trim" id="aTrim" hidden><label class="fl" style="margin-top:14px">Trim video</label>
+      <div class="trim" id="aTrim" hidden><label class="fl" style="margin-top:14px">Pick up to 30 seconds</label><div class="t2" style="white-space:normal;margin:-2px 0 8px">Only this part is kept, so the background stays small and loads fast. Drag the handles to choose it.</div>
         <div class="tbar" id="aTbar"><div class="tsel" id="aTsel"></div><b class="tph" id="aTph"></b><i class="th" data-h="s" title="Drag to set where the clip starts"></i><i class="th" data-h="e" title="Drag to set where the clip ends"></i></div>
         <div class="rowb" style="justify-content:space-between;margin-top:8px"><span class="small" id="aTlab" style="margin:0"></span><span class="rowb"><button type="button" class="btn" id="aTstart">Start here</button><button type="button" class="btn" id="aTend">End here</button><button type="button" class="btn ghost" id="aTreset">Full video</button></span></div>
         <div class="small">Drag the handles, or play the preview and press Start here / End here. Only that part will loop.</div></div>
@@ -2129,12 +2140,13 @@ function albumForm(al,presetArtist,single,pl){single=!pl&&!!(single||(al&&isSing
     else{blurc=true;html=cs?`<img src="${cs}" alt="">`:''}
     bg.className='apbg'+(blurc?' blurcov':'');bg.innerHTML=html;const media=bg.firstElementChild;
     const isVid=!!(media&&media.tagName==='VIDEO');q('#aTrim').hidden=!isVid;
-    if(isVid){trimLoop(media,()=>st.trimS,()=>st.trimE);media.addEventListener('loadedmetadata',()=>{st.dur=media.duration||0;if(st.trimE&&st.trimE>st.dur)st.trimE=null;drawTrim()})}
+    if(isVid){trimLoop(media,()=>st.trimS,()=>st.trimE);media.addEventListener('loadedmetadata',()=>{st.dur=media.duration||0;if(st.trimE&&st.trimE>st.dur)st.trimE=null;clampW('s');drawTrim()})}
     if(media&&!blurc)media.style.filter=`blur(${st.bgBlur}px) brightness(.72)`;if(media&&media.play)media.play().catch(()=>{});
     q('#aBlur').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.bl===st.bgBlur));
     q('#aSw').querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',b.dataset.c===st.theme));q('#aAuto').classList.toggle('on',st.theme==='auto');q('#aAuto').classList.toggle('pri',st.theme==='auto')}
 
   const pv=()=>q('#aBg video'),f1=s=>{s=Math.max(0,s||0);return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0')};
+  const MAXW=30;function clampW(m){const d=st.dur||0;if(!d)return;let s=st.trimS||0,e=st.trimE||d;if(e-s>MAXW){if(m==='s')e=s+MAXW;else s=Math.max(0,e-MAXW)}st.trimS=s;st.trimE=e>=d-.05?null:e}
   function drawTrim(){const d=st.dur||0;if(!d)return;const s=st.trimS||0,e=st.trimE||d;
     q('#aTsel').style.left=(s/d*100)+'%';q('#aTsel').style.width=((e-s)/d*100)+'%';
     q('#aTrim [data-h=s]').style.left=(s/d*100)+'%';q('#aTrim [data-h=e]').style.left=(e/d*100)+'%';
@@ -2146,12 +2158,12 @@ function albumForm(al,presetArtist,single,pl){single=!pl&&!!(single||(al&&isSing
     drag=h.dataset.h;tbar.setPointerCapture(ev.pointerId);if(v)v.pause();ev.preventDefault()});
   tbar.addEventListener('pointermove',ev=>{if(!drag)return;const t=tAt(ev),e=st.trimE||st.dur,v=pv();
     if(drag==='s')st.trimS=Math.min(t,e-.5);else st.trimE=Math.max(t,(st.trimS||0)+.5);
-    if(st.trimE&&st.trimE>=st.dur-.05)st.trimE=null;if(v)v.currentTime=drag==='s'?st.trimS:(st.trimE||st.dur)-.05;drawTrim()});
+    if(st.trimE&&st.trimE>=st.dur-.05)st.trimE=null;clampW(drag);if(v)v.currentTime=drag==='s'?st.trimS:(st.trimE||st.dur)-.05;drawTrim()});
   const endDrag=()=>{if(!drag)return;drag=null;const v=pv();if(v){v.currentTime=st.trimS||0;v.play().catch(()=>{})}};
   tbar.addEventListener('pointerup',endDrag);tbar.addEventListener('pointercancel',endDrag);
-  q('#aTstart').onclick=()=>{const v=pv();if(!v||!st.dur)return;st.trimS=Math.min(v.currentTime,(st.trimE||st.dur)-.5);drawTrim()};
-  q('#aTend').onclick=()=>{const v=pv();if(!v||!st.dur)return;st.trimE=Math.max(v.currentTime,(st.trimS||0)+.5);if(st.trimE>=st.dur-.05)st.trimE=null;drawTrim();v.currentTime=st.trimS||0};
-  q('#aTreset').onclick=()=>{st.trimS=0;st.trimE=null;drawTrim()};
+  q('#aTstart').onclick=()=>{const v=pv();if(!v||!st.dur)return;st.trimS=Math.min(v.currentTime,(st.trimE||st.dur)-.5);clampW('s');drawTrim()};
+  q('#aTend').onclick=()=>{const v=pv();if(!v||!st.dur)return;st.trimE=Math.max(v.currentTime,(st.trimS||0)+.5);if(st.trimE>=st.dur-.05)st.trimE=null;clampW('e');drawTrim();v.currentTime=st.trimS||0};
+  q('#aTreset').onclick=()=>{st.trimS=0;st.trimE=null;clampW('s');drawTrim()};
   (function tick(){if(!m.isConnected)return;const v=pv();if(v&&st.dur)q('#aTph').style.left=(v.currentTime/st.dur*100)+'%';requestAnimationFrame(tick)})();
   function drawFonts(){const btn=(k,l)=>{const css=k.startsWith('bi:')?`'${BI[k.slice(3)].fam}'`:k.startsWith('up:')?`'vwf-${k.slice(3)}'`:k?`'${k.slice(4)}'`:'"Segoe UI Black"';const w=k.startsWith('bi:')?BI[k.slice(3)].w:'normal';return `<button type="button" class="fopt ${st.font===k?'on':''}" data-font="${esc(k)}" style="font-family:${css.replace(/"/g,'&quot;')},serif;font-weight:${w}">${esc(l)}</button>`};
     let html=btn('','Default');if(st.font&&st.font.startsWith('bi:'))st.font='';BI_FONTS.forEach(([g,fs])=>{html+=`<div class="fgh">${g}</div>`+fs.map(([k,n])=>btn('bi:'+k,n)).join('')});
@@ -2184,7 +2196,10 @@ function albumForm(al,presetArtist,single,pl){single=!pl&&!!(single||(al&&isSing
       else if(st.bg===null&&a.bgFile){await delImage(a.bgFile);a.bgFile=null;a.bgType=null}
       a.bgBlur=st.bgBlur;a.font=st.font;a.theme=st.theme;a.tfx=st.tfx||'';a.tc1=st.tc1;a.tc2=st.tc2;if(!a.tfx){delete a.tfx;delete a.tc1;delete a.tc2}
       if(!pl){const fv=q('#aFx')?q('#aFx').value:'keep';if(fv==='')a.fx=null;else if(fv==='copy')a.fx=fxSnap(FX);else if(fv!=='keep'&&FX_PRESETS[fv])a.fx=fxSnap({...FX_DEFAULT,...FX_PRESETS[fv]});if(!a.fx)delete a.fx}
-      if(a.bgFile&&a.bgType==='video'){a.bgStart=st.trimS>0.05?+st.trimS.toFixed(2):0;a.bgEnd=st.trimE?+st.trimE.toFixed(2):null}else{a.bgStart=0;a.bgEnd=null}
+      if(a.bgFile&&a.bgType==='video'){a.bgStart=st.trimS>0.05?+st.trimS.toFixed(2):0;a.bgEnd=st.trimE?+st.trimE.toFixed(2):null;
+        const s0=a.bgStart,e0=a.bgEnd||st.dur;if(st.dur&&(s0>0.3||e0<st.dur-0.5)){try{const r=await DB.get('files',a.bgFile);if(r&&r.blob){const cut=await cutVideo(r.blob,s0,e0,p=>sxProg(`Saving your 30-second background… ${Math.round(p*100)}%`));sxProg(null);
+          if(cut&&cut.size>1000){const old=a.bgFile;a.bgFile=await saveFile(cut);await delImage(old);a.bgStart=0;a.bgEnd=null}}}catch(e){sxProg(null);console.warn('cut failed',e)}}}
+      else{a.bgStart=0;a.bgEnd=null}
       if(single){if(!al)a.single=true;const one=albumSongs(a.id);if(al&&one.length===1){const x=one[0];if(oldT!==title)x.title=title;if(a.artistId)x.artistId=a.artistId;await DB.put('songs',x)}}
       if(pl){if(a.bgFile){await delImage(a.bgFile);a.bgFile=null;a.bgType=null}if(!al)S.playlists.push(a);await DB.put('playlists',a);temp.forEach(u=>URL.revokeObjectURL(u));closeModal();if(!al)go({type:'playlist',id:a.id});else{toast('Saved');render()}return}
       if(!al)S.albums.push(a);await DB.put('albums',a);temp.forEach(u=>URL.revokeObjectURL(u));closeModal();
@@ -2232,6 +2247,17 @@ function cropImage(file,o={}){return new Promise(res=>{
     const ow=Math.max(1,Math.round(Math.min(o.out||1600,sw))),oh=Math.max(1,Math.round(ow/ratio)),c=document.createElement('canvas');c.width=ow;c.height=oh;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(el,sx,sy,sw,sh,0,0,ow,oh);
     const type=/png/i.test(file.type)?'image/png':'image/jpeg',b=await new Promise(r=>c.toBlob(r,type,.92));if(!b)return done({file,crop:null});
     done({file:new File([b],(file.name||'image').replace(/\.\w+$/,'')+(type==='image/png'?'.png':'.jpg'),{type}),crop:null})}})}
+async function cutVideo(blob,s,e,onP){if(!window.MediaRecorder)return null;const u=URL.createObjectURL(blob),v=document.createElement('video');
+  Object.assign(v.style,{position:'fixed',left:'0',top:'0',width:'2px',height:'2px',opacity:'0.01',pointerEvents:'none'});v.muted=true;v.playsInline=true;v.src=u;document.body.appendChild(v);
+  try{await new Promise((r,j)=>{v.onloadedmetadata=r;v.onerror=()=>j(new Error('video'))});e=Math.min(e||v.duration,v.duration);if(!(e>s))return null;
+    v.currentTime=s;await new Promise(r=>{v.onseeked=r;setTimeout(r,3000)});const stream=v.captureStream?v.captureStream():null;if(!stream)return null;
+    const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));if(!mime)return null;
+    const px=(v.videoWidth||1280)*(v.videoHeight||720),rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:px>1.5e6?6e6:px>6e5?3.5e6:2e6}),chunks=[];
+    rec.ondataavailable=x=>{if(x.data&&x.data.size)chunks.push(x.data)};const stopped=new Promise(r=>rec.onstop=r);
+    rec.start(1000);await v.play();
+    await new Promise(r=>{const iv=setInterval(()=>{onP&&onP(Math.max(0,Math.min(1,(v.currentTime-s)/(e-s))));if(v.currentTime>=e-0.05||v.ended||v.paused){clearInterval(iv);r()}},100)});
+    v.pause();rec.stop();await stopped;return chunks.length?new Blob(chunks,{type:'video/webm'}):null}
+  finally{v.remove();URL.revokeObjectURL(u)}}
 function confirmBox(msg,yes,label='Delete'){const m=openModal(`<h3>Are you sure?</h3><p class="t2" style="white-space:normal;line-height:1.5">${msg}</p><div class="mfoot"><button class="btn ghost" data-close>Cancel</button><button class="btn pri" id="cyes">${esc(label)}</button></div>`);m.querySelector('#cyes').onclick=()=>{closeModal();yes()}}
 function pickSongs(title,exclude,onPick){
   const pool=S.songs.filter(s=>!exclude.has(s.id)).sort((a,b)=>cmp(a.title,b.title));
