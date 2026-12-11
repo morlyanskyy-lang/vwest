@@ -1064,6 +1064,31 @@ body.hdr .card,body.hdr .row.song{filter:none!important}
 .row.song{content-visibility:auto;contain-intrinsic-height:auto 52px}
 .vgrid>.vtile,.grid>.card{content-visibility:auto;contain-intrinsic-height:auto 230px}
 body.zen #barName .trk{animation-play-state:paused!important}
+
+.sxpage{overflow:hidden}
+.sxph{display:flex;align-items:flex-end;gap:22px;margin:-66px 28px 0;position:relative}
+.sxph .sxbig{border-width:6px}
+.sxphn{padding-bottom:10px;min-width:0}.sxpbig{font-size:34px;margin:0}
+.sxph .pill{margin-bottom:14px}
+.sxpbody{padding:6px 28px 28px}
+.sxpbio{font-size:15px;max-width:700px;margin:16px 0 0}
+.sxpbody .sxacc{max-width:700px}
+.sxl0{margin-left:0!important;margin-top:24px!important}
+.sxnow{max-width:440px}
+.sxfavgrid{display:grid;grid-template-columns:repeat(3,minmax(0,240px));gap:16px}
+.sxfavnone{white-space:normal!important;max-width:520px;line-height:1.5}
+.sxlsub{letter-spacing:.06em;text-transform:none;font-weight:400;color:#777;margin-left:6px}
+.sxfavs{display:flex;flex-direction:column;gap:6px}
+.sxfavrow{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08);padding:6px 8px}
+.sxfavrow .sxsc{width:40px;height:40px}
+.sxfavrow .pill{padding:7px 10px}
+.sxfavadd{display:flex;align-items:center;gap:8px;justify-content:center;padding:11px;border:1px dashed rgba(255,255,255,.22);color:#bbb;font-size:12.5px}
+.sxfavadd:hover{color:#fff;border-color:rgba(255,255,255,.4)}
+.sxfavadd svg{width:14px;height:14px}
+.sxgot{color:#5dcaa5!important;cursor:default;padding:8px 10px!important}
+.sxgot svg{width:13px;height:13px}
+body.phone .sxfavgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.phone .sxph{flex-wrap:wrap;margin:-50px 16px 0}body.phone .sxpbody{padding:6px 16px 20px}
 </style>
 </head>
 <body>
@@ -1177,6 +1202,8 @@ const SIGIL=id=>`<svg viewBox="0 0 100 100"><defs><linearGradient id="ch${id}" x
 const sv=(p,fill)=>`<svg class="ic" viewBox="0 0 24 24" ${fill?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'}>${p}</svg>`;
 const VIS={open:false,sheet:false,key:null,list:[],sel:0,tab:'all',lastAl:undefined};
 const I={
+  download:sv('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
+  check:sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   books:sv('<path d="M5 4v16M9.5 4v16M14 4.5l4.5 15.5"/><path d="M3 20h18"/>'),
   msg:sv('<path d="M4 5h16v11H9l-5 4z"/>'),
   users:sv('<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 13.6c2.8.2 5 2 5 4.9"/>'),
@@ -2645,7 +2672,7 @@ const sxCfg=()=>{const u=(store.get('sbUrl','')||VWEST_SB_URL).trim().replace(/\
 const sxUid=()=>SX.ses&&SX.ses.uid;
 const sxPub=p=>{const c=sxCfg();return c.u+'/storage/v1/object/public/media/'+p};
 function sxSave(){store.set('sxUnread',SX.unread);store.set('sxSeen',SX.seen);store.set('sxInMax',SX.inMax)}
-function sxSetSes(j){const uid=j.user?j.user.id:SX.ses&&SX.ses.uid;if(uid&&store.get('sxOwner',null)!==uid){store.set('sxOwner',uid);SX.up={};SX.upOrder=[];SX.unread={};SX.seen={};SX.inMax=0;SX.chat=null;store.set('sxUp',{});store.set('sxUpOrder',[]);sxSave()}SX.ses={at:j.access_token,rt:j.refresh_token,exp:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),uid:j.user?j.user.id:SX.ses&&SX.ses.uid};store.set('sbSes',SX.ses)}
+function sxSetSes(j){setTimeout(()=>{if(SX.ses)sxWSsend(sxTopic(),'access_token',{access_token:SX.ses.at})},0);const uid=j.user?j.user.id:SX.ses&&SX.ses.uid;if(uid&&store.get('sxOwner',null)!==uid){store.set('sxOwner',uid);SX.up={};SX.upOrder=[];SX.unread={};SX.seen={};SX.inMax=0;SX.chat=null;store.set('sxUp',{});store.set('sxUpOrder',[]);sxSave()}SX.ses={at:j.access_token,rt:j.refresh_token,exp:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),uid:j.user?j.user.id:SX.ses&&SX.ses.uid};store.set('sbSes',SX.ses)}
 let sxRefP=null;
 function sxRefresh(){if(sxRefP)return sxRefP;sxRefP=(async()=>{const c=sxCfg();try{const r=await fetch(c.u+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:c.k,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SX.ses.rt})});
   if(!r.ok){if(r.status>=400&&r.status<500)sxSignedOut();throw new Error('Session expired, sign in again')}sxSetSes(await r.json())}finally{sxRefP=null}})();return sxRefP}
@@ -2672,7 +2699,7 @@ async function sxSignUp(email,user,pw){user=user.trim().toLowerCase();
   const j=await sb('/auth/v1/signup',{method:'POST',auth:false,body:{email:email.trim(),password:pw,data:{username:user}}});
   if(!j||!j.access_token)throw new Error('Account made. Confirm the email Supabase sent you, then sign in. (Turn off "Confirm email" in Supabase to skip this.)');
   sxSetSes(j);await sxBoot()}
-function sxSignedOut(){SX.ses=null;store.set('sbSes',null);SX.me=null;SX.loaded=false;SX.friends=[];SX.reqIn=[];SX.reqOut=[];SX.pres={};SX.msgs={};SX.shared=[];sxMeChip();sxRefreshView()}
+function sxSignedOut(){sxRTstop();SX.ses=null;store.set('sbSes',null);SX.me=null;SX.loaded=false;SX.friends=[];SX.reqIn=[];SX.reqOut=[];SX.pres={};SX.msgs={};SX.shared=[];sxMeChip();sxRefreshView()}
 async function sxSignOut(){try{await sb('/rest/v1/presence?user_id=eq.'+sxUid(),{method:'PATCH',body:{song:null},prefer:'return=minimal'});await sb('/auth/v1/logout',{method:'POST'})}catch(e){}sxSignedOut()}
 
 /* --- data --- */
@@ -2680,9 +2707,9 @@ async function sxLoadMe(){const r=await sb(`/rest/v1/profiles?id=eq.${sxUid()}&s
 async function sxLoadFriends(){const me=sxUid();const fs=await sb(`/rest/v1/friendships?select=requester,addressee,status,created_at&or=(requester.eq.${me},addressee.eq.${me})`)||[];
   const ids=[...new Set(fs.map(f=>f.requester===me?f.addressee:f.requester))];
   if(ids.length){const ps=await sb(`/rest/v1/profiles?select=*&id=in.(${ids.join(',')})`)||[];ps.forEach(p=>SX.profs[p.id]=p)}
-  SX.friends=fs.filter(f=>f.status==='accepted').map(f=>f.requester===me?f.addressee:f.requester).filter(id=>SX.profs[id]);
-  SX.reqIn=fs.filter(f=>f.status==='pending'&&f.addressee===me).map(f=>f.requester).filter(id=>SX.profs[id]);
-  SX.reqOut=fs.filter(f=>f.status==='pending'&&f.requester===me).map(f=>f.addressee).filter(id=>SX.profs[id])}
+  SX.friends=[...new Set(fs.filter(f=>f.status==='accepted').map(f=>f.requester===me?f.addressee:f.requester))].filter(id=>SX.profs[id]);
+  SX.reqIn=[...new Set(fs.filter(f=>f.status==='pending'&&f.addressee===me).map(f=>f.requester))].filter(id=>SX.profs[id]&&!SX.friends.includes(id));
+  SX.reqOut=[...new Set(fs.filter(f=>f.status==='pending'&&f.requester===me).map(f=>f.addressee))].filter(id=>SX.profs[id]&&!SX.friends.includes(id)&&!SX.reqIn.includes(id))}
 async function sxLoadPres(){if(!SX.friends.length){SX.pres={};return}const r=await sb(`/rest/v1/presence?select=*&user_id=in.(${SX.friends.join(',')})`)||[];SX.pres={};r.forEach(p=>SX.pres[p.user_id]=p)}
 async function sxLoadInbox(){const r=await sb(`/rest/v1/messages?select=id,sender&recipient=eq.${sxUid()}&id=gt.${SX.inMax||0}&order=id.asc&limit=500`)||[];let n=0;
   r.forEach(m=>{SX.inMax=Math.max(SX.inMax,m.id);if(m.id>(SX.seen[m.sender]||0)&&!(SX.tab==='chats'&&SX.chat===m.sender&&S.view.type==='social'&&!document.hidden)){SX.unread[m.sender]=(SX.unread[m.sender]||0)+1;n++}});
@@ -2693,32 +2720,44 @@ async function sxLoadChat(fid,more){const me=sxUid(),have=SX.msgs[fid]||[],last=
   r.reverse();SX.msgs[fid]=last?have.concat(r):r;const mx=SX.msgs[fid].length?SX.msgs[fid][SX.msgs[fid].length-1].id:0;
   if(mx>(SX.seen[fid]||0)){SX.seen[fid]=mx}SX.unread[fid]=0;sxSave();return r.length}
 async function sxBoot(){if(!sxCfg()||!SX.ses)return sxRefreshView();SX.busy=true;sxRefreshView();
-  try{await sxLoadMe();if(!SX.me)throw new Error('Your profile is missing. Did the setup SQL run?');await sxLoadFriends();await Promise.all([sxLoadPres(),sxLoadInbox(),sxLoadShared()]);SX.loaded=true;SX.err='';sxBeat(true)}
+  try{await sxLoadMe();if(!SX.me)throw new Error('Your profile is missing. Did the setup SQL run?');await sxLoadFriends();await Promise.all([sxLoadPres(),sxLoadInbox(),sxLoadShared()]);SX.loaded=true;SX.err='';sxBeat(true);sxRT();sxCleanSent()}
   catch(e){SX.err=e.message}SX.busy=false;sxMeChip();sxBadge();sxRefreshView();sxSchedule()}
 
 /* --- polling (stops while the window is hidden) --- */
-let sxT=null,sxN=0;
+let sxT=null,sxN=0,sxTicking=false,sxTickAgain=false;
+let sxWS=null,sxWSref=0,sxWSHb=null,sxWSRetry=0,sxNT=null,sxNF=false;
+const sxTopic=()=>'realtime:vw-'+sxUid();
+function sxWSsend(topic,event,payload){try{if(sxWS&&sxWS.readyState===1)sxWS.send(JSON.stringify({topic,event,payload,ref:String(++sxWSref)}))}catch(e){}}
+function sxRT(){if(!SX.ses||!sxCfg()||sxWS||!window.WebSocket)return;const c=sxCfg(),me=sxUid();let ws;
+  try{ws=new WebSocket(c.u.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(c.k)+'&vsn=1.0.0')}catch(e){return}sxWS=ws;
+  ws.onopen=()=>{sxWSRetry=0;sxWSsend(sxTopic(),'phx_join',{config:{broadcast:{self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'messages',filter:'recipient=eq.'+me},{event:'*',schema:'public',table:'friendships'},{event:'*',schema:'public',table:'presence'}]},access_token:SX.ses.at});
+    clearInterval(sxWSHb);sxWSHb=setInterval(()=>sxWSsend('phoenix','heartbeat',{}),25000)};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.event==='postgres_changes'){const t=m.payload&&m.payload.data&&m.payload.data.table;sxNudge(t)}};
+  ws.onclose=()=>{clearInterval(sxWSHb);if(sxWS===ws)sxWS=null;if(SX.ses)setTimeout(sxRT,Math.min(60000,2000*2**sxWSRetry++))};
+  ws.onerror=()=>{try{ws.close()}catch(x){}}}
+function sxRTstop(){const w=sxWS;sxWS=null;clearInterval(sxWSHb);if(w)try{w.onclose=null;w.close()}catch(e){}}
+function sxNudge(t){if(t==='presence'&&S.view.type!=='social')return;if(t==='friendships')sxNF=true;clearTimeout(sxNT);sxNT=setTimeout(()=>{clearTimeout(sxT);const nf=sxNF;sxNF=false;sxTick(nf)},250)}
 function sxSchedule(){clearTimeout(sxT);if(!SX.ses||!sxCfg())return;const open=S.view.type==='social';const ms=open?(SX.tab==='chats'&&SX.chat?6000:15000):45000;sxT=setTimeout(sxTick,ms)}
-async function sxTick(){if(document.hidden||!SX.ses){sxSchedule();return}sxN++;const open=S.view.type==='social';
-  try{const n=await sxLoadInbox();if(n||sxN%3===0||open&&SX.tab!=='chats'){const prevIn=SX.reqIn.length;await sxLoadFriends();if(SX.reqIn.length>prevIn)toast('New friend request');}
+async function sxTick(nf){if(document.hidden||!SX.ses){sxSchedule();return}if(sxTicking){sxTickAgain=true;return}sxTicking=true;sxN++;const open=S.view.type==='social';
+  try{const n=await sxLoadInbox();if(nf||n||sxN%3===0||open&&SX.tab!=='chats'){const prevIn=SX.reqIn.length;await sxLoadFriends();if(SX.reqIn.length>prevIn)toast('New friend request');}
     if(n&&!open)toast(n===1?'New message':n+' new messages');
     if(open){if(SX.tab==='room'){await sxLoadPres();if(n)await sxLoadShared();if(!sxPvBtn)sxRefreshView(true)}
       else if(SX.tab==='chats'&&SX.chat){const got=await sxLoadChat(SX.chat,true);if(got)sxRenderMsgs(true);if(sxN%3===0){await sxLoadPres();sxRenderChatSide()}sxRenderFriendList()}
       else sxRefreshView(true)}
     sxBadge()}catch(e){}
-  sxSchedule()}
+  sxTicking=false;if(sxTickAgain){sxTickAgain=false;return sxTick(true)}sxSchedule()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SX.ses)sxTick()});
 
 /* --- what I'm listening to --- */
 const sxShare=()=>store.get('sxShare',true);
-async function sxCover(s){const a=albumOf(s),id=a&&a.cover;if(!id)return null;const k='c-'+id;if(SX.up[k])return SX.up[k];
+async function sxCover(s,pin){const a=albumOf(s),id=a&&a.cover;if(!id)return null;const k=(pin?'f':'')+'c-'+id;if(SX.up[k])return SX.up[k];
   const u=await thumbUrl(id,384)||await fileUrl(id);if(!u)return null;const im=new Image();im.src=u;await im.decode().catch(()=>{});if(!im.naturalWidth)return null;
   const cv=document.createElement('canvas');cv.width=cv.height=320;const g=cv.getContext('2d'),m=Math.min(im.naturalWidth,im.naturalHeight);g.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,320,320);
   const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.86));const url=await sxUpload(`${sxUid()}/${k}.jpg`,b,'image/jpeg');sxRemember(k,url);return url}
 function sxWav(buf){const ch=buf.getChannelData(0),n=ch.length,sr=buf.sampleRate,v=new DataView(new ArrayBuffer(44+n*2));const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,ch[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return new Blob([v],{type:'audio/wav'})}
-async function sxPreview(s){const k='p-'+s.id;if(SX.up[k])return SX.up[k];const r=await DB.get('files',s.fileId);if(!r||!r.blob)return null;const b=r.blob,d=s.duration||0;
+async function sxPreview(s,pin){const k=(pin?'f':'')+'p-'+s.id;if(SX.up[k])return SX.up[k];const r=await DB.get('files',s.fileId);if(!r||!r.blob)return null;const b=r.blob,d=s.duration||0;
   const st=d>40?Math.min(d*.33,d-32):0,len=d?Math.min(30,d):30;let out,ext,type;
   if((/mpeg|mp3/i.test(b.type)||/\.mp3$/i.test(b.name||''))&&d>0){const bps=b.size/d;out=b.slice(Math.floor(st*bps),Math.floor((st+len)*bps),'audio/mpeg');ext='mp3';type='audio/mpeg'}
   else{const sr=22050,OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const buf=await new OAC(1,1,sr).decodeAudioData(await b.arrayBuffer());const L=Math.min(len,buf.duration-st);
@@ -2728,8 +2767,8 @@ function sxRemember(k,url){SX.up[k]=url;SX.upOrder=SX.upOrder.filter(x=>x!==k);S
   const pv=SX.upOrder.filter(x=>x.startsWith('p-')),cv=SX.upOrder.filter(x=>x.startsWith('c-')),drop=[...pv.slice(0,Math.max(0,pv.length-25)),...cv.slice(0,Math.max(0,cv.length-60))];
   if(drop.length){sxRemove(drop.map(x=>sxPathOf(SX.up[x])).filter(Boolean));drop.forEach(x=>delete SX.up[x]);SX.upOrder=SX.upOrder.filter(x=>!drop.includes(x))}
   store.set('sxUp',SX.up);store.set('sxUpOrder',SX.upOrder)}
-async function sxSongInfo(s,withPreview){const a=albumOf(s);const info={id:s.id,t:s.title,ar:artistName0(s.artistId),al:a&&!isSingle(a)?a.title:'',d:s.duration||0,c:null,p:null};
-  try{info.c=await sxCover(s)}catch(e){}if(withPreview)try{info.p=await sxPreview(s)}catch(e){}return info}
+async function sxSongInfo(s,withPreview,pin){const a=albumOf(s);const info={id:s.id,t:s.title,ar:artistName0(s.artistId),al:a&&!isSingle(a)?a.title:'',d:s.duration||0,c:null,p:null};
+  try{info.c=await sxCover(s,pin)}catch(e){}if(withPreview)try{info.p=await sxPreview(s,pin)}catch(e){}return info}
 let sxBeatT=null,sxLastSong=null,sxBeatBusy=false;
 async function sxBeat(force){clearTimeout(sxBeatT);sxBeatT=setTimeout(()=>sxBeat(true),60000);if(!SX.ses||!sxCfg()||sxBeatBusy)return;
   const s=cur();let song=null;
@@ -2772,7 +2811,7 @@ function sxRefreshView(soft){const el=$('#sx');if(!el)return;
   el.innerHTML=sxHtml();sxAfter()}
 function sxSoftParts(){if(SX.tab==='room'){const g=$('#sxRoom');if(g)g.innerHTML=sxRoomCards()}}
 function sxBadge(){if(!SX)return;{const h=document.getElementById('sxHd');if(h&&SX.loaded)h.innerHTML=sxHdInner()}const n=Object.values(SX.unread).reduce((a,b)=>a+b,0)+SX.reqIn.length;document.querySelectorAll('[data-go="social"]').forEach(b=>{let i=b.querySelector('.sxbadge');if(!n){if(i)i.remove();return}if(!i){i=document.createElement('i');i.className='sxbadge';b.appendChild(i)}i.textContent=n>9?'9+':n})}
-function sxMeChip(){const b=$('#meBtn');if(!b)return;if(!sxCfg()){b.hidden=true;return}b.hidden=false;b.dataset.k=SX.me?'profile':'room';b.innerHTML=SX.me?`${sxAv(SX.me,24)}<span>${esc(SX.me.display_name||SX.me.username)}</span>`:`<span class="sxsign">Sign in</span>`;b.title=SX.me?'Your profile':'Sign in to Vwest online'}
+function sxMeChip(){const b=$('#meBtn');if(!b)return;if(!sxCfg()){b.hidden=true;return}b.hidden=false;b.dataset.k=SX.me?'me':'room';b.innerHTML=SX.me?`${sxAv(SX.me,24)}<span>${esc(SX.me.display_name||SX.me.username)}</span>`:`<span class="sxsign">Sign in</span>`;b.title=SX.me?'Your profile':'Sign in to Vwest online'}
 function sxHdInner(){const unread=Object.values(SX.unread).reduce((a,b)=>a+b,0);
   const tabs=[['room','Listening room',0],['chats','Chats',unread],['people','Friends',SX.reqIn.length]];
   return `<h1 class="sxt">Social</h1>${tabs.map(([k,l,n])=>`<button class="sxtab ${SX.tab===k?'on':''}" data-sx="tab" data-k="${k}">${l}${n?`<i class="sxcount">${n}</i>`:''}</button>`).join('')}<span class="sxsp"></span><button class="pill" data-sx="tab" data-k="people" data-focus="1">${I.plus} Add friend</button><button class="pill ${SX.tab==='profile'?'s':''}" data-sx="tab" data-k="profile">Edit profile</button>`}
@@ -2781,8 +2820,16 @@ function sxHtml(){
   if(!SX.ses)return sxAuthHtml();
   if(!SX.loaded)return `<div class="sxpad"><div class="sxhd"><h1 class="sxt">Social</h1></div><div class="sxnote">${SX.busy?'Connecting…':esc(SX.err||'Could not connect.')}${SX.busy?'':` <button class="pill" data-sx="retry">Try again</button> <button class="pill" data-sx="signout">Sign out</button>`}</div></div>`;
   const hd=`<div class="sxhd" id="sxHd">${sxHdInner()}</div>`;
-  let b='';if(SX.tab==='chats')b=sxChatsHtml();else if(SX.tab==='people')b=sxPeopleHtml();else if(SX.tab==='profile')b=sxProfileHtml();else b=sxRoomHtml();
+  let b='';if(SX.tab==='me')b=sxProfPage(sxUid());else if(SX.tab==='user')b=sxProfPage(SX.viewId);else if(SX.tab==='chats')b=sxChatsHtml();else if(SX.tab==='people')b=sxPeopleHtml();else if(SX.tab==='profile')b=sxProfileHtml();else b=sxRoomHtml();
   return `<div class="sxpad">${hd}${b}</div>`}
+function sxFavCard(f){return `<div class="sxrc sxfav"><div class="sxrcov">${sxCov(f.c,f.al||f.t)}<div class="sxpvov"><div class="sxeq"><i></i><i></i><i></i><i></i><i></i></div><div class="sxpvl">PREVIEW · 30s</div><div class="sxpvbar"><i></i></div></div></div><div class="sxrb"><div class="sxst">${esc(f.t)}</div><div class="t2 sxsub">${esc([f.ar,f.al].filter(Boolean).join(' · ')||'Unknown artist')}</div><div class="sxbtns">${f.p?`<button class="pill s" data-sx="pv" data-u="${esc(f.p)}">${I.play} Preview</button>`:''}</div></div></div>`}
+function sxProfPage(id){const mine=id===sxUid(),p=mine?SX.me:SX.profs[id];if(!p)return '<div class="sxempty">Profile not found.</div>';const pr=SX.pres[id],sg=pr&&pr.song,on=!mine&&sxOnline(pr),favs=Array.isArray(p.favs)?p.favs:[];
+  return `<div class="sxpanel sxpage">${sxBanner(p,220)}<div class="sxph">${sxAv(p,132,'sxbig')}<div class="sxphn"><div class="sxpn sxpbig">${sxName(p)}</div><div class="t2">@${esc(p.username)}${mine?' · '+plural(SX.friends.length,'friend'):on?' · online':''}</div></div><span class="sxsp"></span>${mine?`<button class="pill s" data-sx="tab" data-k="profile">${I.edit} Edit profile</button>`:sxRelBtns(id)}</div>
+  <div class="sxpbody">${p.bio?`<div class="sxbio sxpbio">${esc(p.bio)}</div>`:''}<div class="sxacc" style="background:${esc(p.theme||'#e8203a')}"></div>
+  ${sg&&on?`<div class="sxlbl sxl0">Listening to</div><div class="sxnow">${sxSongCard(sg)}</div>`:''}
+  <div class="sxlbl sxl0">Favourite songs</div>${favs.length?`<div class="sxfavgrid">${favs.map(sxFavCard).join('')}</div>`:`<div class="t2 sxfavnone">${mine?'Pick up to 3 songs in Edit profile. Everyone who opens your profile can see them and hear a preview.':'No favourite songs yet.'}</div>`}</div></div>`}
+async function sxOpenProfile(id){if(id===sxUid())SX.tab='me';else{SX.tab='user';SX.viewId=id}store.set('sxTab',SX.tab==='user'?'room':SX.tab);SX.draft=null;if(S.view.type!=='social')go({type:'social'});else sxRefreshView();
+  try{const r=await sb(`/rest/v1/profiles?id=eq.${id}&select=*`);if(r&&r[0]){SX.profs[id]=r[0];if(id===sxUid())SX.me=r[0];if(S.view.type==='social'&&(SX.tab==='me'||SX.viewId===id))sxRefreshView()}}catch(e){}}
 function sxSetupHtml(){return `<div class="sxpad"><div class="sxhd"><h1 class="sxt">Social</h1></div><div class="sxcard sxnarrow"><h2>Connect Vwest online</h2>
   <p class="t2">Friends, chat and the listening room run on your own free Supabase project. Paste its Project URL and anon public key (Supabase → Project Settings → API).</p>
   <label class="sxl">Project URL</label><input class="inp" id="sxUrl" placeholder="https://xxxx.supabase.co" autocomplete="off">
@@ -2808,8 +2855,22 @@ function sxRoomCard(id){const p=SX.profs[id],pr=SX.pres[id],sg=pr&&pr.song,on=sx
 function sxRoomCards(){if(!SX.friends.length)return `<div class="sxempty">No friends yet. <button class="pill s" data-sx="tab" data-k="people" data-focus="1">${I.plus} Add friend</button></div>`;
   const ord=[...SX.friends].sort((a,b)=>{const pa=SX.pres[a],pb=SX.pres[b],oa=sxOnline(pa)&&pa.song?2:sxOnline(pa)?1:0,ob=sxOnline(pb)&&pb.song?2:sxOnline(pb)?1:0;return ob-oa||((pb&&new Date(pb.updated_at))||0)-((pa&&new Date(pa.updated_at))||0)});
   return ord.map(sxRoomCard).join('')}
-function sxSongCard(sg,from,mine){return `<div class="sxsong"><div class="sxsc">${sxCov(sg.c,sg.al||sg.t)}</div><div class="sxsi"><div>${esc(sg.t)}</div><div class="t2">${esc([sg.ar,sg.al].filter(Boolean).join(' · ')||'Unknown artist')}${sg.d?' · '+fmt(sg.d):''}</div>${from?`<div class="t2 sxfrom">${from}</div>`:''}<div class="sxpvbar"><i></i></div></div>${sg.p?`<button class="pill ${mine?'':'s'}" data-sx="pv" data-u="${esc(sg.p)}">${I.play}</button>`:''}</div>`}
-function sxRoomHtml(){return `<div class="sxroom" id="sxRoom">${sxRoomCards()}</div>${SX.shared.length?`<div class="sxlbl">Shared with you</div><div class="sxshared">${SX.shared.map(m=>sxSongCard(m.song,`${sxAv(SX.profs[m.sender],14)} ${SX.profs[m.sender]?sxName(SX.profs[m.sender]):'someone'} · ${sxAgo(m.created_at)}`)).join('')}</div>`:''}`}
+function sxSongCard(sg,from,mine,mid){const got=mid&&(store.get('sxGot',{})[mid]);const dl=mid&&sg.f&&!mine?(got?`<span class="pill sxgot">${I.check||'✓'} In library</span>`:`<button class="pill" data-sx="dl" data-mid="${mid}" title="Download to your library">${I.download}</button>`):'';
+  return `<div class="sxsong"><div class="sxsc">${sxCov(sg.c,sg.al||sg.t)}</div><div class="sxsi"><div>${esc(sg.t)}</div><div class="t2">${esc([sg.ar,sg.al].filter(Boolean).join(' · ')||'Unknown artist')}${sg.d?' · '+fmt(sg.d):''}</div>${from?`<div class="t2 sxfrom">${from}</div>`:''}<div class="sxpvbar"><i></i></div></div>${sg.p?`<button class="pill ${mine?'':'s'}" data-sx="pv" data-u="${esc(sg.p)}">${I.play}</button>`:''}${dl}</div>`}
+function sxFindMsg(id){id=+id;for(const k in SX.msgs){const m=SX.msgs[k].find(x=>x.id===id);if(m)return m}return SX.shared.find(x=>x.id===id)||null}
+async function sxDownload(mid,btn){const m=sxFindMsg(mid);if(!m||!m.song||!m.song.f)return;const sg=m.song;btn.disabled=true;btn.textContent='0%';
+  try{const r=await fetch(sg.f);if(!r.ok)throw new Error(r.status===400||r.status===404?'That song isn\'t available any more (sent songs last 7 days)':'Download failed ('+r.status+')');
+    const total=+r.headers.get('content-length')||sg.sz||0,rd=r.body.getReader(),parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(total)btn.textContent=Math.min(99,Math.round(100*got/total))+'%'}
+    const type=(r.headers.get('content-type')||'audio/mpeg').split(';')[0],name=((sg.ar?sg.ar+' - ':'')+sg.t).replace(/[\\/:*?"<>|]/g,'_')+'.'+(sg.fx||SX_EXT[type]||'mp3');
+    const before=new Set(S.songs.map(x=>x.id));await importFiles([new File(parts,name,{type})]);const s=S.songs.find(x=>!before.has(x.id));
+    if(s){let ch=false;if(!s.artistId&&sg.ar){s.artistId=(await ensureArtist(sg.ar)).id;ch=true}
+      if(!s.albumId&&sg.al){let pic=null;if(sg.c)try{pic=await (await fetch(sg.c)).blob()}catch(e){}s.albumId=(await ensureAlbum(sg.al,s.artistId,{pic})).id;ch=true}
+      else if(s.albumId&&sg.c){const al=byId(S.albums,s.albumId);if(al&&!al.cover)try{al.cover=await saveFile(await (await fetch(sg.c)).blob());await DB.put('albums',al)}catch(e){}}
+      if(ch){await DB.put('songs',s);render()}
+      const G=store.get('sxGot',{});G[m.id]=s.id;store.set('sxGot',G);toast('Added '+s.title+' to your library')}
+    document.querySelectorAll(`[data-sx="dl"][data-mid="${m.id}"]`).forEach(b=>b.outerHTML=`<span class="pill sxgot">${I.check||'✓'} In library</span>`)}
+  catch(e){toast(e.message);btn.disabled=false;btn.innerHTML=I.download}}
+function sxRoomHtml(){return `<div class="sxroom" id="sxRoom">${sxRoomCards()}</div>${SX.shared.length?`<div class="sxlbl">Shared with you</div><div class="sxshared">${SX.shared.map(m=>sxSongCard(m.song,`${sxAv(SX.profs[m.sender],14)} ${SX.profs[m.sender]?sxName(SX.profs[m.sender]):'someone'} · ${sxAgo(m.created_at)}`,false,m.id)).join('')}</div>`:''}`}
 
 /* chats */
 function sxFriendRow(id){const p=SX.profs[id],n=SX.unread[id]||0,on=sxOnline(SX.pres[id]);return `<button class="sxfr ${SX.chat===id?'on':''} ${on?'':'off'}" data-sx="chat" data-id="${id}">${sxAv(p,34)}<span class="sxfrt">${sxName(p)}<small class="t2">${esc(sxStatus(id))}</small></span>${n?`<i class="sxcount">${n}</i>`:''}</button>`}
@@ -2831,18 +2892,23 @@ function sxRenderMsgs(keep){const el=$('#sxMsgs');if(!el)return;const list=SX.ms
   if(!list.length){el.innerHTML=`<div class="t2 sxpadm">No messages yet. Say something or send a song.</div>`;return}
   let h='',prev=null;
   for(const m of list){const p=SX.profs[m.sender],mine=m.sender===sxUid(),t=new Date(m.created_at),grp=prev&&prev.sender===m.sender&&(t-new Date(prev.created_at))<300000;
-    h+=`<div class="sxm ${grp?'grp':''} ${mine?'mine':''}">${grp?'<span class="sxmav"></span>':sxAv(p,30,'sxmav')}<div class="sxmb">${grp?'':`<div class="sxmh">${sxName(p)} <span class="t2">${t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span></div>`}${m.body?`<div class="sxmt">${esc(m.body)}</div>`:''}${m.song?sxSongCard(m.song,'',mine):''}</div></div>`;prev=m}
+    h+=`<div class="sxm ${grp?'grp':''} ${mine?'mine':''}">${grp?'<span class="sxmav"></span>':sxAv(p,30,'sxmav')}<div class="sxmb">${grp?'':`<div class="sxmh">${sxName(p)} <span class="t2">${t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span></div>`}${m.body?`<div class="sxmt">${esc(m.body)}</div>`:''}${m.song?sxSongCard(m.song,'',mine,m.id):''}</div></div>`;prev=m}
   el.innerHTML=h;if(!keep||near)el.scrollTop=el.scrollHeight}
 async function sxOpenChat(id){SX.chat=id;store.set('sxChat',id);if(SX.tab!=='chats'){SX.tab='chats';store.set('sxTab','chats')}if(S.view.type!=='social'){go({type:'social'});return}sxRefreshView();
   SX.unread[id]=0;sxBadge();try{await sxLoadChat(id);sxRenderMsgs();sxRenderFriendList();sxBadge()}catch(e){const el=$('#sxMsgs');if(el)el.innerHTML=`<div class="sxerr sxpadm">${esc(e.message)}</div>`}sxSchedule();const ti=$('#sxText');if(ti)ti.focus()}
 async function sxSendText(){const ti=$('#sxText');if(!ti)return;const t=ti.value.trim();if(!t||!SX.chat)return;ti.value='';
   try{const r=await sb('/rest/v1/messages',{method:'POST',body:{sender:sxUid(),recipient:SX.chat,body:t},prefer:'return=representation'});(SX.msgs[SX.chat]=SX.msgs[SX.chat]||[]).push(...r);SX.seen[SX.chat]=r[0].id;sxSave();sxRenderMsgs()}catch(e){ti.value=t;toast(e.message)}}
-function sxPickSong(){const list=()=>{const q=($('#sxSq')||{}).value||'';const ql=q.toLowerCase();return S.songs.filter(s=>!ql||(s.title+' '+artistName0(s.artistId)+' '+(albumOf(s)?.title||'')).toLowerCase().includes(ql)).sort((a,b)=>(b.lastPlayed||b.added||0)-(a.lastPlayed||a.added||0)).slice(0,60)};
-  const draw=()=>{$('#sxSl').innerHTML=list().map(s=>`<button class="sxpk" data-sx="pick" data-id="${s.id}">${art(songCover(s),albumOf(s)?.title||s.title,'sm')}<span><b>${esc(s.title)}</b><small class="t2">${esc(artistName0(s.artistId)||'Unknown artist')}</small></span></button>`).join('')||'<div class="t2">No songs found.</div>';hydrate($('#sxSl'))};
-  openModal(`<h2>Send a song to ${esc((SX.profs[SX.chat]||{}).display_name||'')}</h2><p class="t2">They get the cover and a 30-second preview.</p><input class="inp" id="sxSq" placeholder="Search your songs…" autocomplete="off" style="width:100%"><div class="sxsl" id="sxSl"></div><div class="actions"><button class="btn" onclick="closeModal()">Cancel</button></div>`);
+function sxPickSong(mode){const list=()=>{const q=($('#sxSq')||{}).value||'';const ql=q.toLowerCase();return S.songs.filter(s=>!ql||(s.title+' '+artistName0(s.artistId)+' '+(albumOf(s)?.title||'')).toLowerCase().includes(ql)).sort((a,b)=>(b.lastPlayed||b.added||0)-(a.lastPlayed||a.added||0)).slice(0,60)};
+  const draw=()=>{$('#sxSl').innerHTML=list().map(s=>`<button class="sxpk" data-sx="${mode==='fav'?'pickfav':'pick'}" data-id="${s.id}">${art(songCover(s),albumOf(s)?.title||s.title,'sm')}<span><b>${esc(s.title)}</b><small class="t2">${esc(artistName0(s.artistId)||'Unknown artist')}</small></span></button>`).join('')||'<div class="t2">No songs found.</div>';hydrate($('#sxSl'))};
+  openModal(mode==='fav'?`<h2>Pick a favourite song</h2><p class="t2">Everyone who opens your profile sees it and can hear a 30-second preview.</p><input class="inp" id="sxSq" placeholder="Search your songs…" autocomplete="off" style="width:100%"><div class="sxsl" id="sxSl"></div><div class="actions"><button class="btn" onclick="closeModal()">Cancel</button></div>`:`<h2>Send a song to ${esc((SX.profs[SX.chat]||{}).display_name||'')}</h2><p class="t2">They get the cover, a 30-second preview, and can download it to their library for 7 days.</p><input class="inp" id="sxSq" placeholder="Search your songs…" autocomplete="off" style="width:100%"><div class="sxsl" id="sxSl"></div><div class="actions"><button class="btn" onclick="closeModal()">Cancel</button></div>`);
   draw();$('#sxSq').addEventListener('input',draw);$('#sxSq').focus()}
+const SX_EXT={'audio/mpeg':'mp3','audio/mp3':'mp3','audio/flac':'flac','audio/x-flac':'flac','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/aac':'aac','audio/wav':'wav','audio/x-wav':'wav','audio/ogg':'ogg','audio/opus':'opus','audio/webm':'webm'};
+function sxCleanSent(){const L=store.get('sxSent',[]),cut=Date.now()-7*864e5;const keep=L.filter(x=>x.at>cut).slice(-10),drop=L.filter(x=>!keep.includes(x));if(drop.length){sxRemove(drop.map(x=>x.p));store.set('sxSent',keep)}}
 async function sxSendSong(sid){const s=byId(S.songs,sid);if(!s||!SX.chat)return;closeModal();const to=SX.chat;toast('Sending '+s.title+'…');
-  try{const song=await sxSongInfo(s,true);const r=await sb('/rest/v1/messages',{method:'POST',body:{sender:sxUid(),recipient:to,body:'',song},prefer:'return=representation'});(SX.msgs[to]=SX.msgs[to]||[]).push(...r);SX.seen[to]=r[0].id;sxSave();if(SX.chat===to)sxRenderMsgs();toast('Sent')}catch(e){toast('Could not send: '+e.message)}}
+  try{const song=await sxSongInfo(s,true);try{const r=await DB.get('files',s.fileId),b=r&&r.blob;
+      if(b&&b.size<=50*1048576){const ext=(b.name&&/\.([a-z0-9]{2,5})$/i.test(b.name)?b.name.match(/\.([a-z0-9]{2,5})$/i)[1].toLowerCase():SX_EXT[b.type])||'mp3',path=`${sxUid()}/s-${s.id}.${ext}`;toast(`Uploading ${(b.size/1048576).toFixed(1)} MB…`);
+        song.f=await sxUpload(path,b,b.type||'audio/mpeg');song.fx=ext;song.sz=b.size;const L=store.get('sxSent',[]).filter(x=>x.p!==path);L.push({p:path,at:Date.now()});store.set('sxSent',L);sxCleanSent()}
+      else if(b)toast('Song is over 50 MB, so only the preview is sent')}catch(e){}const r=await sb('/rest/v1/messages',{method:'POST',body:{sender:sxUid(),recipient:to,body:'',song},prefer:'return=representation'});(SX.msgs[to]=SX.msgs[to]||[]).push(...r);SX.seen[to]=r[0].id;sxSave();if(SX.chat===to)sxRenderMsgs();toast('Sent')}catch(e){toast('Could not send: '+e.message)}}
 
 /* friends / requests / search */
 function sxPersonRow(p,btns){return `<div class="sxpr">${sxAv(p,38)}<span class="sxfrt">${sxName(p)}<small class="t2">@${esc(p.username)}</small></span><span class="sxsp"></span>${btns}</div>`}
@@ -2861,14 +2927,13 @@ let sxFindT=null;
 function sxFind(q){SX.search=q;clearTimeout(sxFindT);if(!q.trim()){SX.results=[];const e=$('#sxRes');if(e)e.innerHTML=sxResHtml();return}SX.results=null;{const e=$('#sxRes');if(e)e.innerHTML=sxResHtml()}
   sxFindT=setTimeout(async()=>{try{const qq=q.trim().toLowerCase().replace(/[^a-z0-9_.]/g,'');const r=await sb(`/rest/v1/profiles?select=*&username=ilike.*${sxQ(qq)}*&id=neq.${sxUid()}&order=username&limit=15`)||[];r.forEach(p=>SX.profs[p.id]=SX.profs[p.id]||p);if(SX.search===q){SX.results=r;const e=$('#sxRes');if(e)e.innerHTML=sxResHtml()}}catch(e){const el=$('#sxRes');if(el)el.innerHTML=`<div class="sxerr sxpadm">${esc(e.message)}</div>`}},300)}
 async function sxRel(act,id){const me=sxUid();
-  try{if(act==='add'){if(SX.reqIn.includes(id))return sxRel('accept',id);await sb('/rest/v1/friendships',{method:'POST',body:{requester:me,addressee:id},prefer:'return=minimal'});toast('Friend request sent')}
-    else if(act==='accept'){await sb(`/rest/v1/friendships?requester=eq.${id}&addressee=eq.${me}`,{method:'PATCH',body:{status:'accepted'},prefer:'return=minimal'});toast('You\'re now friends')}
+  try{if(act==='add'||act==='accept'){const r=await sb('/rest/v1/rpc/vw_add_friend',{method:'POST',body:{target:id}});toast(r==='sent'?'Friend request sent':r==='pending'?'Request already sent':'You\'re now friends')}
     else if(act==='decline'||act==='cancel'||act==='unfriend'){if(act==='unfriend'&&!SX._rm){SX._rm=id;toast('Click Remove again to remove this friend');setTimeout(()=>SX._rm=null,3000);return}SX._rm=null;
       await sb(`/rest/v1/friendships?or=(and(requester.eq.${me},addressee.eq.${id}),and(requester.eq.${id},addressee.eq.${me}))`,{method:'DELETE',prefer:'return=minimal'});if(act==='unfriend'&&SX.chat===id)SX.chat=null}
     await sxLoadFriends();await sxLoadPres();sxBadge();sxRefreshView()}catch(e){toast(e.message)}}
 
 /* profile editor */
-function sxProfileHtml(){const me=SX.me;if(!SX.draft)SX.draft={display_name:me.display_name||me.username,name_style:me.name_style||'plain',theme:me.theme||'#e8203a',bio:me.bio||'',avatar_url:me.avatar_url,banner_url:me.banner_url,av:null,ban:null};const d=SX.draft;
+function sxProfileHtml(){const me=SX.me;if(!SX.draft)SX.draft={display_name:me.display_name||me.username,name_style:me.name_style||'plain',theme:me.theme||'#e8203a',bio:me.bio||'',avatar_url:me.avatar_url,banner_url:me.banner_url,av:null,ban:null,favs:(Array.isArray(me.favs)?me.favs:[]).map(f=>({...f}))};const d=SX.draft;
   return `<div class="sxedit"><div class="sxform">
   <label class="sxl">Display name</label><input class="inp" id="sxDn" maxlength="24" value="${esc(d.display_name)}">
   <label class="sxl">Name style</label><div class="sxchips">${SX_STYLES.map(([k,l])=>`<button class="sxchip ${d.name_style===k?'on':''}" data-sx="style" data-k="${k}"><span class="sxn sxn-${k}" style="--tc:${esc(d.theme)}">${l}</span></button>`).join('')}</div>
@@ -2876,6 +2941,7 @@ function sxProfileHtml(){const me=SX.me;if(!SX.draft)SX.draft={display_name:me.d
   <label class="sxl">Banner</label><div class="sxup"><span>${I.upload}</span><span class="sxupt">${d.ban?esc(d.ban.name):'Image, GIF or short video (MP4/WebM) up to 6 MB. GIFs and videos move.'}</span><button class="pill" data-sx="pickban">Upload</button>${d.banner_url||d.ban?'<button class="pill" data-sx="clearban">Remove</button>':''}<input type="file" id="sxBanF" accept="image/*,video/mp4,video/webm" hidden></div>
   <label class="sxl">Profile picture</label><div class="sxup"><span>${I.user}</span><span class="sxupt">${d.av?esc(d.av.name):'Image or GIF up to 3 MB. GIFs move.'}</span><button class="pill" data-sx="pickav">Upload</button>${d.avatar_url||d.av?'<button class="pill" data-sx="clearav">Remove</button>':''}<input type="file" id="sxAvF" accept="image/*" hidden></div>
   <label class="sxl">Bio</label><input class="inp" id="sxBio" maxlength="120" value="${esc(d.bio)}" placeholder="A line about you">
+  <label class="sxl">Favourite songs <span class="sxlsub">up to 3 · everyone can see them</span></label><div class="sxfavs">${d.favs.map((f,i)=>{const ls=f.pick&&byId(S.songs,f.pick);return `<div class="sxfavrow">${ls?art(songCover(ls),albumOf(ls)?.title||ls.title,'sm'):`<span class="sxsc">${sxCov(f.c,f.al||f.t)}</span>`}<span class="sxfrt"><b>${esc(f.t)}</b><small class="t2">${esc(f.ar||'Unknown artist')}</small></span><button class="pill" data-sx="favrm" data-i="${i}" aria-label="Remove">✕</button></div>`}).join('')}${d.favs.length<3?`<button class="sxfavadd" data-sx="favadd">${I.plus} Add a favourite song</button>`:''}</div>
   <label class="sw-row sxsw2"><span><b>Show friends what I'm playing</b><small>Shares the song, the cover and a 30-second preview.</small></span><input type="checkbox" id="sxShareT" ${sxShare()?'checked':''}><i class="tog"></i></label>
   <div class="sxrow"><button class="pill s" data-sx="saveprof">Save</button><button class="pill" data-sx="cancelprof">Cancel</button><span class="sxsp"></span><button class="pill" data-sx="signout">Sign out</button></div><div class="sxerr" id="sxErr"></div></div>
   <div class="sxprev"><div class="sxlbl">Preview</div><div class="sxpanel sxside" id="sxPrev">${sxPrevHtml()}</div></div></div>`}
@@ -2890,8 +2956,10 @@ async function sxSaveProf(){const d=SX.draft,me=SX.me,uid=sxUid(),err=$('#sxErr'
     else if(d.avatar_url!==me.avatar_url){patch.avatar_url=null;if(me.avatar_url)old.push(me.avatar_url)}
     if(d.ban){const f=d.ban.file,vid=/^video/.test(f.type),b=vid?f:await sxShrink(f,1600),ext=vid?(/webm/.test(f.type)?'webm':'mp4'):/gif/i.test(f.type)?'gif':/webp/i.test(f.type)?'webp':'jpg';patch.banner_url=await sxUpload(`${uid}/banner-${Date.now()}.${ext}`,b);if(me.banner_url)old.push(me.banner_url)}
     else if(d.banner_url!==me.banner_url){patch.banner_url=null;if(me.banner_url)old.push(me.banner_url)}
-    const r=await sb(`/rest/v1/profiles?id=eq.${uid}`,{method:'PATCH',body:patch,prefer:'return=representation'});SX.me=r[0];SX.profs[uid]=SX.me;sxRemove(old.map(sxPathOf).filter(Boolean));
-    if(d.av)URL.revokeObjectURL(d.av.url);if(d.ban)URL.revokeObjectURL(d.ban.url);SX.draft=null;sxMeChip();toast('Profile saved');sxRefreshView()}
+    const favs=[];for(const f of d.favs){if(f.pick){const ls=byId(S.songs,f.pick);if(!ls)continue;if(btn)btn.textContent='Uploading songs…';const inf=await sxSongInfo(ls,true,true);favs.push({t:inf.t,ar:inf.ar,al:inf.al,d:inf.d,c:inf.c,p:inf.p,id:inf.id})}else favs.push(f)}
+    patch.favs=favs;const oldF=(Array.isArray(me.favs)?me.favs:[]).filter(f=>f.p&&!favs.some(x=>x.p===f.p));
+    const r=await sb(`/rest/v1/profiles?id=eq.${uid}`,{method:'PATCH',body:patch,prefer:'return=representation'});if(oldF.length){sxRemove(oldF.map(f=>sxPathOf(f.p)).filter(Boolean));oldF.forEach(f=>{for(const k in SX.up)if(SX.up[k]===f.p)delete SX.up[k]});store.set('sxUp',SX.up)}SX.me=r[0];SX.profs[uid]=SX.me;sxRemove(old.map(sxPathOf).filter(Boolean));
+    if(d.av)URL.revokeObjectURL(d.av.url);if(d.ban)URL.revokeObjectURL(d.ban.url);SX.draft=null;sxMeChip();toast('Profile saved');SX.tab='me';sxRefreshView()}
   catch(e){if(err)err.textContent=e.message;if(btn){btn.disabled=false;btn.textContent='Save'}}}
 
 /* wiring */
@@ -2918,7 +2986,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   else if(k==='send'){sxSendText()}
   else if(k==='sendsong'){sxPickSong()}
   else if(k==='pick'){sxSendSong(id)}
-  else if(k==='prof'){openModal(`<div class="sxmodalprof">${sxProfCard(id)}</div><div class="actions"><button class="btn" data-sx="chat" data-id="${id}" onclick="closeModal()">Chat</button><button class="btn" onclick="closeModal()">Close</button></div>`)}
+  else if(k==='prof'){sxOpenProfile(id)}
+  else if(k==='profmodal'){openModal(`<div class="sxmodalprof">${sxProfCard(id)}</div><div class="actions"><button class="btn" data-sx="chat" data-id="${id}" onclick="closeModal()">Chat</button><button class="btn" onclick="closeModal()">Close</button></div>`)}
   else if(['add','accept','decline','cancel','unfriend'].includes(k)){sxRel(k,id)}
   else if(k==='style'){SX.draft.name_style=b.dataset.k;document.querySelectorAll('.sxchip').forEach(c=>c.classList.toggle('on',c===b));sxPrevUpd()}
   else if(k==='color'){SX.draft.theme=b.dataset.k;document.querySelectorAll('.sxswb').forEach(c=>c.classList.toggle('on',c===b));sxPrevUpd()}
@@ -2926,7 +2995,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   else if(k==='clearav'){if(SX.draft.av)URL.revokeObjectURL(SX.draft.av.url);SX.draft.av=null;SX.draft.avatar_url=null;sxRefreshView()}
   else if(k==='clearban'){if(SX.draft.ban)URL.revokeObjectURL(SX.draft.ban.url);SX.draft.ban=null;SX.draft.banner_url=null;sxRefreshView()}
   else if(k==='saveprof')sxSaveProf();
-  else if(k==='cancelprof'){SX.draft=null;SX.tab='room';store.set('sxTab','room');sxRefreshView()}
+  else if(k==='favadd')sxPickSong('fav');
+  else if(k==='pickfav'){const ls=byId(S.songs,id);closeModal();if(ls&&SX.draft&&SX.draft.favs.length<3&&!SX.draft.favs.some(f=>f.pick===id||f.id===id)){SX.draft.favs.push({pick:id,t:ls.title,ar:artistName0(ls.artistId)});sxRefreshView()}}
+  else if(k==='favrm'){SX.draft.favs.splice(+b.dataset.i,1);sxRefreshView()}
+  else if(k==='dl'){sxDownload(b.dataset.mid,b)}
+  else if(k==='cancelprof'){SX.draft=null;SX.tab='me';sxRefreshView()}
 });
 function sxStart(){sxMeChip();if(sxCfg()&&SX.ses)sxBoot()}
 
