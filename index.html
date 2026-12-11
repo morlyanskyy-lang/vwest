@@ -1245,6 +1245,15 @@ body:not(.phone) .content:not(.homev){padding-right:8px}
 .crpz{display:flex;align-items:center;gap:12px;margin:16px auto 6px;max-width:360px;color:#aaa;font-size:16px}
 .crpz input{flex:1}
 .crph{text-align:center;white-space:normal;margin-bottom:6px}
+
+/* no visible scrollbars anywhere (scrolling still works) */
+html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important}
+
+.updtop{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 10px;border-radius:999px!important;background:rgba(232,32,58,.14);border:1px solid rgba(232,32,58,.55);color:#fff;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;white-space:nowrap}
+.updtop i{width:7px;height:7px;border-radius:50%!important;background:#e8203a;box-shadow:0 0 8px #e8203a}
+.updtop:hover{background:rgba(232,32,58,.28)}
+.updtop[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1281,6 +1290,7 @@ body:not(.phone) .content:not(.homev){padding-right:8px}
       <button class="icon-btn" id="eyeBtn" title="Clean view (hides the banners and the bottom bar)" aria-label="Clean view"></button>
       <button class="icon-btn" id="addBtn" title="Add music"></button>
       <button class="icon-btn" id="setBtn" title="Settings" aria-label="Settings"></button>
+      <button class="updtop" id="updTop" hidden title="A new version of Vwest is ready. Click to restart and update now, or it installs by itself next time you close Vwest."><i></i>Update</button>
       <button class="mebtn" id="meBtn" hidden data-sx="tab" data-k="profile"></button>
       <div class="clock" id="clock"></div>
       <div class="winctl" id="winctl"><button data-win="min" title="Minimise" aria-label="Minimise"><svg viewBox="0 0 12 12"><path d="M1 6h10" stroke="currentColor" stroke-width="1.2"/></svg></button><button data-win="max" title="Maximise" aria-label="Maximise"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button><button data-win="close" class="x" title="Close" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.2"/></svg></button></div>
@@ -3279,11 +3289,9 @@ function updWall(st){let w=$('#updWall');const need=st&&st.required&&/downloadin
 function updRender(){const st=UPD.st;if(!st)return;updWall(st);if(st.required)return updRenderBox(st);updRenderBox(st)}
 function updRenderBox(st){const el=$('#updStatus'),btn=$('#updBtn');
   const t={idle:'Vwest updates itself.',checking:'Checking for updates…',latest:`You're on the latest version (${updNum(st.current)}).`,offline:`Version ${updNum(st.current)}. Couldn't check for updates (offline?).`,
-    downloading:`Downloading version ${updNum(st.version)}${st.size?` · ${Math.round(100*(st.got||0)/st.size)}%`:''}…`,ready:`Version ${updNum(st.version)} is ready.`,failed:`Update failed: ${st.error||'unknown error'}`}[st.state]||'';
-  if(el)el.textContent=t;if(btn){btn.textContent=st.state==='ready'?'Restart to update':'Check now';btn.disabled=st.state==='checking'||st.state==='downloading'}
-  if(st.state==='ready'&&!st.required&&UPD.shown!==st.version&&!store.get('updLater:'+st.version,false)){UPD.shown=st.version;let b=$('#updBar');if(!b){b=document.createElement('div');b.id='updBar';document.body.appendChild(b)}
-    b.innerHTML=`<span><b>Update ready</b> · Vwest ${esc(updNum(st.version))}${st.notes?`<br><small class="t2" style="white-space:normal">${esc(st.notes)}</small>`:''}</span><button class="pill s" id="updNow">Restart</button><button class="pill" id="updLater">Later</button>`;
-    requestAnimationFrame(()=>b.classList.add('show'));$('#updNow').onclick=updApply;$('#updLater').onclick=()=>{store.set('updLater:'+st.version,true);b.classList.remove('show');toast('Vwest will update next time you open it')}}}
+    downloading:`Downloading version ${updNum(st.version)}${st.size?` · ${Math.round(100*(st.got||0)/st.size)}%`:''}…`,ready:`Version ${updNum(st.version)} is ready. It installs by itself next time you close Vwest, or restart now.`,failed:`Update failed: ${st.error||'unknown error'}`}[st.state]||'';
+  if(el)el.textContent=t;if(btn){btn.textContent=st.state==='ready'?'Restart now':'Check now';btn.disabled=st.state==='checking'||st.state==='downloading'}
+  const tb=$('#updTop');if(tb){const show=st.state==='ready'&&!st.required;tb.hidden=!show;if(show)tb.onclick=()=>{tb.disabled=true;tb.lastChild.textContent='Updating…';updApply()}}}
 async function updApply(){try{toast('Restarting to update…');const r=await fetch('/__update/apply',{method:'POST'});if(!r.ok)toast('Could not update: '+await r.text())}catch(e){}}
 if(IS_DESKTOP){$('#updBtn').onclick=async()=>{if(UPD.st&&UPD.st.state==='ready')return updApply();try{await fetch('/__update/check',{method:'POST'})}catch(e){}setTimeout(updPoll,400);setTimeout(updPoll,3000)};
   setTimeout(updPoll,3000);setTimeout(updPoll,10000);setTimeout(updPoll,25000);setInterval(updPoll,60000)}
