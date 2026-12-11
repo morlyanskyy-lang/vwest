@@ -1195,6 +1195,56 @@ body.phone .sxwh{margin-left:14px}body.phone .sxwbody{grid-template-columns:1fr;
 #updWall .uwbar{height:3px;background:#262626;margin:22px 0 10px}#updWall .uwbar i{display:block;height:100%;background:#fff;transition:width .3s}
 #updWall .uws{font-size:12px;color:#888;margin:10px 0 14px}
 #updWall .btn{margin-top:14px;min-width:180px;display:inline-flex;justify-content:center}
+
+/* ===== slim side bar, joined to the bottom bar ===== */
+body:not(.phone){--rw:0px}
+body:not(.phone) .app{grid-template-columns:minmax(0,1fr) 64px;transition:grid-template-columns .4s ease}
+body:not(.phone) .main{grid-column:1;grid-row:1}
+body:not(.phone) .bar{grid-column:1/-1;grid-row:2}
+body:not(.phone) .rail{position:relative!important;inset:auto!important;grid-column:2;grid-row:1;width:64px!important;padding-top:64px;background:#000!important;border-left:1px solid rgba(255,255,255,.06);transform:none!important;opacity:1}
+body:not(.phone) .rail::before{display:none}
+body.zen:not(.phone) .app{grid-template-columns:minmax(0,1fr) 0}
+body.zen:not(.phone) .rail{opacity:0!important}
+body:not(.phone) .content:not(.homev){padding-right:8px}
+.rail .rbt{width:40px;height:40px;margin:12px auto 8px;border-radius:6px!important;background:#121212;border:1px solid #222}
+.rail .rbt svg{width:18px;height:18px}
+.rail .rbt.on{background:#e6e6e6;color:#111;border-color:#e6e6e6}
+.rail .rs{padding:2px 0 20px}
+.rail .rl{font-size:0;height:1px;width:26px;margin:12px auto;background:rgba(255,255,255,.12)}
+.rail .rst{gap:8px}
+.rail .rc{width:40px!important;height:40px!important;margin:0!important;box-shadow:none!important;transform:none!important;z-index:auto!important;border-radius:3px!important;overflow:visible}
+.rail .rc .art{border-radius:3px!important}
+.rail .rc .art span{font-size:15px}
+.rail .rc:hover{box-shadow:0 0 0 1px rgba(255,255,255,.55)!important}
+.rail .rc.on{box-shadow:0 0 0 2px #fff!important}
+.rail .rc .rn{display:none}
+.rail .rc.pl::before{border-width:1.5px;border-color:rgba(255,255,255,.55);border-radius:3px!important}
+.rail .rc.np::after{left:-9px;right:auto;top:12px;width:3px;height:16px;border-radius:2px!important;border:0;background:#e8203a;box-shadow:0 0 8px rgba(232,32,58,.7)}
+.rail .rfoot::before{left:14px;right:14px}
+.rail .rfoot .rbt{margin:10px auto 12px}
+.rail .rempty{font-size:0}
+#railPeek{position:fixed;z-index:500;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;background:#050505;border:1px solid #232323;box-shadow:0 16px 36px rgba(0,0,0,.7);transform:translateY(-50%) translateX(6px);opacity:0;pointer-events:none;transition:opacity .12s,transform .12s;max-width:320px}
+#railPeek.show{opacity:1;transform:translateY(-50%)}
+#railPeek.sm{padding:8px 12px}
+#railPeek .rpkc{width:84px;height:84px;flex:none}#railPeek .rpkc .art{width:100%;height:100%}
+#railPeek .rpkt{display:flex;flex-direction:column;gap:3px;min-width:0}
+#railPeek b{font-size:13.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#railPeek small{font-size:12px;color:#8f8f8f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#railPeek em{font-style:normal;font-size:10px;letter-spacing:.16em;color:#e8203a;font-weight:700;text-transform:uppercase}
+/* social pages centred */
+.sxpad{margin:0 auto!important}
+/* cropper */
+.crpov{position:fixed;inset:0;z-index:200000;display:grid;place-items:center;background:rgba(0,0,0,.82)}
+.crpbox{background:#0c0c0c;border:1px solid #262626;padding:20px 22px;box-shadow:0 30px 70px rgba(0,0,0,.8)}
+.crpbox h3{margin:0 0 14px}
+.crpf{position:relative;overflow:hidden;background:#111;cursor:grab;touch-action:none;user-select:none;margin:0 auto}
+.crpf.drag{cursor:grabbing}
+.crpi{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none;user-select:none}
+.crpm{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.crpm.round{background:radial-gradient(circle closest-side,transparent calc(100% - 1px),rgba(255,255,255,.5) calc(100% - 1px),rgba(255,255,255,.5) 100%,rgba(0,0,0,.6) 100%);box-shadow:none}
+.crpz{display:flex;align-items:center;gap:12px;margin:16px auto 6px;max-width:360px;color:#aaa;font-size:16px}
+.crpz input{flex:1}
+.crph{text-align:center;white-space:normal;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -2079,7 +2129,7 @@ function albumForm(al,presetArtist,single,pl){single=!pl&&!!(single||(al&&isSing
   q('#aSw').innerHTML=SWATCHES.map(c=>`<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('');
   drawFonts();upd();
   q('#aT').oninput=upd;q('#aA').oninput=upd;
-  q('#aCov').onchange=e=>{if(e.target.files[0]){st.cover=e.target.files[0];upd()}};
+  q('#aCov').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=await cropImage(f,{ratio:1,out:1600,title:'Crop the cover'});if(r){st.cover=r.file;upd()}};
   q('#aBgI').onchange=e=>{if(e.target.files[0]){st.bg=e.target.files[0];upd()}};
   q('#aBgV').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>500*1024*1024)toast('That video is very big. A short loop works best.');st.bg=f;st.trimS=0;st.trimE=null;st.dur=0;upd()};
   q('#aBgC').onclick=()=>{st.bg=null;upd()};
@@ -2119,8 +2169,34 @@ function form(title,fields,onSave,saveLabel='Save'){
     :`<label class="fl" for="f_${f.k}">${esc(f.label)}</label><input class="inp" id="f_${f.k}" data-k="${f.k}" type="${f.type||'text'}" value="${esc(f.value??'')}" ${f.list?`list="dl-${f.list}"`:''} ${f.req?'required':''} ${f.ph?`placeholder="${esc(f.ph)}"`:''} autocomplete="off">`;
   const m=openModal(`<h3>${esc(title)}</h3><form>${fields.map(fh).join('')}${lists}<div class="mfoot"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn pri">${esc(saveLabel)}</button></div></form>`);
   hydrate(m);const imgs={};
-  m.querySelectorAll('[data-img]').forEach(inp=>inp.onchange=()=>{const f=inp.files[0];if(!f)return;imgs[inp.dataset.img]=f;m.querySelector(`[data-prev="${inp.dataset.img}"]`).innerHTML=`<div class="art"><img class="ok" src="${URL.createObjectURL(f)}"></div>`});
+  m.querySelectorAll('[data-img]').forEach(inp=>inp.onchange=async()=>{const f0=inp.files[0];inp.value='';if(!f0)return;const rd=inp.closest('.imgf')&&inp.closest('.imgf').querySelector('.imgprev.round');const r=await cropImage(f0,{ratio:1,round:!!rd,out:1200,title:'Crop the picture'});if(!r)return;const f=r.file;imgs[inp.dataset.img]=f;m.querySelector(`[data-prev="${inp.dataset.img}"]`).innerHTML=`<div class="art"><img class="ok" src="${URL.createObjectURL(f)}"></div>`});
   m.querySelector('form').onsubmit=async e=>{e.preventDefault();const v={...imgs};m.querySelectorAll('[data-k]').forEach(i=>v[i.dataset.k]=i.value.trim());closeModal();try{await onSave(v)}catch(err){console.error(err);toast('Something went wrong saving that')}}}
+function cropImage(file,o={}){return new Promise(res=>{
+  const ratio=o.ratio||1,url=URL.createObjectURL(file),vid=/^video/.test(file.type),anim=vid||/gif/i.test(file.type);
+  if(anim&&!o.anim){URL.revokeObjectURL(url);return res({file,crop:null})}
+  if(!vid&&!/^image\//.test(file.type||'image/')){URL.revokeObjectURL(url);return res({file,crop:null})}
+  let FW=Math.min(560,innerWidth*.78),FH=FW/ratio;if(FH>innerHeight*.55){FH=innerHeight*.55;FW=FH*ratio}
+  const ov=document.createElement('div');ov.className='crpov';
+  ov.innerHTML=`<div class="crpbox"><h3>${esc(o.title||'Crop image')}</h3><div class="crpf" style="width:${FW}px;height:${FH}px">${vid?`<video class="crpi" src="${url}" autoplay muted loop playsinline></video>`:`<img class="crpi" src="${url}" draggable="false" alt="">`}<div class="crpm${o.round?' round':''}"></div></div>
+    <div class="crpz"><span>−</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span>+</span></div><div class="t2 crph">Drag to move. Scroll or use the slider to zoom.${anim?' GIFs and videos keep moving.':''}</div>
+    <div class="mfoot"><button type="button" class="btn ghost" data-a="skip">Don't crop</button><span style="flex:1"></span><button type="button" class="btn ghost" data-a="x">Cancel</button><button type="button" class="btn pri" data-a="ok">Apply</button></div></div>`;
+  document.body.appendChild(ov);
+  const el=ov.querySelector('.crpi'),zr=ov.querySelector('input'),fr=ov.querySelector('.crpf');let nw=0,nh=0,z=1,ox=0,oy=0,base=1;
+  const lay=()=>{if(!nw)return;const sc=base*z,w=nw*sc,h=nh*sc;ox=Math.min(0,Math.max(FW-w,ox));oy=Math.min(0,Math.max(FH-h,oy));el.style.width=w+'px';el.style.height=h+'px';el.style.transform=`translate(${ox}px,${oy}px)`};
+  const init=()=>{nw=vid?el.videoWidth:el.naturalWidth;nh=vid?el.videoHeight:el.naturalHeight;if(!nw)return;base=Math.max(FW/nw,FH/nh);ox=(FW-nw*base)/2;oy=(FH-nh*base)/2;lay()};
+  if(vid)el.addEventListener('loadedmetadata',init);else if(el.complete&&el.naturalWidth)init();else el.onload=init;
+  const zoomTo=(nz,cx=FW/2,cy=FH/2)=>{nz=Math.max(1,Math.min(4,nz));const s0=base*z,s1=base*nz;ox=cx-(cx-ox)*s1/s0;oy=cy-(cy-oy)*s1/s0;z=nz;zr.value=z;lay()};
+  zr.oninput=()=>zoomTo(+zr.value);
+  fr.addEventListener('wheel',e=>{e.preventDefault();const r=fr.getBoundingClientRect();zoomTo(z*(e.deltaY<0?1.08:1/1.08),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+  fr.onpointerdown=e=>{fr.setPointerCapture(e.pointerId);fr.classList.add('drag');const sx=e.clientX-ox,sy=e.clientY-oy;fr.onpointermove=m=>{ox=m.clientX-sx;oy=m.clientY-sy;lay()};fr.onpointerup=()=>{fr.onpointermove=null;fr.classList.remove('drag')}};
+  const done=v=>{ov.remove();document.removeEventListener('keydown',kd,true);URL.revokeObjectURL(url);res(v)};
+  const kd=e=>{if(e.key==='Escape'){e.stopImmediatePropagation();done(null)}};document.addEventListener('keydown',kd,true);
+  ov.querySelector('[data-a=x]').onclick=()=>done(null);ov.querySelector('[data-a=skip]').onclick=()=>done({file,crop:null});
+  ov.querySelector('[data-a=ok]').onclick=async()=>{if(!nw)return done({file,crop:null});const sc=base*z,sx=-ox/sc,sy=-oy/sc,sw=FW/sc,sh=FH/sc;
+    if(anim)return done({file,crop:{x:+(((sx+sw/2)/nw)*100).toFixed(2),y:+(((sy+sh/2)/nh)*100).toFixed(2),z:+z.toFixed(3)}});
+    const ow=Math.max(1,Math.round(Math.min(o.out||1600,sw))),oh=Math.max(1,Math.round(ow/ratio)),c=document.createElement('canvas');c.width=ow;c.height=oh;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(el,sx,sy,sw,sh,0,0,ow,oh);
+    const type=/png/i.test(file.type)?'image/png':'image/jpeg',b=await new Promise(r=>c.toBlob(r,type,.92));if(!b)return done({file,crop:null});
+    done({file:new File([b],(file.name||'image').replace(/\.\w+$/,'')+(type==='image/png'?'.png':'.jpg'),{type}),crop:null})}})}
 function confirmBox(msg,yes,label='Delete'){const m=openModal(`<h3>Are you sure?</h3><p class="t2" style="white-space:normal;line-height:1.5">${msg}</p><div class="mfoot"><button class="btn ghost" data-close>Cancel</button><button class="btn pri" id="cyes">${esc(label)}</button></div>`);m.querySelector('#cyes').onclick=()=>{closeModal();yes()}}
 function pickSongs(title,exclude,onPick){
   const pool=S.songs.filter(s=>!exclude.has(s.id)).sort((a,b)=>cmp(a.title,b.title));
@@ -2272,6 +2348,7 @@ let menuReturn=null;
 function menuFocused(){const r=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.row.song');
   if(r){menuReturn=r;songMenu(r.querySelector('[data-more]'),r.dataset.id);setTimeout(()=>document.querySelector('.menu button')?.focus(),0)}}
 function switchTab(d){const on=VIS.open?(VIS.sheet?'library':'nowplaying'):tabOf(S.view.type);let i=TABS.findIndex(t=>t[0]===on);if(i<0)i=0;i=(i+d+TABS.length)%TABS.length;S.q='';$('#q').value='';go({type:TABS[i][0]});$('#tabs .tab.on')?.focus()}
+document.addEventListener('keydown',e=>{if(typeof e.key!=='string')e.stopImmediatePropagation()},true);
 document.addEventListener('keydown',e=>{
   const t=e.target,inInput=t.closest&&t.closest('input,textarea'),textInput=inInput&&t.type!=='checkbox';
   if(e.key==='Escape'){e.preventDefault();kbd();escape();return}
@@ -2758,7 +2835,14 @@ if(IS_DESKTOP){const ping=()=>fetch('/__alive',{cache:'no-store'}).catch(()=>{})
   if(!INTRO.on){try{await startupPlay(false)}catch(e){console.error(e)}}})();
 
 /* ===================== side bar (rail) ===================== */
-function railItem(type,id,cover,name,sub,i,pl,on,np){return `<div class="rc ${pl?'pl':''} ${on?'on':''} ${np?'np':''}" data-go="${type}:${id}" title="${esc(name)}" style="z-index:${i+1}">${art(cover,name,'rart')}<div class="rn">${esc(name)}${sub?`<small>${esc(sub)}</small>`:''}</div></div>`}
+function railItem(type,id,cover,name,sub,i,pl,on,np){return `<div class="rc ${pl?'pl':''} ${on?'on':''} ${np?'np':''}" data-go="${type}:${id}" data-n="${esc(name)}" data-s="${esc(sub||'')}">${art(cover,name,'rart')}</div>`}
+function railPeek(){const el=$('#rail');if(!el||el._pk)return;el._pk=1;let pk=$('#railPeek');if(!pk){pk=document.createElement('div');pk.id='railPeek';document.body.appendChild(pk)}
+  const hide=()=>pk.classList.remove('show');
+  el.addEventListener('mouseover',e=>{const c=e.target.closest('.rc,.rbt');if(!c){hide();return}const r=c.getBoundingClientRect();
+    if(c.classList.contains('rbt')){pk.innerHTML=`<div class="rpkt"><b>${esc(c.title)}</b></div>`;pk.className='show sm'}
+    else{const a=c.querySelector('.art');pk.innerHTML=`<div class="rpkc">${a?a.outerHTML:''}</div><div class="rpkt"><b>${c.dataset.n}</b>${c.dataset.s?`<small>${c.dataset.s}</small>`:''}${c.classList.contains('np')?'<em>Playing</em>':''}</div>`;pk.className='show'}
+    pk.style.top=Math.round(r.top+r.height/2)+'px';pk.style.right=Math.round(innerWidth-r.left+12)+'px'});
+  el.addEventListener('mouseleave',hide);el.addEventListener('scroll',hide,true);el.addEventListener('click',hide)}
 function renderRail(){const el=$('#rail');if(!el||IS_PHONE)return;const old=el.querySelector('.rs'),sc=old?old.scrollTop:0;const v=S.view,np=cur();
   const albums=[...S.albums].sort((a,b)=>(b.added||0)-(a.added||0)||cmp(a.title,b.title));
   const plOn=p=>P.ctx&&P.ctx.t==='pl'&&P.ctx.id===p.id;
@@ -2767,7 +2851,7 @@ function renderRail(){const el=$('#rail');if(!el||IS_PHONE)return;const old=el.q
     `<div class="rl">Albums</div><div class="rst">${albums.map((a,i)=>railItem('album',a.id,a.cover,a.title,artistName0(a.artistId),i,0,v.type==='album'&&v.id===a.id,!!(np&&np.albumId===a.id&&!(P.ctx&&P.ctx.t==='pl')))).join('')}</div>`+
     (albums.length?'':'<div class="rempty">No albums yet</div>')+
     `</div><div class="rfoot"><button class="rbt lib ${['library','albums','artists','artist'].includes(v.type)?'on':''}" data-go="library" title="Library">${I.books}</button></div>`;
-  hydrate(el);const rs=el.querySelector('.rs');if(rs)rs.scrollTop=sc}
+  hydrate(el);railPeek();const rs=el.querySelector('.rs');if(rs)rs.scrollTop=sc}
 function railNP(){const el=$('#rail');if(!el)return;const np=cur();el.querySelectorAll('.rc').forEach(c=>{const [t,id]=c.dataset.go.split(':');let on=false;
   if(t==='album')on=!!(np&&np.albumId===id&&!(P.ctx&&P.ctx.t==='pl'));else on=!!(P.ctx&&P.ctx.t==='pl'&&P.ctx.id===id);c.classList.toggle('np',on)})}
 
@@ -2796,7 +2880,7 @@ async function sb(path,o={}){const c=sxCfg();if(!c)throw new Error('Online mode 
 const sxQ=encodeURIComponent;
 async function sxUpload(path,blob,type){await sb('/storage/v1/object/media/'+path,{method:'POST',body:blob,headers:{'x-upsert':'true','Content-Type':type||blob.type||'application/octet-stream','Cache-Control':'max-age=31536000'}});return sxPub(path)}
 async function sxRemove(paths){if(!paths.length)return;try{await sb('/storage/v1/object/media',{method:'DELETE',body:{prefixes:paths}})}catch(e){}}
-const sxPathOf=u=>{const m=u&&u.split('/storage/v1/object/public/media/')[1];return m?m.split('?')[0]:null};
+const sxPathOf=u=>{const m=u&&u.split('/storage/v1/object/public/media/')[1];return m?m.split(/[?#]/)[0]:null};
 
 /* --- auth --- */
 async function sxSignIn(email,pw){const j=await sb('/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email:email.trim(),password:pw}});sxSetSes(j);await sxBoot()}
@@ -2896,10 +2980,12 @@ audio.addEventListener('play',()=>sxSongChanged());audio.addEventListener('pause
 const SX_STYLES=[['plain','Plain'],['grad','Gradient'],['shine','Shine'],['chrome','Chrome'],['glow','Glow'],['goth','Gothic']];
 const SX_COLORS=['#e8203a','#ff4f9a','#6b2fb0','#3d6fd0','#1d9e75','#d4a017','#e6e6e6'];
 function sxName(p,cls=''){if(!p)return '';const st=SX_STYLES.some(x=>x[0]===p.name_style)?p.name_style:'plain';return `<span class="sxn sxn-${st} ${cls}" style="--tc:${esc(p.theme||'#e8203a')}">${esc(p.display_name||p.username)}</span>`}
+function cropCss(u){const m=u&&String(u).match(/[#&]c=([\d.]+),([\d.]+),([\d.]+)/);return m?`object-position:${m[1]}% ${m[2]}%;transform:scale(${m[3]});transform-origin:${m[1]}% ${m[2]}%`:''}
+const isVidUrl=u=>/\.(mp4|webm)([?#]|$)|#v(&|$)/i.test(u||'');
 function sxAv(p,size,cls=''){const t=p&&p.theme||'#555',l=esc(((p&&(p.display_name||p.username))||'?')[0].toUpperCase());
-  return `<span class="sxav ${cls}" style="width:${size}px;height:${size}px;--tc:${esc(t)}">${p&&p.avatar_url?`<img src="${esc(p.avatar_url)}" alt="" loading="lazy">`:`<b style="font-size:${Math.round(size*.42)}px">${l}</b>`}</span>`}
-function sxBanner(p,h){const u=p&&p.banner_url,t=esc(p&&p.theme||'#333');if(u&&/\.(mp4|webm)(\?|$)/i.test(u))return `<div class="sxban" style="height:${h}px;--tc:${t}"><video src="${esc(u)}" autoplay muted loop playsinline></video></div>`;
-  return `<div class="sxban" style="height:${h}px;--tc:${t}">${u?`<img src="${esc(u)}" alt="">`:''}</div>`}
+  return `<span class="sxav ${cls}" style="width:${size}px;height:${size}px;--tc:${esc(t)}">${p&&p.avatar_url?`<img src="${esc(p.avatar_url)}" alt="" loading="lazy" style="${cropCss(p.avatar_url)}">`:`<b style="font-size:${Math.round(size*.42)}px">${l}</b>`}</span>`}
+function sxBanner(p,h){const u=p&&p.banner_url,t=esc(p&&p.theme||'#333');if(u&&isVidUrl(u))return `<div class="sxban" style="height:${h}px;--tc:${t}"><video src="${esc(u)}" autoplay muted loop playsinline style="${cropCss(u)}"></video></div>`;
+  return `<div class="sxban" style="height:${h}px;--tc:${t}">${u?`<img src="${esc(u)}" alt="" style="${cropCss(u)}">`:''}</div>`}
 function sxBadges(p,sm){const b=p&&Array.isArray(p.badges)?p.badges:[];return b.includes('og')?`<span class="sxog ${sm?'sm':''}" title="OG · one of the first people on Vwest"><i>OG</i>${sm?'':'OG'}</span>`:''}
 const sxJoined=p=>p&&p.created_at?new Date(p.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
 function sxAgo(iso){const s=(Date.now()-new Date(iso).getTime())/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';return Math.floor(s/86400)+' d ago'}
@@ -3090,7 +3176,7 @@ function sxProfileHtml(){const me=SX.me;if(!SX.draft)SX.draft={display_name:me.d
   <label class="sw-row sxsw2"><span><b>Show friends what I'm playing</b><small>Shares the song, the cover and a 30-second preview.</small></span><input type="checkbox" id="sxShareT" ${sxShare()?'checked':''}><i class="tog"></i></label>
   <div class="sxrow"><button class="pill s" data-sx="saveprof">Save</button><button class="pill" data-sx="cancelprof">Cancel</button><span class="sxsp"></span><button class="pill" data-sx="signout">Sign out</button></div><div class="sxerr" id="sxErr"></div></div>
   <div class="sxprev"><div class="sxlbl">Preview</div><div class="sxpanel sxside" id="sxPrev">${sxPrevHtml()}</div></div></div>`}
-function sxDraftProf(){const d=SX.draft,me=SX.me;return {...me,display_name:d.display_name,name_style:d.name_style,theme:d.theme,bio:d.bio,avatar_url:d.av?d.av.url:d.avatar_url,banner_url:d.ban?d.ban.url+(d.ban.video?'#.mp4':''):d.banner_url}}
+function sxDraftProf(){const d=SX.draft,me=SX.me;return {...me,display_name:d.display_name,name_style:d.name_style,theme:d.theme,bio:d.bio,avatar_url:d.av?d.av.url+(d.av.crop?`#c=${d.av.crop.x},${d.av.crop.y},${d.av.crop.z}`:''):d.avatar_url,banner_url:d.ban?d.ban.url+(d.ban.video?'#v':'#i')+(d.ban.crop?`&c=${d.ban.crop.x},${d.ban.crop.y},${d.ban.crop.z}`:''):d.banner_url}}
 function sxPrevHtml(){const p=sxDraftProf();return `${sxBanner(p,110)}<div class="sxpc">${sxAv(p,80,'sxbig')}<div class="sxpn" style="font-size:24px">${sxName(p)}</div><div class="t2">@${esc(p.username)}</div>${p.bio?`<div class="sxbio">${esc(p.bio)}</div>`:''}<div class="sxacc" style="background:${esc(p.theme)}"></div><div class="sxrow"><span class="pill">${I.plus} Add friend</span><span class="pill">${I.msg} Message</span></div></div>`}
 function sxPrevUpd(){const e=$('#sxPrev');if(e)e.innerHTML=sxPrevHtml();document.querySelectorAll('.sxchip .sxn').forEach(n=>n.style.setProperty('--tc',SX.draft.theme))}
 async function sxShrink(file,max){if(/gif|webp/i.test(file.type)||file.size<350000)return file;const u=URL.createObjectURL(file),im=new Image();im.src=u;await im.decode();const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
@@ -3099,9 +3185,9 @@ async function sxSchemaCheck(){try{await sb('/rest/v1/profiles?select=favs,badge
 function sxDbErr(m){return /schema cache|does not exist|Could not find/i.test(m)?'Your Supabase database needs updating. In Supabase open SQL Editor, paste all of vwest-online-setup.sql and click Run.':m}
 async function sxSaveProf(){const d=SX.draft,me=SX.me,uid=sxUid(),err=$('#sxErr');const btn=document.querySelector('[data-sx="saveprof"]');if(btn){btn.disabled=true;btn.textContent='Saving…'}
   try{const patch={display_name:d.display_name.trim().slice(0,24)||me.username,name_style:d.name_style,theme:d.theme,bio:d.bio.trim().slice(0,120)};const old=[];
-    if(d.av){const b=await sxShrink(d.av.file,512),ext=/gif/i.test(d.av.file.type)?'gif':/webp/i.test(d.av.file.type)?'webp':'jpg';patch.avatar_url=await sxUpload(`${uid}/avatar-${Date.now()}.${ext}`,b);if(me.avatar_url)old.push(me.avatar_url)}
+    if(d.av){const b=await sxShrink(d.av.file,512),ext=/gif/i.test(d.av.file.type)?'gif':/webp/i.test(d.av.file.type)?'webp':'jpg';patch.avatar_url=await sxUpload(`${uid}/avatar-${Date.now()}.${ext}`,b)+(d.av.crop?`#c=${d.av.crop.x},${d.av.crop.y},${d.av.crop.z}`:'');if(me.avatar_url)old.push(me.avatar_url)}
     else if(d.avatar_url!==me.avatar_url){patch.avatar_url=null;if(me.avatar_url)old.push(me.avatar_url)}
-    if(d.ban){const f=d.ban.file,vid=/^video/.test(f.type),b=vid?f:await sxShrink(f,1600),ext=vid?(/webm/.test(f.type)?'webm':'mp4'):/gif/i.test(f.type)?'gif':/webp/i.test(f.type)?'webp':'jpg';patch.banner_url=await sxUpload(`${uid}/banner-${Date.now()}.${ext}`,b);if(me.banner_url)old.push(me.banner_url)}
+    if(d.ban){const f=d.ban.file,vid=/^video/.test(f.type),b=vid?f:await sxShrink(f,1600),ext=vid?(/webm/.test(f.type)?'webm':'mp4'):/gif/i.test(f.type)?'gif':/webp/i.test(f.type)?'webp':'jpg';patch.banner_url=await sxUpload(`${uid}/banner-${Date.now()}.${ext}`,b)+(d.ban.crop?`#c=${d.ban.crop.x},${d.ban.crop.y},${d.ban.crop.z}`:'');if(me.banner_url)old.push(me.banner_url)}
     else if(d.banner_url!==me.banner_url){patch.banner_url=null;if(me.banner_url)old.push(me.banner_url)}
     const favs=[];for(const f of d.favs){if(f.pick){const ls=byId(S.songs,f.pick);if(!ls)continue;if(btn)btn.textContent='Uploading songs…';const inf=await sxSongInfo(ls,true,true);favs.push({t:inf.t,ar:inf.ar,al:inf.al,d:inf.d,c:inf.c,p:inf.p,id:inf.id})}else favs.push(f)}
     patch.favs=favs;const oldF=(Array.isArray(me.favs)?me.favs:[]).filter(f=>f.p&&!favs.some(x=>x.p===f.p));
@@ -3115,7 +3201,9 @@ function sxAfter(){const f=$('#sxFind');if(f){f.addEventListener('input',()=>sxF
   const dn=$('#sxDn');if(dn){dn.addEventListener('input',()=>{SX.draft.display_name=dn.value;sxPrevUpd()});$('#sxBio').addEventListener('input',e=>{SX.draft.bio=e.target.value;sxPrevUpd()});
     $('#sxCol').addEventListener('input',e=>{SX.draft.theme=e.target.value;e.target.parentNode.style.background=e.target.value;document.querySelectorAll('.sxswb').forEach(b=>b.classList.toggle('on',b.dataset.k===e.target.value||b.classList.contains('sxpick')));sxPrevUpd()});
     $('#sxShareT').addEventListener('change',e=>{store.set('sxShare',e.target.checked);sxBeat(true)});
-    const pick=(id,key,max)=>$(id).addEventListener('change',e=>{const fl=e.target.files[0];if(!fl)return;if(fl.size>max*1048576){toast(`That file is over ${max} MB`);return}const old=SX.draft[key];if(old)URL.revokeObjectURL(old.url);SX.draft[key]={file:fl,name:fl.name,url:URL.createObjectURL(fl),video:/^video/.test(fl.type)};sxRefreshView()});
+    const pick=(id,key,max)=>$(id).addEventListener('change',async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;if(fl.size>max*1048576){toast(`That file is over ${max} MB`);return}
+      const r=await cropImage(fl,key==='av'?{ratio:1,round:true,out:512,title:'Crop your profile picture',anim:true}:{ratio:4,out:1800,title:'Crop your banner',anim:true});if(!r)return;
+      const old=SX.draft[key];if(old)URL.revokeObjectURL(old.url);SX.draft[key]={file:r.file,name:fl.name,url:URL.createObjectURL(r.file),video:/^video/.test(r.file.type),crop:r.crop};sxRefreshView()});
     pick('#sxAvF','av',3);pick('#sxBanF','ban',6)}
   const ae=$('#sxPw');if(ae)ae.addEventListener('keydown',e=>{if(e.key==='Enter')document.querySelector('[data-sx="signin"],[data-sx="signup"]').click()})}
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-sx]');if(!b)return;const k=b.dataset.sx,id=b.dataset.id;e.preventDefault();
