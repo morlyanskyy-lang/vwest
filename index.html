@@ -1053,6 +1053,17 @@ body.phone .sxroom{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 body.phone .sxshared{grid-template-columns:1fr}
 
 .sx p.t2{white-space:normal}.mebtn[hidden]{display:none}
+
+/* ===== performance ===== */
+.vglow{filter:none!important;will-change:transform,opacity;opacity:.1;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 55%,transparent) 18%,color-mix(in srgb,var(--accent) 22%,transparent) 44%,transparent 70%)!important}
+.vprog i{width:100%!important;transform:scaleX(0);transform-origin:0 50%;will-change:transform}
+.main .btn,.main .pen,.topbar .search{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.main .btn:not(.pri):not(.danger){background-color:rgba(12,12,12,.72)}
+body:not(.phone) .topbar .search{background:rgba(0,0,0,.5)}
+body.hdr .card,body.hdr .row.song{filter:none!important}
+.row.song{content-visibility:auto;contain-intrinsic-height:auto 52px}
+.vgrid>.vtile,.grid>.card{content-visibility:auto;contain-intrinsic-height:auto 230px}
+body.zen #barName .trk{animation-play-state:paused!important}
 </style>
 </head>
 <body>
@@ -1239,14 +1250,25 @@ const DB={db:null,
 async function saveFile(blob){const id=uid();await DB.put('files',{id,blob});return id}
 const urlCache=new Map();
 async function fileUrl(id){if(!id)return null;if(urlCache.has(id))return urlCache.get(id);const r=await DB.get('files',id);if(!r)return null;const u=URL.createObjectURL(r.blob);urlCache.set(id,u);return u}
-async function delImage(id){if(!id)return;if(urlCache.has(id)){URL.revokeObjectURL(urlCache.get(id));urlCache.delete(id)}await DB.del('files',id)}
+async function delImage(id){if(!id)return;[192,384,768].forEach(n=>{DB.del('files','t'+n+':'+id).catch(()=>{});thumbCache.delete(id+'@'+n)});if(urlCache.has(id)){URL.revokeObjectURL(urlCache.get(id));urlCache.delete(id)}await DB.del('files',id)}
 function trimLoop(v,ts,te){if(v._trim)return;v._trim=1;const gs=()=>(typeof ts==='function'?ts():ts)||0,ge=()=>typeof te==='function'?te():te;
   const chk=()=>{const s=gs(),e=ge();if(e&&v.currentTime>=e-.04)v.currentTime=s;else if(s&&v.currentTime<s-.25)v.currentTime=s};
   v.addEventListener('loadedmetadata',()=>{const s=gs();if(s)v.currentTime=s});v.addEventListener('timeupdate',chk);
   if(v.requestVideoFrameCallback){const f=()=>{chk();v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}}
 const trimAttrs=al=>` data-ts="${al.bgStart||0}"${al.bgEnd?` data-te="${al.bgEnd}"`:''}`;
 const seenImg=new Set();
-function hydrate(root){root.querySelectorAll('img[data-f]:not(.ok)').forEach(async img=>{const u=await fileUrl(img.dataset.f);if(u){if(seenImg.has(u))img.classList.add('inst');img.onload=()=>{img.classList.add('ok');seenImg.add(u)};img.src=u;if(img.complete&&img.naturalWidth){img.classList.add('inst','ok');seenImg.add(u)}}});root.querySelectorAll('video[data-fv]').forEach(async v=>{if(v.getAttribute('src'))return;trimLoop(v,+v.dataset.ts||0,v.dataset.te?+v.dataset.te:null);const u=await fileUrl(v.dataset.fv);if(u){v.src=u;v.muted=true;v.classList.add('ok');v.play().catch(()=>{})}})}
+const thumbCache=new Map();let thumbBusy=0;const thumbWait=[];
+const thumbSlot=()=>thumbBusy<2?(thumbBusy++,Promise.resolve()):new Promise(r=>thumbWait.push(r));
+const thumbFree=()=>{const n=thumbWait.shift();if(n)n();else thumbBusy--};
+function thumbUrl(id,n){const k=id+'@'+n;if(thumbCache.has(k))return thumbCache.get(k);const pr=(async()=>{const tid='t'+n+':'+id;
+  try{const r=await DB.get('files',tid);if(r&&r.blob)return URL.createObjectURL(r.blob)}catch(e){}
+  const src=await DB.get('files',id);if(!src||!src.blob)return null;const b=src.blob;if(/gif|svg|video/i.test(b.type||''))return fileUrl(id);
+  await thumbSlot();try{const bm=await createImageBitmap(b);const sc=n/Math.max(bm.width,bm.height);if(sc>=.8){bm.close();return fileUrl(id)}
+    const w=Math.max(1,Math.round(bm.width*sc)),h=Math.max(1,Math.round(bm.height*sc)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(bm,0,0,w,h);bm.close();
+    const tb=await new Promise(r=>c.toBlob(r,'image/jpeg',.87));if(!tb)return fileUrl(id);DB.put('files',{id:tid,blob:tb}).catch(()=>{});return URL.createObjectURL(tb)}
+  catch(e){return fileUrl(id)}finally{thumbFree()}})();thumbCache.set(k,pr);return pr}
+function thumbSize(img){if(img.closest('.blurcov,#pageBg'))return 192;const a=img.parentElement;if(a.classList.contains('sm')||a.classList.contains('rart'))return 192;if(img.closest('.lbl'))return 448;if(img.closest('.hero-art,.disp,.vtrack,.vcar,.aprev,.feat,.scover,#npArt'))return 0;return 448}
+function hydrate(root){root.querySelectorAll('img[data-f]:not(.ok)').forEach(async img=>{img.decoding='async';const n=thumbSize(img);const u=await (n?thumbUrl(img.dataset.f,n):fileUrl(img.dataset.f));if(u){if(seenImg.has(u))img.classList.add('inst');img.onload=()=>{img.classList.add('ok');seenImg.add(u)};img.src=u;if(img.complete&&img.naturalWidth){img.classList.add('inst','ok');seenImg.add(u)}}});root.querySelectorAll('video[data-fv]').forEach(async v=>{if(v.getAttribute('src'))return;trimLoop(v,+v.dataset.ts||0,v.dataset.te?+v.dataset.te:null);const u=await fileUrl(v.dataset.fv);if(u){v.src=u;v.muted=true;v.classList.add('ok');v.play().catch(()=>{})}})}
 function art(fileId,name,cls=''){const ch=((String(name||'?').trim()[0])||'?').toUpperCase();return `<div class="art ${cls}" style="--h:${hue(name)}"><span>${esc(ch)}</span>${fileId?`<img data-f="${fileId}" alt="">`:''}</div>`}
 
 /* ---------- state ---------- */
@@ -1376,13 +1398,17 @@ function cancelRamp(){rampId++;P.pausing=false}
 function softPause(){if(audio.paused)return;audio.pause();P.softPaused=true}
 function softPlay(){if(!audio.paused)return;P.softPaused=false;applyRate();audio.play().catch(()=>{})}
 /* the record spins down to a stop (and back up) over 0.4s; the music itself is never changed */
-let discAng=0,discLast=0,discSpeed=0;const DISC_RAMP=.4;
-function discLoop(t){const dt=discLast?Math.min(.1,(t-discLast)/1000):0;discLast=t;
-  const target=document.querySelector('.vinyl.spin')&&!audio.paused?1:0;
+let discSpeed=0,discRaf=0,discLast=0,discRef=null;const DISC_RAMP=.4,DISC_MS=360/106*1000;
+function discWant(){return document.querySelector('.vinyl.spin')&&!audio.paused&&!document.hidden&&!(VIS.open&&VIS.sheet)?1:0}
+function discApply(){const e=discSpeed*discSpeed*(3-2*discSpeed);document.querySelectorAll('.vinyl .disc').forEach(d=>{let a=d._an;
+  if(!a){d.dataset.an=1;d.style.willChange='transform';a=d._an=d.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:DISC_MS,iterations:Infinity});a.pause();if(discRef&&discRef.currentTime!=null)a.currentTime=discRef.currentTime%DISC_MS}
+  discRef=a;if(e<=0){if(a.playState!=='paused')a.pause()}else{if(a.playbackRate!==e)a.playbackRate=e;if(a.playState!=='running')a.play()}})}
+function discTick(t){const dt=discLast?Math.min(.1,(t-discLast)/1000):0;discLast=t;const target=discWant();
   if(discSpeed<target)discSpeed=Math.min(target,discSpeed+dt/DISC_RAMP);else if(discSpeed>target)discSpeed=Math.max(target,discSpeed-dt/DISC_RAMP);
-  if(discSpeed>0){const e=discSpeed*discSpeed*(3-2*discSpeed);discAng=(discAng+dt*106*e)%360;document.querySelectorAll('.vinyl .disc').forEach(d=>d.style.transform=`rotate(${discAng}deg)`)}
-  requestAnimationFrame(discLoop)}
-requestAnimationFrame(discLoop);
+  discApply();if(discSpeed!==target)discRaf=requestAnimationFrame(discTick);else{discRaf=0;discLast=0}}
+function discKick(){if(!discRaf){discLast=0;discRaf=requestAnimationFrame(discTick)}}
+setInterval(()=>{if(discWant()!==discSpeed||document.querySelector('.vinyl .disc:not([data-an])'))discKick()},250);
+audio.addEventListener('play',discKick);audio.addEventListener('pause',discKick);document.addEventListener('visibilitychange',discKick);
 function next(auto){if(!P.queue.length)return;
   if(auto===true&&P.repeat!=='one'&&!IS_PHONE&&S.view.type==='home'&&!VIS.open&&!(P.ctx&&P.ctx.t==='pl'&&P.i<P.queue.length-1)&&homeNextAlbum())return;
   if(auto===true&&P.repeat==='one'){audio.currentTime=0;endIntroFx();audio.play();return}
@@ -1482,7 +1508,7 @@ const colorCache=new Map();
 async function albumColor(al){
   if(!al||!al.cover)return null;if(colorCache.has(al.cover))return colorCache.get(al.cover);
   let res=null;
-  try{const u=await fileUrl(al.cover);const img=new Image();img.src=u;await img.decode();
+  try{const u=await thumbUrl(al.cover,192)||await fileUrl(al.cover);const img=new Image();img.src=u;await img.decode();
     const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,32,32);
     const d=g.getImageData(0,0,32,32).data;let r=0,gr=0,b=0,w=0,sat=0;
     for(let i=0;i<d.length;i+=4){const R=d[i],G=d[i+1],B=d[i+2],mx=Math.max(R,G,B),mn=Math.min(R,G,B),s=mx?(mx-mn)/mx:0,v=mx/255,wt=s*s*v*v+.002;r+=R*wt;gr+=G*wt;b+=B*wt;w+=wt;sat+=s}
@@ -1683,7 +1709,7 @@ function tileMedia(a){
 /* ---------- check how bright the background is so text stays readable ---------- */
 const lumCache=new Map();
 async function mediaLum(al){const id=al&&(al.bgFile||al.cover);if(!id)return 0;if(lumCache.has(id))return lumCache.get(id);let L=0;
-  try{const u=await fileUrl(id);let src;
+  try{const vid=al.bgFile&&al.bgType==='video';const u=vid?await fileUrl(id):(await thumbUrl(id,192)||await fileUrl(id));let src;
     if(al.bgFile&&al.bgType==='video'){const v=document.createElement('video');v.muted=true;v.preload='auto';v.src=u;await new Promise(r=>{v.onloadeddata=r;v.onerror=r;setTimeout(r,3000)});src=v}
     else{const im=new Image();im.src=u;await im.decode();src=im}
     const c=document.createElement('canvas');c.width=c.height=24;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0,24,24);
@@ -2312,11 +2338,13 @@ function visQueuePlay(){clearTimeout(visT);visT=setTimeout(()=>{visT=null;const 
   const ids=VIS.list.map(y=>y.id),qi=P.queue.indexOf(x.id);
   /* the wheel is showing the play queue (e.g. All / shuffle): just jump within it, never rebuild or reshuffle it, so the songs you passed stay above */
   if((VIS.key.startsWith('q:')||(P.queue.join(',')===ids.join(',')&&!P.shuffle))&&qi>=0){const lq=P.libQ;P.i=qi;loadCur(true);P.libQ=lq}else playList(ids,VIS.sel)},450)}
-function visLoop(){if(!VIS.open)return;const v=$('#vis');v.classList.toggle('playing',!audio.paused);$('#vVinyl').classList.add('spin');
-  let lv=0;if(EN&&EN.an&&!audio.paused){const a=EN.an,buf=VIS.buf||(VIS.buf=new Uint8Array(a.frequencyBinCount));a.getByteFrequencyData(buf);let sum=0;for(let i=1;i<10;i++)sum+=buf[i];lv=Math.max(0,(sum/9/255-.35)/.65)}
-  VIS.lv=(VIS.lv||0)*.75+lv*.25;$('#vDeck').style.setProperty('--lv',VIS.lv.toFixed(3));
-  const vv=Math.round(audio.volume*100),vr=$('#vVol');if(+vr.value!==vv&&document.activeElement!==vr){vr.value=vv;setP(vr,vv)}if(VIS.vm!==!vv){VIS.vm=!vv;$('#vMute').innerHTML=vv?I.vol:I.mute}if(VIS.pp!==audio.paused){VIS.pp=audio.paused;$('#vPP').innerHTML=audio.paused?I.play:I.pause}
-  const d=audio.duration||0;$('#vProgI').style.width=d?(audio.currentTime/d*100)+'%':'0';$('#vCurT').textContent=fmt(audio.currentTime||0);$('#vDurT').textContent=fmt(d);
+function visLoop(){if(!VIS.open){VIS.el=null;return}let E=VIS.el;if(!E||!E.v.isConnected)E=VIS.el={v:$('#vis'),vin:$('#vVinyl'),glow:document.querySelector('#vDeck .vglow'),vol:$('#vVol'),mute:$('#vMute'),pp:$('#vPP'),prog:$('#vProgI'),cur:$('#vCurT'),dur:$('#vDurT')};
+  const pl=!audio.paused;if(E.pl!==pl){E.pl=pl;E.v.classList.toggle('playing',pl)}if(!E.vin.classList.contains('spin')){E.vin.classList.add('spin');discKick()}
+  if(!VIS.sheet&&E.glow){let lv=0;if(EN&&EN.an&&pl){const a=EN.an,buf=VIS.buf||(VIS.buf=new Uint8Array(a.frequencyBinCount));a.getByteFrequencyData(buf);let sum=0;for(let i=1;i<10;i++)sum+=buf[i];lv=Math.max(0,(sum/9/255-.35)/.65)}
+    VIS.lv=(VIS.lv||0)*.75+lv*.25;const q=Math.round(VIS.lv*60)/60;if(q!==E.lv){E.lv=q;E.glow.style.opacity=(.1+q*.7).toFixed(3);E.glow.style.transform=`scale(${(1+q*.08).toFixed(4)})`}}
+  const vv=Math.round(audio.volume*100);if(E.vv!==vv&&document.activeElement!==E.vol){E.vv=vv;if(+E.vol.value!==vv){E.vol.value=vv;setP(E.vol,vv)}}if(VIS.vm!==!vv){VIS.vm=!vv;E.mute.innerHTML=vv?I.vol:I.mute}if(VIS.pp!==audio.paused){VIS.pp=audio.paused;E.pp.innerHTML=audio.paused?I.play:I.pause}
+  const d=audio.duration||0,p=d?Math.min(1,audio.currentTime/d):0,pq=Math.round(p*2000)/2000;if(pq!==E.p){E.p=pq;E.prog.style.transform=`scaleX(${pq})`}
+  const ct=fmt(audio.currentTime||0);if(ct!==E.ct){E.ct=ct;E.cur.textContent=ct}const dt=fmt(d);if(dt!==E.dt){E.dt=dt;E.dur.textContent=dt}
   requestAnimationFrame(visLoop)}
 function visSheet(on){if(on&&!VIS.sheet){VIS.tab='all';$('#vTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.vt==='all'))}VIS.sheet=on;document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',VIS.open?t.dataset.go===(on?'library':'nowplaying'):t.dataset.go===tabOf(S.view.type)));const sh=$('#vSheet');sh.style.transform='';$('#vis').classList.toggle('sheet',on);if(on)visGrid()}
 function libGrid(grid,countEl,t,sort){const s=cur();const cnt=id=>albumSongs(id).length;
@@ -2684,7 +2712,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SX.ses)sx
 /* --- what I'm listening to --- */
 const sxShare=()=>store.get('sxShare',true);
 async function sxCover(s){const a=albumOf(s),id=a&&a.cover;if(!id)return null;const k='c-'+id;if(SX.up[k])return SX.up[k];
-  const u=await fileUrl(id);if(!u)return null;const im=new Image();im.src=u;await im.decode().catch(()=>{});if(!im.naturalWidth)return null;
+  const u=await thumbUrl(id,384)||await fileUrl(id);if(!u)return null;const im=new Image();im.src=u;await im.decode().catch(()=>{});if(!im.naturalWidth)return null;
   const cv=document.createElement('canvas');cv.width=cv.height=320;const g=cv.getContext('2d'),m=Math.min(im.naturalWidth,im.naturalHeight);g.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,320,320);
   const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.86));const url=await sxUpload(`${sxUid()}/${k}.jpg`,b,'image/jpeg');sxRemember(k,url);return url}
 function sxWav(buf){const ch=buf.getChannelData(0),n=ch.length,sr=buf.sampleRate,v=new DataView(new ArrayBuffer(44+n*2));const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
