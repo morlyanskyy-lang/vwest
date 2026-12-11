@@ -1463,7 +1463,25 @@ function thumbUrl(id,n){const k=id+'@'+n;if(thumbCache.has(k))return thumbCache.
     const tb=await new Promise(r=>c.toBlob(r,'image/jpeg',.87));if(!tb)return fileUrl(id);DB.put('files',{id:tid,blob:tb}).catch(()=>{});return URL.createObjectURL(tb)}
   catch(e){return fileUrl(id)}finally{thumbFree()}})();thumbCache.set(k,pr);return pr}
 function thumbSize(img){if(img.closest('.blurcov,#pageBg'))return 192;const a=img.parentElement;if(a.classList.contains('sm')||a.classList.contains('rart'))return 192;if(img.closest('.lbl'))return 448;if(img.closest('.hero-art,.disp,.vtrack,.vcar,.aprev,.feat,.scover,#npArt'))return 0;return 448}
-function hydrate(root){root.querySelectorAll('img[data-f]:not(.ok)').forEach(async img=>{img.decoding='async';const n=thumbSize(img);const u=await (n?thumbUrl(img.dataset.f,n):fileUrl(img.dataset.f));if(u){if(seenImg.has(u))img.classList.add('inst');img.onload=()=>{img.classList.add('ok');seenImg.add(u)};img.src=u;if(img.complete&&img.naturalWidth){img.classList.add('inst','ok');seenImg.add(u)}}});root.querySelectorAll('video[data-fv]').forEach(async v=>{if(v.getAttribute('src'))return;trimLoop(v,+v.dataset.ts||0,v.dataset.te?+v.dataset.te:null);const u=await fileUrl(v.dataset.fv);if(u){v.src=u;v.muted=true;v.classList.add('ok');v.play().catch(()=>{})}})}
+/* background videos are kept and reused, so coming back to a page doesn't reload them */
+const VPOOL=new Map();
+const vkey=v=>v.dataset.fv+'|'+(v.dataset.ts||0)+'|'+(v.dataset.te||'');
+function vpoolPut(v){const k=vkey(v);let L=VPOOL.get(k);if(!L){L=[];VPOOL.set(k,L)}if(!L.includes(v))L.push(v);
+  while(VPOOL.size>8){const [k0,L0]=VPOOL.entries().next().value;if(L0.some(x=>x.isConnected)){VPOOL.delete(k0);VPOOL.set(k0,L0);break}L0.forEach(x=>{x.removeAttribute('src');try{x.load()}catch(e){}});VPOOL.delete(k0)}}
+function vpoolTake(k){const L=VPOOL.get(k);if(!L)return null;const v=L.find(x=>!x.isConnected&&x.getAttribute('src'));if(v){VPOOL.delete(k);VPOOL.set(k,L)}return v||null}
+function vSetup(v){v._pooled=1;trimLoop(v,+v.dataset.ts||0,v.dataset.te?+v.dataset.te:null);v.addEventListener('pause',()=>{v._pausedAt=performance.now()});v.addEventListener('play',()=>{v._pausedAt=0})}
+function vResume(v){const ts=+v.dataset.ts||0,te=v.dataset.te?+v.dataset.te:(v.duration||0);if(v._pausedAt&&te>ts+.5&&isFinite(te)){const el=(performance.now()-v._pausedAt)/1000,len=te-ts;try{v.currentTime=ts+((Math.max(ts,v.currentTime)-ts+el)%len)}catch(e){}}v._pausedAt=0}
+const vIdleTile=v=>{const t=v.closest('.stile');return t&&!t.classList.contains('sel')&&!t.matches(':hover')};
+async function vHydrate(v){if(v.getAttribute('src')||v._pooled)return;const old=vpoolTake(vkey(v));
+  if(old){old.className=v.className;const st=v.getAttribute('style');if(st)old.setAttribute('style',st);else old.removeAttribute('style');v.replaceWith(old);if(vIdleTile(old))return;vResume(old);old.play().catch(()=>{});return}
+  vSetup(v);const idle=vIdleTile(v);if(idle){v.removeAttribute('autoplay');v.autoplay=false;v.preload='metadata'}
+  const u=await fileUrl(v.dataset.fv);if(!u)return;v.src=u;v.muted=true;v.classList.add('ok');vpoolPut(v);if(!idle)v.play().catch(()=>{})}
+function vPrewarm(al){if(!al||al.bgType!=='video'||!al.bgFile||IS_PHONE)return;const k=al.bgFile+'|'+(al.bgStart||0)+'|'+(al.bgEnd||'');if(VPOOL.has(k))return;
+  const v=document.createElement('video');v.dataset.fv=al.bgFile;v.dataset.ts=al.bgStart||0;if(al.bgEnd)v.dataset.te=al.bgEnd;['muted','loop','autoplay','playsinline'].forEach(a=>v.setAttribute(a,''));v.muted=true;v.preload='auto';vSetup(v);
+  VPOOL.set(k,[v]);fileUrl(al.bgFile).then(u=>{if(u){v.src=u;v.classList.add('ok');try{v.load()}catch(e){}}})}
+document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('.stile');if(!t)return;const v=t.querySelector('video.ok');if(v&&v.paused){vResume(v);v.play().catch(()=>{})}});
+document.addEventListener('mouseout',e=>{const t=e.target.closest&&e.target.closest('.stile');if(!t||t.contains(e.relatedTarget)||t.classList.contains('sel'))return;const v=t.querySelector('video');if(v&&!v.paused)v.pause()});
+function hydrate(root){root.querySelectorAll('img[data-f]:not(.ok)').forEach(async img=>{img.decoding='async';const n=thumbSize(img);const u=await (n?thumbUrl(img.dataset.f,n):fileUrl(img.dataset.f));if(u){if(seenImg.has(u))img.classList.add('inst');img.onload=()=>{img.classList.add('ok');seenImg.add(u)};img.src=u;if(img.complete&&img.naturalWidth){img.classList.add('inst','ok');seenImg.add(u)}}});root.querySelectorAll('video[data-fv]').forEach(vHydrate)}
 function art(fileId,name,cls=''){const ch=((String(name||'?').trim()[0])||'?').toUpperCase();return `<div class="art ${cls}" style="--h:${hue(name)}"><span>${esc(ch)}</span>${fileId?`<img data-f="${fileId}" alt="">`:''}</div>`}
 
 /* ---------- state ---------- */
@@ -1657,7 +1675,7 @@ function updatePlayer(){spkKick();updateLPlayer();if(VIS.open)visSync();
   $('#npArtist').innerHTML=(s.artistId?`<a data-go="artist:${s.artistId}">${esc(artistName(s.artistId))}</a>`:'Unknown artist')+(nal&&nal.title&&nal.title!==s.title?` · <a data-go="album:${nal.id}">${esc(nal.title)}</a>`:'');
   
   document.title=`${s.title} · ${artistName(s.artistId)}`}
-function markPlaying(){updateSpin();railNP();const id=P.queue[P.i];document.querySelectorAll('.row.song').forEach(r=>r.classList.toggle('playing',r.dataset.id===id))}
+function markPlaying(){updateSpin();railNP();try{const c0=cur(),nx=byId(S.songs,P.queue[P.i+1]);vPrewarm(c0&&albumOf(c0));vPrewarm(nx&&albumOf(nx))}catch(e){}const id=P.queue[P.i];document.querySelectorAll('.row.song').forEach(r=>r.classList.toggle('playing',r.dataset.id===id))}
 async function mediaSession(s){if(!('mediaSession' in navigator))return;try{const al=albumOf(s);const u=al?.cover?await fileUrl(al.cover):null;
   navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:artistName(s.artistId),album:al?.title||'',artwork:u?[{src:u,sizes:'512x512'}]:[]})}catch(e){}}
 if('mediaSession' in navigator){const ms=navigator.mediaSession;try{ms.setActionHandler('play',()=>softPlay());ms.setActionHandler('pause',()=>softPause());ms.setActionHandler('nexttrack',()=>next());ms.setActionHandler('previoustrack',prev);ms.setActionHandler('seekto',d=>{audio.currentTime=d.seekTime})}catch(e){}}
