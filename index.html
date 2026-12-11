@@ -1254,6 +1254,13 @@ html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
 .updtop i{width:7px;height:7px;border-radius:50%!important;background:#e8203a;box-shadow:0 0 8px #e8203a}
 .updtop:hover{background:rgba(232,32,58,.28)}
 .updtop[hidden]{display:none}
+
+.sxalb{max-width:460px;align-items:flex-start}
+.sxalbc{width:76px!important;height:76px!important;box-shadow:6px 0 12px rgba(0,0,0,.6)}
+.sxalbl{font-size:9.5px!important;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:#e8203a!important}
+.sxtrk{white-space:normal!important;line-height:1.4;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sxalbb{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#sxProg{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:400;background:#0b0b0b;border:1px solid #2a2a2a;padding:10px 16px;font-size:13px;color:#ddd;box-shadow:0 12px 30px rgba(0,0,0,.6)}
 </style>
 </head>
 <body>
@@ -2967,7 +2974,7 @@ function sxLive(d){const t=d.table,r=d.record||{},me=sxUid();
   if(t==='presence'&&r.user_id){SX.pres[r.user_id]=r;if(S.view.type==='social'){if(SX.tab==='room')sxRoomUpdate();else if(SX.tab==='chats'){sxRenderFriendList();if(SX.chat===r.user_id)sxRenderChatSide()}}return}
   if(t==='messages'&&d.type==='INSERT'&&r.id&&r.recipient===me){const f=r.sender;if(!SX.friends.includes(f))sxAddDm(f);const L=SX.msgs[f];if(L&&!L.some(x=>x.id===r.id)){L.push(r);L.sort((a,b)=>a.id-b.id)}
     SX.inMax=Math.max(SX.inMax,r.id);const open=S.view.type==='social'&&SX.tab==='chats'&&SX.chat===f&&!document.hidden;
-    if(open){SX.seen[f]=r.id;sxRenderMsgs(true)}else{SX.unread[f]=(SX.unread[f]||0)+1;const p=SX.profs[f];toast((p?(p.display_name||p.username)+': ':'New message: ')+(r.song?'♪ '+r.song.t:(r.body||'').slice(0,60)))}
+    if(open){SX.seen[f]=r.id;sxRenderMsgs(true)}else{SX.unread[f]=(SX.unread[f]||0)+1;const p=SX.profs[f];toast((p?(p.display_name||p.username)+': ':'New message: ')+(r.song?(r.song.type==='album'?'sent you an album: '+r.song.t:'♪ '+r.song.t):(r.body||'').slice(0,60)))}
     if(r.song){SX.shared=[r,...SX.shared.filter(x=>x.id!==r.id)].slice(0,8)}
     sxSave();sxBadge();if(S.view.type==='social'&&SX.tab==='chats')sxRenderFriendList();if(!SX.profs[f])sxProfiles([f]).then(()=>sxRenderFriendList()).catch(()=>{});return}
   sxNudge(t)}
@@ -3129,10 +3136,12 @@ setInterval(sxRoomTick,1000);
 function sxRoomCards(){if(!SX.friends.length)return `<div class="sxempty">No friends yet. <button class="pill s" data-sx="tab" data-k="people" data-focus="1">${I.plus} Add friend</button></div>`;
   const ord=[...SX.friends].sort((a,b)=>{const pa=SX.pres[a],pb=SX.pres[b],oa=sxOnline(pa)&&pa.song?2:sxOnline(pa)?1:0,ob=sxOnline(pb)&&pb.song?2:sxOnline(pb)?1:0;return ob-oa||((pb&&new Date(pb.updated_at))||0)-((pa&&new Date(pa.updated_at))||0)});
   return ord.map(sxRoomCard).join('')}
-function sxSongCard(sg,from,mine,mid){const got=mid&&(store.get('sxGot',{})[mid]);const dl=mid&&sg.f&&!mine?(got?`<span class="pill sxgot">${I.check||'✓'} In library</span>`:`<button class="pill" data-sx="dl" data-mid="${mid}" title="Download to your library">${I.download}</button>`):'';
+function sxAlbumCard(sg,from,mine,mid){const got=mid&&(store.get('sxGot',{})[mid]);const dl=mid&&!mine?(got?`<span class="pill sxgot">${I.check} In library</span>`:`<button class="pill s" data-sx="dl" data-mid="${mid}" title="Add the whole album to your library">${I.download} Add album</button>`):'';
+  return `<div class="sxsong sxalb"><div class="sxsc sxalbc">${sxCov(sg.c,sg.t)}</div><div class="sxsi"><div class="t2 sxalbl">Album</div><div>${esc(sg.t)}</div><div class="t2">${esc(sg.ar||'Unknown artist')} · ${plural(sg.n||0,'song')}${sg.sz?' · '+Math.round(sg.sz/1048576)+' MB':''}</div>${from?`<div class="t2 sxfrom">${from}</div>`:''}${sg.tracks&&sg.tracks.length?`<div class="t2 sxtrk">${sg.tracks.slice(0,6).map(esc).join(' · ')}${sg.tracks.length>6?' …':''}</div>`:''}<div class="sxpvbar"><i></i></div></div><div class="sxalbb">${sg.p?`<button class="pill" data-sx="pv" data-u="${esc(sg.p)}" title="Preview the first song">${I.play}</button>`:''}${dl}</div></div>`}
+function sxSongCard(sg,from,mine,mid){if(sg&&sg.type==='album')return sxAlbumCard(sg,from,mine,mid);const got=mid&&(store.get('sxGot',{})[mid]);const dl=mid&&sg.f&&!mine?(got?`<span class="pill sxgot">${I.check||'✓'} In library</span>`:`<button class="pill" data-sx="dl" data-mid="${mid}" title="Download to your library">${I.download}</button>`):'';
   return `<div class="sxsong"><div class="sxsc">${sxCov(sg.c,sg.al||sg.t)}</div><div class="sxsi"><div>${esc(sg.t)}</div><div class="t2">${esc([sg.ar,sg.al].filter(Boolean).join(' · ')||'Unknown artist')}${sg.d?' · '+fmt(sg.d):''}</div>${from?`<div class="t2 sxfrom">${from}</div>`:''}<div class="sxpvbar"><i></i></div></div>${sg.p?`<button class="pill ${mine?'':'s'}" data-sx="pv" data-u="${esc(sg.p)}">${I.play}</button>`:''}${dl}</div>`}
 function sxFindMsg(id){id=+id;for(const k in SX.msgs){const m=SX.msgs[k].find(x=>x.id===id);if(m)return m}return SX.shared.find(x=>x.id===id)||null}
-async function sxDownload(mid,btn){const m=sxFindMsg(mid);if(!m||!m.song||!m.song.f)return;const sg=m.song;btn.disabled=true;btn.textContent='0%';
+async function sxDownload(mid,btn){const m=sxFindMsg(mid);if(m&&m.song&&m.song.type==='album'&&m.song.parts)return sxDownloadAlbum(m,btn);if(!m||!m.song||!m.song.f)return;const sg=m.song;btn.disabled=true;btn.textContent='0%';
   try{const r=await fetch(sg.f);if(!r.ok)throw new Error(r.status===400||r.status===404?'That song isn\'t available any more (sent songs last 7 days)':'Download failed ('+r.status+')');
     const total=+r.headers.get('content-length')||sg.sz||0,rd=r.body.getReader(),parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(total)btn.textContent=Math.min(99,Math.round(100*got/total))+'%'}
     const type=(r.headers.get('content-type')||'audio/mpeg').split(';')[0],name=((sg.ar?sg.ar+' - ':'')+sg.t).replace(/[\\/:*?"<>|]/g,'_')+'.'+(sg.fx||SX_EXT[type]||'mp3');
@@ -3155,7 +3164,7 @@ function sxChatsHtml(){const ppl=sxChatPeople();if(SX.chat&&!ppl.includes(SX.cha
   if(!SX.chat||!ppl.includes(SX.chat))SX.chat=ppl[0];const p=SX.profs[SX.chat];
   return `<div class="sxchats"><div class="sxpanel sxfl" id="sxFl">${sxFriendListHtml()}</div>
   <div class="sxpanel sxchat"><div class="sxch"><button class="sxchn" data-sx="prof" data-id="${SX.chat}">${sxAv(p,28)}${sxName(p)}</button><span class="t2" id="sxChSt">${SX.friends.includes(SX.chat)?esc(sxStatus(SX.chat)):'Not friends · your messages go to their requests'}</span></div><div class="sxmsgs" id="sxMsgs"><div class="t2 sxpadm">Loading…</div></div>
-    <div class="sxin"><input class="inp" id="sxText" maxlength="2000" placeholder="Message ${esc(p.display_name||p.username)}" autocomplete="off"><button class="pill" data-sx="sendsong">${I.music} Send a song</button><button class="pill s" data-sx="send">Send</button></div></div>
+    <div class="sxin"><input class="inp" id="sxText" maxlength="2000" placeholder="Message ${esc(p.display_name||p.username)}" autocomplete="off"><button class="pill" data-sx="sendsong">${I.music} Send a song</button><button class="pill" data-sx="sendalb">${I.disc} Send an album</button><button class="pill s" data-sx="send">Send</button></div></div>
   <div class="sxpanel sxside" id="sxSide">${sxProfCard(SX.chat)}</div></div>`}
 function sxProfCard(id){const p=SX.profs[id];if(!p)return '';const pr=SX.pres[id],sg=pr&&pr.song,on=sxOnline(pr);
   return `${sxBanner(p,92)}<div class="sxpc">${sxAv(p,68,'sxbig')}<div class="sxpn">${sxName(p)}</div><div class="t2">@${esc(p.username)}</div>${p.bio?`<div class="sxbio">${esc(p.bio)}</div>`:''}
@@ -3177,11 +3186,33 @@ function sxPickSong(mode){const list=()=>{const q=($('#sxSq')||{}).value||'';con
   openModal(mode==='fav'?`<h2>Pick a favourite song</h2><p class="t2">Everyone who opens your profile sees it and can hear a 30-second preview.</p><input class="inp" id="sxSq" placeholder="Search your songs…" autocomplete="off" style="width:100%"><div class="sxsl" id="sxSl"></div><div class="actions"><button class="btn" onclick="closeModal()">Cancel</button></div>`:`<h2>Send a song to ${esc((SX.profs[SX.chat]||{}).display_name||'')}</h2><p class="t2">They get the cover, a 30-second preview, and can download it to their library for 7 days.</p><input class="inp" id="sxSq" placeholder="Search your songs…" autocomplete="off" style="width:100%"><div class="sxsl" id="sxSl"></div><div class="actions"><button class="btn" onclick="closeModal()">Cancel</button></div>`);
   draw();$('#sxSq').addEventListener('input',draw);$('#sxSq').focus()}
 const SX_EXT={'audio/mpeg':'mp3','audio/mp3':'mp3','audio/flac':'flac','audio/x-flac':'flac','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/aac':'aac','audio/wav':'wav','audio/x-wav':'wav','audio/ogg':'ogg','audio/opus':'opus','audio/webm':'webm'};
-function sxCleanSent(){const L=store.get('sxSent',[]),cut=Date.now()-7*864e5;const keep=L.filter(x=>x.at>cut).slice(-10),drop=L.filter(x=>!keep.includes(x));if(drop.length){sxRemove(drop.map(x=>x.p));store.set('sxSent',keep)}}
+function sxCleanSent(){const L=store.get('sxSent',[]),cut=Date.now()-7*864e5;let tot=0;const keep=[];for(const x of [...L].reverse()){if(x.at<=cut)continue;const sz=x.sz||6e6;if(tot+sz>300*1048576&&keep.length)continue;tot+=sz;keep.unshift(x)}const drop=L.filter(x=>!keep.includes(x));if(drop.length){sxRemove(drop.map(x=>x.p));store.set('sxSent',keep)}}
+function sxPickAlbum(){const list=()=>{const q=(($('#sxAq')||{}).value||'').toLowerCase();return [...S.albums].filter(a=>albumSongs(a.id).length&&(!q||(a.title+' '+artistName0(a.artistId)).toLowerCase().includes(q))).sort((a,b)=>(b.added||0)-(a.added||0)).slice(0,80)};
+  const draw=()=>{$('#sxAl').innerHTML=list().map(a=>`<button class="sxpk" data-sx="pickalb" data-id="${a.id}">${art(a.cover,a.title,'sm')}<span><b>${esc(a.title)}</b><small class="t2">${esc(artistName0(a.artistId)||'Unknown artist')} · ${plural(albumSongs(a.id).length,'song')}</small></span></button>`).join('')||'<div class="t2">No albums found.</div>';hydrate($('#sxAl'))};
+  openModal(`<h2>Send an album to ${esc((SX.profs[SX.chat]||{}).display_name||'')}</h2><p class="t2" style="white-space:normal">They get the whole album (songs, cover, background and title style) and can add it to their library for 7 days.</p><input class="inp" id="sxAq" placeholder="Search your albums…" autocomplete="off" style="width:100%"><div class="sxsl" id="sxAl"></div><div class="actions"><button class="btn" onclick="closeModal()">Cancel</button></div>`);
+  draw();$('#sxAq').addEventListener('input',draw);$('#sxAq').focus()}
+function sxProg(t){let e=$('#sxProg');if(t==null){if(e)e.remove();return}if(!e){e=document.createElement('div');e.id='sxProg';document.body.appendChild(e)}e.textContent=t}
+async function sxSendAlbum(aid){const al=byId(S.albums,aid);if(!al||!SX.chat)return;closeModal();const to=SX.chat,songs=albumSongs(al.id);if(!songs.length)return toast('That album has no songs');
+  try{sxProg(`Packing “${al.title}”…`);const blob=await packAlbum(al);const mb=blob.size/1048576;
+    if(mb>400){sxProg(null);return toast(`“${al.title}” is ${Math.round(mb)} MB, too big to send (limit 400 MB)`)}
+    const CH=7.5*1048576,n=Math.ceil(blob.size/CH),stamp=Date.now(),parts=[],L=store.get('sxSent',[]);
+    for(let i=0;i<n;i++){sxProg(`Uploading “${al.title}” · ${Math.round(100*i/n)}% of ${mb.toFixed(0)} MB`);const path=`${sxUid()}/a-${al.id}-${stamp}.p${i}`;const part=blob.slice(i*CH,Math.min(blob.size,(i+1)*CH));
+      parts.push(await sxUpload(path,part,'application/octet-stream'));L.push({p:path,at:Date.now(),sz:part.size})}
+    store.set('sxSent',L);sxProg('Almost done…');let c=null,pv=null;try{c=await sxCover(songs[0])}catch(e){}try{pv=await sxPreview(songs[0])}catch(e){}
+    const song={type:'album',t:al.title,ar:artistName0(al.artistId),al:'',n:songs.length,d:totalDur(songs),c,p:pv,parts,sz:blob.size,tracks:songs.slice(0,40).map(x=>x.title)};
+    const r=await sb('/rest/v1/messages',{method:'POST',body:{sender:sxUid(),recipient:to,body:'',song},prefer:'return=representation'});(SX.msgs[to]=SX.msgs[to]||[]).push(...r);SX.seen[to]=r[0].id;sxSave();if(SX.chat===to)sxRenderMsgs();sxCleanSent();sxProg(null);toast(`Sent “${al.title}”`)}
+  catch(e){sxProg(null);toast('Could not send the album: '+sxDbErr(e.message))}}
+async function sxDownloadAlbum(m,btn){const sg=m.song;btn.disabled=true;btn.textContent='0%';
+  try{const bufs=[];let got=0;for(const u of sg.parts){const r=await fetch(u);if(!r.ok)throw new Error(r.status===400||r.status===404?'That album isn\'t available any more (sent albums last 7 days)':'Download failed ('+r.status+')');
+      const rd=r.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;bufs.push(value);got+=value.length;btn.textContent=Math.min(99,Math.round(100*got/(sg.sz||1)))+'%'}}
+    btn.textContent='Adding…';const before=S.albums.length;await importAlbumFile(new File(bufs,(sg.t||'album').replace(/[\\/:*?"<>|]/g,'_')+'.vwestalbum',{type:'application/octet-stream'}));
+    const G=store.get('sxGot',{});G[m.id]=1;store.set('sxGot',G);if(S.albums.length>before)toast(`Added “${sg.t}” to your library`);
+    document.querySelectorAll(`[data-sx="dl"][data-mid="${m.id}"]`).forEach(b=>b.outerHTML=`<span class="pill sxgot">${I.check} In library</span>`)}
+  catch(e){toast(e.message);btn.disabled=false;btn.innerHTML=I.download}}
 async function sxSendSong(sid){const s=byId(S.songs,sid);if(!s||!SX.chat)return;closeModal();const to=SX.chat;toast('Sending '+s.title+'…');
   try{const song=await sxSongInfo(s,true);try{const r=await DB.get('files',s.fileId),b=r&&r.blob;
       if(b&&b.size<=50*1048576){const ext=(b.name&&/\.([a-z0-9]{2,5})$/i.test(b.name)?b.name.match(/\.([a-z0-9]{2,5})$/i)[1].toLowerCase():SX_EXT[b.type])||'mp3',path=`${sxUid()}/s-${s.id}.${ext}`;toast(`Uploading ${(b.size/1048576).toFixed(1)} MB…`);
-        song.f=await sxUpload(path,b,b.type||'audio/mpeg');song.fx=ext;song.sz=b.size;const L=store.get('sxSent',[]).filter(x=>x.p!==path);L.push({p:path,at:Date.now()});store.set('sxSent',L);sxCleanSent()}
+        song.f=await sxUpload(path,b,b.type||'audio/mpeg');song.fx=ext;song.sz=b.size;const L=store.get('sxSent',[]).filter(x=>x.p!==path);L.push({p:path,at:Date.now(),sz:b.size});store.set('sxSent',L);sxCleanSent()}
       else if(b)toast('Song is over 50 MB, so only the preview is sent')}catch(e){}const r=await sb('/rest/v1/messages',{method:'POST',body:{sender:sxUid(),recipient:to,body:'',song},prefer:'return=representation'});(SX.msgs[to]=SX.msgs[to]||[]).push(...r);SX.seen[to]=r[0].id;sxSave();if(SX.chat===to)sxRenderMsgs();toast('Sent')}catch(e){toast('Could not send: '+e.message)}}
 
 /* friends / requests / search */
@@ -3268,6 +3299,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   else if(k==='chat'){sxOpenChat(id)}
   else if(k==='send'){sxSendText()}
   else if(k==='sendsong'){sxPickSong()}
+  else if(k==='sendalb'){sxPickAlbum()}
+  else if(k==='pickalb'){sxSendAlbum(id)}
   else if(k==='pick'){sxSendSong(id)}
   else if(k==='prof'){sxOpenProfile(id)}
   else if(k==='profmodal'){openModal(`<div class="sxmodalprof">${sxProfCard(id)}</div><div class="actions"><button class="btn" data-sx="chat" data-id="${id}" onclick="closeModal()">Chat</button><button class="btn" onclick="closeModal()">Close</button></div>`)}
