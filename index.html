@@ -1101,6 +1101,12 @@ body.zen #barName .trk{animation-play-state:paused!important}
 .sxgot svg{width:13px;height:13px}
 body.phone .sxfavgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 body.phone .sxph{flex-wrap:wrap;margin:-50px 16px 0}body.phone .sxpbody{padding:6px 16px 20px}
+
+.updrow{align-items:center}.updrow .btn{font-size:10.5px;padding:8px 12px;flex:none}
+#updBar{position:fixed;right:118px;bottom:92px;z-index:60;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;background:rgba(10,10,10,.94);border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 34px rgba(0,0,0,.6);font-size:13px;color:#ddd;transform:translateY(12px);opacity:0;transition:transform .35s ease,opacity .35s ease;pointer-events:none}
+#updBar.show{transform:none;opacity:1;pointer-events:auto}
+#updBar b{color:#fff;font-weight:600}
+#updBar .pill{padding:8px 12px}
 </style>
 </head>
 <body>
@@ -1152,6 +1158,7 @@ body.phone .sxph{flex-wrap:wrap;margin:-50px 16px 0}body.phone .sxpbody{padding:
       <label class="sw-row" style="border-top:0;padding-top:8px"><span><b>Cover art on Discord</b><small>Looks up the album cover online so Discord can show it. Off = the Vwest logo.</small></span><input type="checkbox" id="optDiscordArt"><i class="tog"></i></label>
       <div class="small" id="dStatus"></div>
     </div>
+    <div class="sw-row pconly updrow"><span><b>Updates</b><small id="updStatus">Vwest updates itself.</small></span><button type="button" class="btn" id="updBtn">Check now</button></div>
     <label class="sw-row"><span><b>Startup intro</b><small>The light-up intro when Vwest opens.</small></span><input type="checkbox" id="optIntro"><i class="tog"></i></label>
     <div class="pconly snd" id="sndBox">
       <div class="sp-h" style="margin-top:16px">Sound</div>
@@ -3015,6 +3022,21 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 });
 function sxStart(){sxMeChip();if(sxCfg()&&SX.ses)sxBoot()}
 
+
+/* ===== self-update (desktop app) ===== */
+const UPD={st:null,shown:null};
+const updNum=v=>String(v||'').replace('vwest-','');
+async function updPoll(){if(!IS_DESKTOP)return;try{const r=await fetch('/__update',{cache:'no-store'});if(!r.ok)return;UPD.st=await r.json();updRender();if(/checking|downloading/.test(UPD.st.state)){clearTimeout(UPD.t);UPD.t=setTimeout(updPoll,1500)}}catch(e){}}
+function updRender(){const st=UPD.st;if(!st)return;const el=$('#updStatus'),btn=$('#updBtn');
+  const t={idle:'Vwest updates itself.',checking:'Checking for updates…',latest:`You're on the latest version (${updNum(st.current)}).`,offline:`Version ${updNum(st.current)}. Couldn't check for updates (offline?).`,
+    downloading:`Downloading version ${updNum(st.version)}${st.size?` · ${Math.round(100*(st.got||0)/st.size)}%`:''}…`,ready:`Version ${updNum(st.version)} is ready.`,failed:`Update failed: ${st.error||'unknown error'}`}[st.state]||'';
+  if(el)el.textContent=t;if(btn){btn.textContent=st.state==='ready'?'Restart to update':'Check now';btn.disabled=st.state==='checking'||st.state==='downloading'}
+  if(st.state==='ready'&&UPD.shown!==st.version&&!store.get('updLater:'+st.version,false)){UPD.shown=st.version;let b=$('#updBar');if(!b){b=document.createElement('div');b.id='updBar';document.body.appendChild(b)}
+    b.innerHTML=`<span><b>Update ready</b> · Vwest ${esc(updNum(st.version))}${st.notes?`<br><small class="t2" style="white-space:normal">${esc(st.notes)}</small>`:''}</span><button class="pill s" id="updNow">Restart</button><button class="pill" id="updLater">Later</button>`;
+    requestAnimationFrame(()=>b.classList.add('show'));$('#updNow').onclick=updApply;$('#updLater').onclick=()=>{store.set('updLater:'+st.version,true);b.classList.remove('show');toast('Vwest will update next time you open it')}}}
+async function updApply(){try{toast('Restarting to update…');const r=await fetch('/__update/apply',{method:'POST'});if(!r.ok)toast('Could not update: '+await r.text())}catch(e){}}
+if(IS_DESKTOP){$('#updBtn').onclick=async()=>{if(UPD.st&&UPD.st.state==='ready')return updApply();try{await fetch('/__update/check',{method:'POST'})}catch(e){}setTimeout(updPoll,400);setTimeout(updPoll,3000)};
+  setTimeout(updPoll,12000);setInterval(updPoll,60000)}
 sxStart();
 </script>
 </body>
