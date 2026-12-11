@@ -1174,6 +1174,17 @@ body:not(.phone) .np-txt,body:not(.phone) .ctl,body:not(.phone) .vol{text-shadow
 .sxpplt{display:flex;flex-direction:column;gap:3px}
 @media (max-width:1350px){.sxwbody{grid-template-columns:1fr}.sxwr{margin-top:18px}}
 body.phone .sxwh{margin-left:14px}body.phone .sxwbody{grid-template-columns:1fr;padding-left:14px}body.phone .sxcovers{gap:10px}body.phone .sxcv,body.phone .sxcvc{width:30vw;height:auto}body.phone .sxcvc{height:30vw}
+
+.sxwhead{display:flex;align-items:flex-start;gap:20px;padding:0 4px 0 26px;flex-wrap:wrap;position:relative}
+.sxwhead>.sxav{margin-top:-64px;border-width:6px;border-color:#0d0b0c}
+.sxwhead .sxwn{padding:12px 0 0}
+.sxwhead .sxwr{margin:0;padding-top:16px}
+.sxwbody{grid-template-columns:minmax(0,540px) minmax(0,1fr)!important;gap:34px;margin-top:26px}
+.sxcovers{display:grid!important;grid-template-columns:repeat(3,minmax(0,168px));gap:16px}
+.sxcv{width:auto!important}.sxcvc{width:100%!important;height:auto!important;aspect-ratio:1}
+@media (max-width:1100px){.sxwbody{grid-template-columns:1fr!important}}
+.sxdbwarn{margin:0 0 18px;padding:12px 16px;border:1px solid #e8203a;background:rgba(232,32,58,.08);font-size:13px;line-height:1.5;color:#ddd;max-width:900px}
+.tab:has(.sxbadge){padding-right:24px!important}.tab .sxbadge{right:2px}
 </style>
 </head>
 <body>
@@ -2812,7 +2823,7 @@ async function sxLoadChat(fid,more){const me=sxUid(),have=SX.msgs[fid]||[],last=
   r.reverse();SX.msgs[fid]=last?have.concat(r):r;const mx=SX.msgs[fid].length?SX.msgs[fid][SX.msgs[fid].length-1].id:0;
   if(mx>(SX.seen[fid]||0)){SX.seen[fid]=mx}SX.unread[fid]=0;sxSave();return r.length}
 async function sxBoot(){if(!sxCfg()||!SX.ses)return sxRefreshView();SX.busy=true;sxRefreshView();
-  try{await sxLoadMe();if(!SX.me)throw new Error('Your profile is missing. Did the setup SQL run?');await sxLoadFriends();await sxLoadExtra();try{await sxProfiles(SX.dm)}catch(e){};await Promise.all([sxLoadPres(),sxLoadInbox(),sxLoadShared()]);SX.loaded=true;SX.err='';sxBeat(true);sxRT();sxCleanSent()}
+  try{await sxLoadMe();if(!SX.me)throw new Error('Your profile is missing. Did the setup SQL run?');await sxLoadFriends();await sxLoadExtra();try{await sxProfiles(SX.dm)}catch(e){};await Promise.all([sxLoadPres(),sxLoadInbox(),sxLoadShared()]);SX.loaded=true;SX.err='';sxBeat(true);sxRT();sxCleanSent();sxSchemaCheck().then(()=>{if(SX.oldDb)sxRefreshView()})}
   catch(e){SX.err=e.message}SX.busy=false;sxMeChip();sxBadge();sxRefreshView();sxSchedule()}
 
 /* --- polling (stops while the window is hidden) --- */
@@ -2922,7 +2933,7 @@ function sxHtml(){
   if(!SX.loaded)return `<div class="sxpad"><div class="sxhd"><h1 class="sxt">Social</h1></div><div class="sxnote">${SX.busy?'Connecting…':esc(SX.err||'Could not connect.')}${SX.busy?'':` <button class="pill" data-sx="retry">Try again</button> <button class="pill" data-sx="signout">Sign out</button>`}</div></div>`;
   const hd=`<div class="sxhd" id="sxHd">${sxHdInner()}</div>`;
   let b='';if(SX.tab==='me')b=sxProfPage(sxUid());else if(SX.tab==='user')b=sxProfPage(SX.viewId);else if(SX.tab==='chats')b=sxChatsHtml();else if(SX.tab==='people')b=sxPeopleHtml();else if(SX.tab==='profile')b=sxProfileHtml();else b=sxRoomHtml();
-  return `<div class="sxpad">${hd}${b}</div>`}
+  return `<div class="sxpad">${hd}${SX.oldDb?`<div class="sxdbwarn"><b>Database update needed.</b> Some features (friend requests, favourites, badges) won't work until the Vwest database is updated. In Supabase: SQL Editor → New query → paste all of <b>vwest-online-setup.sql</b> → Run.</div>`:''}${b}</div>`}
 function sxFavCard(f){return `<div class="sxrc sxfav"><div class="sxrcov">${sxCov(f.c,f.al||f.t)}<div class="sxpvov"><div class="sxeq"><i></i><i></i><i></i><i></i><i></i></div><div class="sxpvl">PREVIEW · 30s</div><div class="sxpvbar"><i></i></div></div></div><div class="sxrb"><div class="sxst">${esc(f.t)}</div><div class="t2 sxsub">${esc([f.ar,f.al].filter(Boolean).join(' · ')||'Unknown artist')}</div><div class="sxbtns">${f.p?`<button class="pill s" data-sx="pv" data-u="${esc(f.p)}">${I.play} Preview</button>`:''}</div></div></div>`}
 function sxTile(id){const p=SX.profs[id];if(!p)return '';const pr=SX.pres[id],sg=pr&&pr.song,on=sxOnline(pr);
   const bg=sg&&sg.c?`<img src="${esc(sg.c)}" alt="" loading="lazy">`:p.avatar_url?`<img src="${esc(p.avatar_url)}" alt="" loading="lazy">`:`<span class="sxtl" style="background:${esc(p.theme||'#333')}">${esc((p.display_name||p.username||'?')[0].toUpperCase())}</span>`;
@@ -2936,8 +2947,8 @@ function sxProfPage(id){const mine=id===sxUid(),p=mine?SX.me:SX.profs[id];if(!p)
     btns=`${fb}<button class="pill" data-sx="${fo?'unfollow':'follow'}" data-id="${id}">${fo?'Following':'Follow'}</button><button class="pill" data-sx="chat" data-id="${id}">${I.msg} Message</button><span class="sxmw"><button class="pill" data-sx="ppmenu" style="padding:9px 12px" aria-label="More">⋯</button>${SX.ppMenu?`<div class="sxmenu"><button data-sx="copyuser" data-id="${id}">Copy username</button>${fr?`<button data-sx="unfriend" data-id="${id}">Remove friend</button>`:''}<button data-sx="block" data-id="${id}" class="sxdanger">Block @${esc(p.username)}</button></div>`:''}</span>`}
   const tiles=L[t].filter(i=>!SX.blocks.includes(i)),shown=SX.ppAll?tiles:tiles.slice(0,12);
   return `<div class="sxwall">${sxBanner(p,200)}
-  <div class="sxwh">${sxAv(p,124,'sxbig')}<div class="sxwn"><div class="sxpn sxpbig">${sxName(p)}</div><div class="sxwmeta"><span class="t2">@${esc(p.username)}</span>${sxBadges(p)}</div>${p.created_at?`<div class="t2 sxjoin">${I.cal} Joined ${esc(sxJoined(p))}</div>`:''}</div></div>
-  <div class="sxwr"><div class="sxstats">${['friends','followers','following'].map(k=>`<button class="sxstat ${t===k?'on':''}" data-sx="pptab" data-k="${k}"><b>${pp.loaded?L[k].length:'·'}</b>${k}</button>`).join('')}</div><div class="sxwbtns">${btns}</div></div>
+  <div class="sxwhead">${sxAv(p,124,'sxbig')}<div class="sxwn"><div class="sxpn sxpbig">${sxName(p)}</div><div class="sxwmeta"><span class="t2">@${esc(p.username)}</span>${sxBadges(p)}</div>${p.created_at?`<div class="t2 sxjoin">${I.cal} Joined ${esc(sxJoined(p))}</div>`:''}</div><span class="sxsp"></span>
+  <div class="sxwr"><div class="sxstats">${['friends','followers','following'].map(k=>`<button class="sxstat ${t===k?'on':''}" data-sx="pptab" data-k="${k}"><b>${pp.loaded?L[k].length:'·'}</b>${k}</button>`).join('')}</div><div class="sxwbtns">${btns}</div></div></div>
   <div class="sxwbody"><div class="sxwfav"><div class="sxlbl sxl0">Favourite songs</div>${favs.length?`<div class="sxcovers">${favs.map(f=>`<div class="sxcv"><div class="sxcvc">${sxCov(f.c,f.al||f.t)}${f.p?`<button class="pill s sxcvp" data-sx="pv" data-u="${esc(f.p)}" aria-label="Preview">${I.play}</button>`:''}<div class="sxpvbar"><i></i></div></div><div class="sxcvt">${esc(f.t)}</div><div class="t2">${esc(f.ar||'Unknown artist')}</div></div>`).join('')}</div>`:`<div class="t2 sxfavnone">${mine?'Pick up to 3 songs in Edit profile. Everyone who opens your profile can see them and hear a preview.':'No favourite songs yet.'}</div>`}</div>
   <div class="sxwside"><div class="sxpanel sxbiop"><div class="sxlbl sxl0" style="margin-top:0!important">Bio</div><div class="sxbiot">${p.bio?esc(p.bio):`<span class="t2">${mine?'Add a bio in Edit profile.':'No bio yet.'}</span>`}</div></div>
    <div class="sxwtabs">${['friends','followers','following'].map(k=>`<button class="${t===k?'on':''}" data-sx="pptab" data-k="${k}">${k[0].toUpperCase()+k.slice(1)} · ${pp.loaded?L[k].length:'…'}</button>`).join('')}<span class="sxsp"></span>${tiles.length>12?`<button data-sx="ppall">${SX.ppAll?'Show less':'See all'}</button>`:''}</div>
@@ -3053,7 +3064,7 @@ async function sxRel(act,id){const me=sxUid();
     else if(act==='unblock'){await sb(`/rest/v1/blocks?blocker=eq.${me}&blocked=eq.${id}`,{method:'DELETE',prefer:'return=minimal'});toast('Unblocked')}
     else if(act==='decline'||act==='cancel'||act==='unfriend'){if(act==='unfriend'&&!SX._rm){SX._rm=id;toast('Click Remove again to remove this friend');setTimeout(()=>SX._rm=null,3000);return}SX._rm=null;
       await sb(`/rest/v1/friendships?or=(and(requester.eq.${me},addressee.eq.${id}),and(requester.eq.${id},addressee.eq.${me}))`,{method:'DELETE',prefer:'return=minimal'});if(act==='unfriend'&&SX.chat===id)SX.chat=null}
-    SX.ppMenu=false;await sxLoadFriends();await sxLoadExtra();await sxLoadPres();if(SX.tab==='user'||SX.tab==='me'){await sxLoadPP(SX.tab==='me'?me:SX.viewId)}sxBadge();sxRefreshView()}catch(e){toast(e.message)}}
+    SX.ppMenu=false;await sxLoadFriends();await sxLoadExtra();await sxLoadPres();if(SX.tab==='user'||SX.tab==='me'){await sxLoadPP(SX.tab==='me'?me:SX.viewId)}sxBadge();sxRefreshView()}catch(e){toast(sxDbErr(e.message))}}
 
 /* profile editor */
 function sxProfileHtml(){const me=SX.me;if(!SX.draft)SX.draft={display_name:me.display_name||me.username,name_style:me.name_style||'plain',theme:me.theme||'#e8203a',bio:me.bio||'',avatar_url:me.avatar_url,banner_url:me.banner_url,av:null,ban:null,favs:(Array.isArray(me.favs)?me.favs:[]).map(f=>({...f}))};const d=SX.draft;
@@ -3074,6 +3085,8 @@ function sxPrevHtml(){const p=sxDraftProf();return `${sxBanner(p,110)}<div class
 function sxPrevUpd(){const e=$('#sxPrev');if(e)e.innerHTML=sxPrevHtml();document.querySelectorAll('.sxchip .sxn').forEach(n=>n.style.setProperty('--tc',SX.draft.theme))}
 async function sxShrink(file,max){if(/gif|webp/i.test(file.type)||file.size<350000)return file;const u=URL.createObjectURL(file),im=new Image();im.src=u;await im.decode();const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
   const cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);return await new Promise(r=>cv.toBlob(r,'image/jpeg',.88))}
+async function sxSchemaCheck(){try{await sb('/rest/v1/profiles?select=favs,badges&limit=1');SX.oldDb=false}catch(e){SX.oldDb=/favs|badges|column|schema cache/i.test(e.message)}}
+function sxDbErr(m){return /schema cache|does not exist|Could not find/i.test(m)?'Your Supabase database needs updating. In Supabase open SQL Editor, paste all of vwest-online-setup.sql and click Run.':m}
 async function sxSaveProf(){const d=SX.draft,me=SX.me,uid=sxUid(),err=$('#sxErr');const btn=document.querySelector('[data-sx="saveprof"]');if(btn){btn.disabled=true;btn.textContent='Saving…'}
   try{const patch={display_name:d.display_name.trim().slice(0,24)||me.username,name_style:d.name_style,theme:d.theme,bio:d.bio.trim().slice(0,120)};const old=[];
     if(d.av){const b=await sxShrink(d.av.file,512),ext=/gif/i.test(d.av.file.type)?'gif':/webp/i.test(d.av.file.type)?'webp':'jpg';patch.avatar_url=await sxUpload(`${uid}/avatar-${Date.now()}.${ext}`,b);if(me.avatar_url)old.push(me.avatar_url)}
@@ -3082,9 +3095,9 @@ async function sxSaveProf(){const d=SX.draft,me=SX.me,uid=sxUid(),err=$('#sxErr'
     else if(d.banner_url!==me.banner_url){patch.banner_url=null;if(me.banner_url)old.push(me.banner_url)}
     const favs=[];for(const f of d.favs){if(f.pick){const ls=byId(S.songs,f.pick);if(!ls)continue;if(btn)btn.textContent='Uploading songs…';const inf=await sxSongInfo(ls,true,true);favs.push({t:inf.t,ar:inf.ar,al:inf.al,d:inf.d,c:inf.c,p:inf.p,id:inf.id})}else favs.push(f)}
     patch.favs=favs;const oldF=(Array.isArray(me.favs)?me.favs:[]).filter(f=>f.p&&!favs.some(x=>x.p===f.p));
-    const r=await sb(`/rest/v1/profiles?id=eq.${uid}`,{method:'PATCH',body:patch,prefer:'return=representation'});if(oldF.length){sxRemove(oldF.map(f=>sxPathOf(f.p)).filter(Boolean));oldF.forEach(f=>{for(const k in SX.up)if(SX.up[k]===f.p)delete SX.up[k]});store.set('sxUp',SX.up)}SX.me=r[0];SX.profs[uid]=SX.me;sxRemove(old.map(sxPathOf).filter(Boolean));
+    let r;try{r=await sb(`/rest/v1/profiles?id=eq.${uid}`,{method:'PATCH',body:patch,prefer:'return=representation'})}catch(x){if(!/favs/i.test(x.message))throw x;delete patch.favs;r=await sb(`/rest/v1/profiles?id=eq.${uid}`,{method:'PATCH',body:patch,prefer:'return=representation'});toast('Saved, but favourite songs need the database update')}if(oldF.length){sxRemove(oldF.map(f=>sxPathOf(f.p)).filter(Boolean));oldF.forEach(f=>{for(const k in SX.up)if(SX.up[k]===f.p)delete SX.up[k]});store.set('sxUp',SX.up)}SX.me=r[0];SX.profs[uid]=SX.me;sxRemove(old.map(sxPathOf).filter(Boolean));
     if(d.av)URL.revokeObjectURL(d.av.url);if(d.ban)URL.revokeObjectURL(d.ban.url);SX.draft=null;sxMeChip();toast('Profile saved');SX.tab='me';sxRefreshView()}
-  catch(e){if(err)err.textContent=e.message;if(btn){btn.disabled=false;btn.textContent='Save'}}}
+  catch(e){if(err)err.textContent=sxDbErr(e.message);if(btn){btn.disabled=false;btn.textContent='Save'}}}
 
 /* wiring */
 function sxAfter(){const f=$('#sxFind');if(f){f.addEventListener('input',()=>sxFind(f.value));if(SX._focus){f.focus();SX._focus=false}}
