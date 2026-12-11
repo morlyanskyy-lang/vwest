@@ -863,6 +863,196 @@ body:not(.phone) #barName.in{opacity:1}
 #barName .trk i{font-size:.4em;margin:0 .9em}
 @keyframes barNameRun{from{transform:translate(0,-50%)}to{transform:translate(var(--d),-50%)}}
 body.zen #barName{opacity:0!important}
+
+/* ===== side bar (rail) + centred search ===== */
+.rail{display:none}
+body:not(.phone) .app{grid-template-columns:minmax(0,1fr) 100px;transition:grid-template-columns .4s ease}
+body:not(.phone) .main{grid-column:1;grid-row:1}
+body:not(.phone) .bar{grid-column:1/-1;grid-row:2}
+body:not(.phone) .rail{display:flex;flex-direction:column;grid-column:2;grid-row:1;margin-top:64px;min-height:0;min-width:0;overflow:hidden;background:linear-gradient(180deg,rgba(8,8,8,.92),rgba(12,12,12,.86));border-left:1px solid rgba(255,255,255,.07);border-top:1px solid rgba(255,255,255,.05);position:relative;z-index:6}
+body.zen:not(.phone) .app{grid-template-columns:minmax(0,1fr) 0}
+.rbt{flex:none;margin:10px auto 6px;width:70px;height:44px;display:grid;place-items:center;background:#161616;border:1px solid #2a2a2a;border-radius:7px!important;color:#ddd;transition:background .15s,color .15s}
+.rbt svg{width:20px;height:20px}
+.rbt:hover{background:#222;color:#fff}
+.rbt.on{background:#e6e6e6;color:#111;border-color:#e6e6e6}
+.rfoot{flex:none;border-top:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.4);padding:2px 0 4px}
+.rfoot .rbt{margin:8px auto}
+.rs{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:2px 0 34px}
+.rs::-webkit-scrollbar{display:none}
+.rl{font-size:8.5px;letter-spacing:.22em;color:#777;font-weight:700;text-transform:uppercase;text-align:center;margin:14px 0 9px}
+.rst{display:flex;flex-direction:column;align-items:center}
+.rempty{font-size:10px;color:#666;text-align:center;padding:4px 8px}
+.rc{width:70px;height:70px;flex:none;position:relative;margin-top:-46px;box-shadow:0 -4px 10px rgba(0,0,0,.75);cursor:pointer;transition:transform .16s ease,box-shadow .16s ease;background:#111}
+.rc:first-child{margin-top:0}
+.rc .art{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border:0}
+.rc .art span{font-size:26px}
+.rc.pl::before{content:"";position:absolute;inset:0;border:2px solid rgba(255,255,255,.72);z-index:2;pointer-events:none}
+.rc.on{z-index:150!important;transform:translateX(-6px);box-shadow:0 8px 20px #000}
+.rc:hover{z-index:200!important;transform:translateX(-8px) scale(1.16);box-shadow:0 12px 26px #000}
+.rc .rn{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:16px 5px 4px;font-size:9.5px;line-height:1.25;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.9));opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc .rn small{display:block;opacity:.7;font-size:8.5px;overflow:hidden;text-overflow:ellipsis}
+.rc:hover .rn{opacity:1}
+.rc.np::after{content:"";position:absolute;right:-4px;top:-4px;width:12px;height:12px;border-radius:50%!important;background:#e8203a;border:2px solid #0a0a0a;z-index:4;box-shadow:0 0 8px #e8203a}
+.tabs2{display:flex;align-self:stretch;gap:4px}
+body.phone .tabs2,body.phone .mebtn{display:none!important}
+body:not(.phone) .topbar .search{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:300px;z-index:2}
+@media (max-width:1560px){body:not(.phone) .topbar .search{width:230px}}
+@media (max-width:1300px){body:not(.phone) .topbar .search{position:static;transform:none;width:160px}}
+.mebtn{display:flex;align-items:center;gap:7px;padding:4px 8px;color:#ddd;font-size:12.5px;white-space:nowrap;border-radius:999px!important}
+.mebtn:hover{background:rgba(255,255,255,.08);color:#fff}
+.mebtn span{max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.mebtn .sxsign{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.tab,.mebtn{position:relative}
+.sxbadge{position:absolute;top:9px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:9px!important;background:#e8203a;color:#fff;font:700 9.5px/16px system-ui;font-style:normal;text-align:center;letter-spacing:0;box-sizing:border-box}
+#ptabs .sxbadge{top:4px;right:calc(50% - 20px)}
+
+/* ===== social page ===== */
+.sx{min-height:100%}
+.sxpad{padding:26px 40px 40px;max-width:1500px}
+.sxhd{display:flex;align-items:center;gap:26px;margin-bottom:22px;flex-wrap:wrap}
+.sxt{font:300 26px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ddd;margin:0}
+.sxtab{font-size:14px;color:#999;padding:0 0 7px;border-bottom:2px solid transparent;display:inline-flex;gap:7px;align-items:center}
+.sxtab:hover{color:#fff}.sxtab.on{color:#fff;border-bottom-color:#e8203a}
+.sxcount{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px!important;background:#e8203a;color:#fff;font:700 10px/18px system-ui;text-align:center;box-sizing:border-box;margin-left:auto}
+.sxsp{flex:1}
+.pill{font-size:10px;letter-spacing:.12em;padding:9px 14px;border-radius:999px!important;color:#ddd;background:#161616;border:1px solid #000;white-space:nowrap;font-weight:600;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:filter .15s}
+.pill:hover{filter:brightness(1.3)}.pill:disabled{opacity:.5;cursor:default}
+.pill.s{color:#111;background:#e6e6e6}
+.pill svg{width:13px;height:13px}
+.sxpanel{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.07);min-width:0;overflow:hidden}
+.sxlbl{font-size:10px;letter-spacing:.2em;color:#888;font-weight:600;text-transform:uppercase;margin:16px 14px 8px}
+.sxcard{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.08);padding:26px}
+.sxnarrow{max-width:440px}
+.sxcard h2{margin:0 0 8px;font-weight:400}
+.sxl{display:block;font-size:10px;letter-spacing:.2em;color:#888;font-weight:600;text-transform:uppercase;margin:16px 0 7px}
+.sxcard .inp,.sxform .inp{width:100%;box-sizing:border-box}
+.sxrow{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.sxerr{color:#ff7a8a;font-size:13px;margin-top:10px;min-height:1em}
+.sxnote{color:#bbb;display:flex;gap:10px;align-items:center}
+.sxsmall{font-size:12px;margin-top:16px}
+.sxseg{display:flex;background:#111;border-radius:999px!important;padding:3px;margin-bottom:6px}
+.sxseg button{flex:1;padding:8px;border-radius:999px!important;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#888}
+.sxseg button.on{background:#2a2a2a;color:#fff}
+.sxempty{padding:40px;text-align:center;color:#aaa;display:flex;gap:14px;align-items:center;justify-content:center;background:rgba(0,0,0,.3);border:1px dashed rgba(255,255,255,.12)}
+.sxpadm{padding:14px}
+.sxav{border-radius:50%!important;flex:none;display:inline-grid;place-items:center;overflow:hidden;background:var(--tc);vertical-align:middle;position:relative}
+.sxav img{width:100%;height:100%;object-fit:cover}
+.sxav b{color:#fff;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.sxn{font-weight:600}
+.sxn-grad{background:linear-gradient(90deg,var(--tc),#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sxn-shine{background:linear-gradient(90deg,#fff 0,var(--tc) 40%,#fff 50%,var(--tc) 60%,#fff 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sxsh 2.6s ease-in-out infinite}
+.sxn-chrome{background:linear-gradient(180deg,#fff,#c4c4c4 45%,#565656 52%,#dcdcdc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sxn-glow{color:#fff;text-shadow:0 0 6px var(--tc),0 0 14px var(--tc)}
+.sxn-goth{font-family:"Old English Text MT","Blackletter","UnifrakturMaguntia",Georgia,serif;font-weight:400;color:var(--tc);font-size:1.18em}
+@keyframes sxsh{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+.sxban{background:linear-gradient(120deg,var(--tc),#111 70%);position:relative;overflow:hidden}
+.sxban img,.sxban video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sxpc{padding:0 16px 16px;margin-top:-34px;position:relative}
+.sxpc .sxbig{border:4px solid #0d0b0c;box-sizing:content-box}
+.sxpn{font-size:20px;margin-top:8px}
+.sxbio{font-size:13px;color:#ccc;margin:12px 0;line-height:1.4;overflow-wrap:anywhere}
+.sxacc{height:3px;margin-top:12px}
+.sxcl{position:absolute;inset:0;display:grid;place-items:center;font-size:54px;font-weight:300;color:rgba(255,255,255,.5);background:linear-gradient(135deg,hsl(var(--h,0) 30% 24%),hsl(var(--h,0) 30% 8%))}
+.sxcl.sxnone{background:#111}
+
+/* listening room */
+.sxroom{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.sxrc{background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.07);overflow:hidden;min-width:0}
+.sxrc.off{opacity:.62}
+.sxrc.off .sxrcov>img{filter:grayscale(.7)}
+.sxrcov{aspect-ratio:1;position:relative;overflow:hidden;background:#111}
+.sxrcov>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sxtag{position:absolute;left:10px;top:10px;font-size:9px;letter-spacing:.16em;font-weight:700;padding:5px 9px;border-radius:999px!important;background:rgba(0,0,0,.68);color:#fff;z-index:2}
+.sxtag b{color:#e8203a}
+.sxpos{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.5);z-index:2}.sxpos i{display:block;height:100%;background:#fff}
+.sxpvov{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;flex-direction:column;justify-content:flex-end;padding:14px;z-index:3}
+.sxpvon .sxpvov{display:flex}
+.sxeq{display:flex;gap:3px;align-items:flex-end;height:22px;margin-bottom:10px}
+.sxeq i{width:4px;background:#fff;animation:sxeq .8s ease-in-out infinite alternate}
+.sxeq i:nth-child(2){animation-delay:-.3s}.sxeq i:nth-child(3){animation-delay:-.55s}.sxeq i:nth-child(4){animation-delay:-.15s}.sxeq i:nth-child(5){animation-delay:-.45s}
+@keyframes sxeq{from{height:4px}to{height:22px}}
+.sxpvl{font-size:11px;letter-spacing:.16em;margin-bottom:8px;color:#fff}
+.sxpvbar{height:3px;background:rgba(255,255,255,.2);display:none}.sxpvbar i{display:block;height:100%;width:0;background:#e8203a}
+.sxpvon .sxpvbar{display:block}
+.sxrb{padding:12px 14px 14px}
+.sxst{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sxsub{font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sxwho{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:10px;cursor:pointer;min-width:0}
+.sxwho .t2{font-size:11px;white-space:nowrap}
+.sxdot{width:7px;height:7px;border-radius:50%!important;background:#4cd66b;margin-left:auto;flex:none}
+.sxbtns{display:flex;gap:6px;margin-top:12px}
+.sxbtns .pill:last-child{margin-left:auto;padding:9px 11px}
+.sxshared{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.sxsong{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.1);padding:8px;min-width:0;max-width:380px}
+.sxshared .sxsong{max-width:none}
+.sxsc{width:46px;height:46px;flex:none;position:relative;overflow:hidden;background:#111}
+.sxsc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.sxsc .sxcl{font-size:20px}
+.sxsi{flex:1;min-width:0;font-size:13.5px}.sxsi>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sxsi .t2{font-size:11px}.sxfrom{display:flex;align-items:center;gap:5px;margin-top:2px}
+.sxsi .sxpvbar{margin-top:6px}
+.sxsong .pill{padding:8px 10px}
+
+/* chats */
+.sxchats{display:grid;grid-template-columns:240px minmax(0,1fr) 250px;gap:16px;height:calc(100vh - 78px - 64px - 110px);min-height:420px}
+.sxfl{overflow-y:auto}
+.sxfr{display:flex;align-items:center;gap:10px;padding:8px 14px;width:100%;text-align:left;font-size:13px}
+.sxfr:hover{background:rgba(255,255,255,.04)}.sxfr.on{background:rgba(255,255,255,.08)}.sxfr.off{opacity:.55}
+.sxfrt{display:flex;flex-direction:column;min-width:0;flex:1}.sxfrt small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sxchat{display:flex;flex-direction:column}
+.sxch{padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:10px;font-size:14px;flex:none}
+.sxch .t2{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sxmsgs{flex:1;overflow-y:auto;padding:6px 0 10px}
+.sxm{display:flex;gap:10px;margin:12px 18px 0;font-size:13.5px;line-height:1.45}
+.sxm.grp{margin-top:4px}
+.sxmav{width:30px;flex:none}
+.sxmb{min-width:0;flex:1}
+.sxmh{font-size:13px}.sxmh .t2{font-size:11px}
+.sxmt{white-space:pre-wrap;overflow-wrap:anywhere}
+.sxm .sxsong{margin-top:6px}
+.sxin{margin:12px 18px;display:flex;gap:8px;align-items:center;flex:none}
+.sxin .inp{flex:1;min-width:0}
+.sxside{overflow-y:auto}
+.sxside .sxsong{max-width:none}
+.sxsl{max-height:46vh;overflow-y:auto;margin-top:10px;display:flex;flex-direction:column}
+.sxpk{display:flex;gap:10px;align-items:center;padding:6px 8px;text-align:left}
+.sxpk:hover{background:rgba(255,255,255,.07)}
+.sxpk span{display:flex;flex-direction:column;min-width:0}.sxpk b{font-weight:500}
+.sxmodalprof{margin:-10px -10px 0;background:#0d0b0c;max-width:340px}
+
+/* people */
+.sxpeople{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.sxpp{padding-bottom:10px}
+.sxsrch{display:flex;align-items:center;gap:8px;margin:0 14px 8px}
+.sxsrch svg{width:16px;height:16px;color:#888;flex:none}
+.sxsrch .inp{flex:1}
+.sxpr{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:13.5px}
+
+/* profile editor */
+.sxedit{display:grid;grid-template-columns:minmax(0,560px) 330px;gap:40px;align-items:start}
+.sxchips{display:flex;flex-wrap:wrap;gap:7px}
+.sxchip{font-size:12px;padding:7px 13px;border-radius:999px!important;background:#161616;border:1px solid #2a2a2a}
+.sxchip.on{background:#2c2c2c;border-color:#e6e6e6}
+.sxsw{display:flex;gap:9px;align-items:center}
+.sxswb{width:26px;height:26px;border-radius:50%!important;border:2px solid transparent;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.15) inset;position:relative;display:inline-block}
+.sxswb.on{border-color:#fff}
+.sxpick{background-image:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)!important;overflow:hidden}
+.sxpick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.sxup{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.35);border:1px dashed rgba(255,255,255,.2);padding:10px 12px;font-size:12.5px;color:#aaa}
+.sxup>span:first-child svg{width:18px;height:18px}
+.sxupt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sxsw2{margin-top:16px}
+.sxprev .sxlbl{margin:0 0 8px}
+
+@media (max-width:1250px){.sxchats{grid-template-columns:200px minmax(0,1fr)}.sxchats .sxside{display:none}.sxedit{grid-template-columns:minmax(0,1fr) 290px;gap:24px}}
+body.phone .sxpad{padding:calc(var(--hd,94px) + 12px) 14px 120px}
+body.phone .sxhd{gap:14px}
+body.phone .sxchats{grid-template-columns:1fr;height:auto}
+body.phone .sxfl{max-height:180px}body.phone .sxchat{height:70vh}body.phone .sxchats .sxside{display:none}
+body.phone .sxpeople,body.phone .sxedit{grid-template-columns:1fr}
+body.phone .sxroom{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body.phone .sxshared{grid-template-columns:1fr}
+
+.sx p.t2{white-space:normal}.mebtn[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -892,12 +1082,14 @@ body.zen #barName{opacity:0!important}
     <div class="brand"><div class="sigil"></div><b>Vwest</b></div>
     <nav class="tabs" id="tabs"></nav>
     <div class="topright">
+      <nav class="tabs tabs2" id="tabsR"></nav>
       <button class="icon-btn" id="back" title="Back (Esc)"></button>
       <button class="icon-btn" id="pSearch" title="Search" aria-label="Search"></button>
       <input class="search" id="q" placeholder="Search…" autocomplete="off">
       <button class="icon-btn" id="eyeBtn" title="Clean view (hides the banners and the bottom bar)" aria-label="Clean view"></button>
       <button class="icon-btn" id="addBtn" title="Add music"></button>
       <button class="icon-btn" id="setBtn" title="Settings" aria-label="Settings"></button>
+      <button class="mebtn" id="meBtn" hidden data-sx="tab" data-k="profile"></button>
       <div class="clock" id="clock"></div>
       <div class="winctl" id="winctl"><button data-win="min" title="Minimise" aria-label="Minimise"><svg viewBox="0 0 12 12"><path d="M1 6h10" stroke="currentColor" stroke-width="1.2"/></svg></button><button data-win="max" title="Maximise" aria-label="Maximise"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button><button data-win="close" class="x" title="Close" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.2"/></svg></button></div>
     </div>
@@ -935,6 +1127,7 @@ body.zen #barName{opacity:0!important}
     <div class="lp-side"><button class="lp-tg" id="lpShuf" aria-label="Shuffle"></button><button class="lp-tg" id="lpRep" aria-label="Repeat"></button></div>
   </div>
   <main class="main" id="main"><div class="content" id="view"></div></main>
+  <aside class="rail" id="rail"></aside>
   <nav class="ptabs" id="ptabs"></nav>
   <footer class="bar">
     <div id="barName" aria-hidden="true"><div class="trk"></div></div>
@@ -973,6 +1166,9 @@ const SIGIL=id=>`<svg viewBox="0 0 100 100"><defs><linearGradient id="ch${id}" x
 const sv=(p,fill)=>`<svg class="ic" viewBox="0 0 24 24" ${fill?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'}>${p}</svg>`;
 const VIS={open:false,sheet:false,key:null,list:[],sel:0,tab:'all',lastAl:undefined};
 const I={
+  books:sv('<path d="M5 4v16M9.5 4v16M14 4.5l4.5 15.5"/><path d="M3 20h18"/>'),
+  msg:sv('<path d="M4 5h16v11H9l-5 4z"/>'),
+  users:sv('<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 13.6c2.8.2 5 2 5 4.9"/>'),
   play:sv('<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/>',1),
   pause:sv('<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',1),
   next:sv('<path d="M5 6.2v11.6a1 1 0 0 0 1.5.8l8.5-5.8a1 1 0 0 0 0-1.6L6.5 5.4A1 1 0 0 0 5 6.2z"/><rect x="16" y="5" width="3" height="14" rx="1"/>',1),
@@ -1240,7 +1436,7 @@ function updatePlayer(){spkKick();updateLPlayer();if(VIS.open)visSync();
   $('#npArtist').innerHTML=(s.artistId?`<a data-go="artist:${s.artistId}">${esc(artistName(s.artistId))}</a>`:'Unknown artist')+(nal&&nal.title&&nal.title!==s.title?` · <a data-go="album:${nal.id}">${esc(nal.title)}</a>`:'');
   
   document.title=`${s.title} · ${artistName(s.artistId)}`}
-function markPlaying(){updateSpin();const id=P.queue[P.i];document.querySelectorAll('.row.song').forEach(r=>r.classList.toggle('playing',r.dataset.id===id))}
+function markPlaying(){updateSpin();railNP();const id=P.queue[P.i];document.querySelectorAll('.row.song').forEach(r=>r.classList.toggle('playing',r.dataset.id===id))}
 async function mediaSession(s){if(!('mediaSession' in navigator))return;try{const al=albumOf(s);const u=al?.cover?await fileUrl(al.cover):null;
   navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:artistName(s.artistId),album:al?.title||'',artwork:u?[{src:u,sizes:'512x512'}]:[]})}catch(e){}}
 if('mediaSession' in navigator){const ms=navigator.mediaSession;try{ms.setActionHandler('play',()=>softPlay());ms.setActionHandler('pause',()=>softPause());ms.setActionHandler('nexttrack',()=>next());ms.setActionHandler('previoustrack',prev);ms.setActionHandler('seekto',d=>{audio.currentTime=d.seekTime})}catch(e){}}
@@ -1382,11 +1578,11 @@ const VIEWS={
     if(!songs.length&&!albums.length&&!artists.length&&!pls.length)return `<div class="pad"><h1>No results for “${esc(S.q)}”</h1><p class="t2">Check the spelling or try fewer words.</p></div>`;
     return `<div class="pad"><h1>Results for “${esc(S.q)}”</h1></div>${albums.length?`<h2 class="pad">Albums</h2><div class="shelf">${albums.map(albumCard).join('')}</div>`:''}${artists.length?`<h2 class="pad">Artists</h2><div class="shelf">${artists.map(artistCard).join('')}</div>`:''}${pls.length?`<h2 class="pad">Playlists</h2><div class="shelf">${pls.map(plCard).join('')}</div>`:''}${songs.length?`<h2 class="pad">Songs</h2><div class="pad">${songTable(songs.slice(0,60))}</div>`:''}`}
 };
-const TABS=[['home','Home'],['nowplaying','Now Playing'],['library','Library'],['artists','Artists'],['playlists','Playlists'],['songs','Songs'],['custom','Customize']];
+const TABS=[['home','Home'],['nowplaying','Now Playing'],['playlists','Playlists']],TABS_R=[['social','Social'],['custom','Customize']];
 const tabOf=t=>({album:'library',albums:'library',artist:'artists',playlist:'playlists'}[t]||t);
-const PTABS=[['home','Home','home'],['albums','Albums','disc'],['songs','Songs','music'],['playlists','Lists','list'],['custom','You','sliders']];
+const PTABS=[['home','Home','home'],['albums','Albums','disc'],['songs','Songs','music'],['playlists','Lists','list'],['social','Friends','users'],['custom','You','sliders']];
 function renderTabs(){const on=VIS.open?(VIS.sheet?'library':'nowplaying'):tabOf(S.view.type);if(S.view.type!=='home'&&zenAuto)setZen(false);document.body.classList.toggle('onhome',S.view.type==='home');
-  if(IS_PHONE)$('#ptabs').innerHTML=PTABS.map(([k,l,i])=>`<button class="${on===k?'on':''}" data-go="${k}">${I[i]}${l}</button>`).join('');$('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${on===k?'on':''}" data-go="${k}">${l}</button>`).join('')}
+  if(IS_PHONE)$('#ptabs').innerHTML=PTABS.map(([k,l,i])=>`<button class="${on===k?'on':''}" data-go="${k}">${I[i]}${l}</button>`).join('');$('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${on===k?'on':''}" data-go="${k}">${l}</button>`).join('');$('#tabsR').innerHTML=TABS_R.map(([k,l])=>`<button class="tab ${on===k?'on':''}" data-go="${k}">${l}</button>`).join('');if(typeof sxBadge==='function')sxBadge()}
 function renderSide(){renderTabs()}
 function render(){
   const tabFocused=document.activeElement&&document.activeElement.classList.contains('tab');
@@ -1409,7 +1605,7 @@ function render(){
     const go=()=>{if(done)return;done=true;requestAnimationFrame(()=>{ghost.classList.add('go');setTimeout(()=>ghost.remove(),220)})};
     if(!m)go();else if(m.tagName==='VIDEO'){m.addEventListener('playing',go,{once:true});m.addEventListener('loadeddata',()=>setTimeout(go,120),{once:true})}else{const chk=()=>!m.isConnected?go():m.classList.contains('ok')?go():setTimeout(chk,16);chk()}
     setTimeout(go,1500)}}
-  if(S.view.type==='custom')custInit();if(S.view.type==='library')libInit();if(S.view.type==='home')afterStage();S._stageAlbum=S.view.type==='home'?SK:null;markPlaying();updatePlayer();$('#back').disabled=!S.hist.length&&!VIS.open;
+  if(S.view.type==='custom')custInit();if(S.view.type==='library')libInit();renderRail();if(S.view.type==='social')sxMount();if(S.view.type==='home')afterStage();S._stageAlbum=S.view.type==='home'?SK:null;markPlaying();updatePlayer();$('#back').disabled=!S.hist.length&&!VIS.open;
   if(tabFocused)$('#tabs .tab.on')?.focus();
   else if(document.body.classList.contains('kbd')&&(!document.activeElement||document.activeElement===document.body||!document.activeElement.isConnected))
     $('#view').querySelector('.stile.center,.stile.sel,.bigplay,.card,.row.song,.btn')?.focus({preventScroll:true})}
@@ -2397,6 +2593,316 @@ if(IS_DESKTOP){const ping=()=>fetch('/__alive',{cache:'no-store'}).catch(()=>{})
   try{if(P.i>=0&&P.queue.length)await loadCur(false);await applyTheme(true)}catch(e){console.error(e)}
   render();libReadyRes();setTimeout(warmMedia,1500);
   if(!INTRO.on){try{await startupPlay(false)}catch(e){console.error(e)}}})();
+
+/* ===================== side bar (rail) ===================== */
+function railItem(type,id,cover,name,sub,i,pl,on,np){return `<div class="rc ${pl?'pl':''} ${on?'on':''} ${np?'np':''}" data-go="${type}:${id}" title="${esc(name)}" style="z-index:${i+1}">${art(cover,name,'rart')}<div class="rn">${esc(name)}${sub?`<small>${esc(sub)}</small>`:''}</div></div>`}
+function renderRail(){const el=$('#rail');if(!el||IS_PHONE)return;const old=el.querySelector('.rs'),sc=old?old.scrollTop:0;const v=S.view,np=cur();
+  const albums=[...S.albums].sort((a,b)=>(b.added||0)-(a.added||0)||cmp(a.title,b.title));
+  const plOn=p=>P.ctx&&P.ctx.t==='pl'&&P.ctx.id===p.id;
+  el.innerHTML=`<button class="rbt ${v.type==='songs'?'on':''}" data-go="songs" title="All songs">${I.music}</button><div class="rs">`+
+    (S.playlists.length?`<div class="rl">Playlists</div><div class="rst">${S.playlists.map((p,i)=>railItem('playlist',p.id,plCover(p),p.name,plural(plSongs(p).length,'song'),i,1,v.type==='playlist'&&v.id===p.id,plOn(p))).join('')}</div>`:'')+
+    `<div class="rl">Albums</div><div class="rst">${albums.map((a,i)=>railItem('album',a.id,a.cover,a.title,artistName0(a.artistId),i,0,v.type==='album'&&v.id===a.id,!!(np&&np.albumId===a.id&&!(P.ctx&&P.ctx.t==='pl')))).join('')}</div>`+
+    (albums.length?'':'<div class="rempty">No albums yet</div>')+
+    `</div><div class="rfoot"><button class="rbt lib ${['library','albums','artists','artist'].includes(v.type)?'on':''}" data-go="library" title="Library">${I.books}</button></div>`;
+  hydrate(el);const rs=el.querySelector('.rs');if(rs)rs.scrollTop=sc}
+function railNP(){const el=$('#rail');if(!el)return;const np=cur();el.querySelectorAll('.rc').forEach(c=>{const [t,id]=c.dataset.go.split(':');let on=false;
+  if(t==='album')on=!!(np&&np.albumId===id&&!(P.ctx&&P.ctx.t==='pl'));else on=!!(P.ctx&&P.ctx.t==='pl'&&P.ctx.id===id);c.classList.toggle('np',on)})}
+
+/* ===================== online mode (Supabase) ===================== */
+const VWEST_SB_URL='',VWEST_SB_KEY='';
+var SX={ses:store.get('sbSes',null),me:null,profs:{},friends:[],reqIn:[],reqOut:[],pres:{},msgs:{},shared:[],
+  tab:store.get('sxTab','room'),chat:store.get('sxChat',null),unread:store.get('sxUnread',{}),seen:store.get('sxSeen',{}),inMax:store.get('sxInMax',0),
+  up:store.get('sxUp',{}),upOrder:store.get('sxUpOrder',[]),draft:null,loaded:false,busy:false,search:'',results:[],err:''};
+const sxCfg=()=>{const u=(store.get('sbUrl','')||VWEST_SB_URL).trim().replace(/\/+$/,''),k=(store.get('sbKey','')||VWEST_SB_KEY).trim();return u&&k?{u,k}:null};
+const sxUid=()=>SX.ses&&SX.ses.uid;
+const sxPub=p=>{const c=sxCfg();return c.u+'/storage/v1/object/public/media/'+p};
+function sxSave(){store.set('sxUnread',SX.unread);store.set('sxSeen',SX.seen);store.set('sxInMax',SX.inMax)}
+function sxSetSes(j){const uid=j.user?j.user.id:SX.ses&&SX.ses.uid;if(uid&&store.get('sxOwner',null)!==uid){store.set('sxOwner',uid);SX.up={};SX.upOrder=[];SX.unread={};SX.seen={};SX.inMax=0;SX.chat=null;store.set('sxUp',{});store.set('sxUpOrder',[]);sxSave()}SX.ses={at:j.access_token,rt:j.refresh_token,exp:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),uid:j.user?j.user.id:SX.ses&&SX.ses.uid};store.set('sbSes',SX.ses)}
+let sxRefP=null;
+function sxRefresh(){if(sxRefP)return sxRefP;sxRefP=(async()=>{const c=sxCfg();try{const r=await fetch(c.u+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:c.k,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SX.ses.rt})});
+  if(!r.ok){if(r.status>=400&&r.status<500)sxSignedOut();throw new Error('Session expired, sign in again')}sxSetSes(await r.json())}finally{sxRefP=null}})();return sxRefP}
+async function sb(path,o={}){const c=sxCfg();if(!c)throw new Error('Online mode is not set up');let {method='GET',body,auth=true,prefer,headers={}}=o;
+  if(auth&&SX.ses&&SX.ses.exp-90<Date.now()/1000)await sxRefresh();
+  const h={apikey:c.k,...headers};h.Authorization='Bearer '+(auth&&SX.ses?SX.ses.at:c.k);
+  if(body!==undefined&&!(body instanceof Blob)&&typeof body!=='string'){h['Content-Type']='application/json';body=JSON.stringify(body)}
+  if(prefer)h.Prefer=prefer;
+  let r=await fetch(c.u+path,{method,headers:h,body});
+  if(r.status===401&&auth&&SX.ses){await sxRefresh();h.Authorization='Bearer '+SX.ses.at;r=await fetch(c.u+path,{method,headers:h,body})}
+  if(!r.ok){let m='Error '+r.status;try{const j=await r.json();m=j.msg||j.message||j.error_description||j.error||m}catch(e){}throw new Error(m)}
+  const t=await r.text();return t?JSON.parse(t):null}
+const sxQ=encodeURIComponent;
+async function sxUpload(path,blob,type){await sb('/storage/v1/object/media/'+path,{method:'POST',body:blob,headers:{'x-upsert':'true','Content-Type':type||blob.type||'application/octet-stream','Cache-Control':'max-age=31536000'}});return sxPub(path)}
+async function sxRemove(paths){if(!paths.length)return;try{await sb('/storage/v1/object/media',{method:'DELETE',body:{prefixes:paths}})}catch(e){}}
+const sxPathOf=u=>{const m=u&&u.split('/storage/v1/object/public/media/')[1];return m?m.split('?')[0]:null};
+
+/* --- auth --- */
+async function sxSignIn(email,pw){const j=await sb('/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email:email.trim(),password:pw}});sxSetSes(j);await sxBoot()}
+async function sxSignUp(email,user,pw){user=user.trim().toLowerCase();
+  if(!/^[a-z0-9_.]{3,20}$/.test(user))throw new Error('Username: 3–20 letters, numbers, dots or underscores');
+  if(pw.length<6)throw new Error('Password needs at least 6 characters');
+  const t=await sb(`/rest/v1/profiles?select=id&username=eq.${sxQ(user)}`,{auth:false});if(t&&t.length)throw new Error('That username is taken');
+  const j=await sb('/auth/v1/signup',{method:'POST',auth:false,body:{email:email.trim(),password:pw,data:{username:user}}});
+  if(!j||!j.access_token)throw new Error('Account made. Confirm the email Supabase sent you, then sign in. (Turn off "Confirm email" in Supabase to skip this.)');
+  sxSetSes(j);await sxBoot()}
+function sxSignedOut(){SX.ses=null;store.set('sbSes',null);SX.me=null;SX.loaded=false;SX.friends=[];SX.reqIn=[];SX.reqOut=[];SX.pres={};SX.msgs={};SX.shared=[];sxMeChip();sxRefreshView()}
+async function sxSignOut(){try{await sb('/rest/v1/presence?user_id=eq.'+sxUid(),{method:'PATCH',body:{song:null},prefer:'return=minimal'});await sb('/auth/v1/logout',{method:'POST'})}catch(e){}sxSignedOut()}
+
+/* --- data --- */
+async function sxLoadMe(){const r=await sb(`/rest/v1/profiles?id=eq.${sxUid()}&select=*`);SX.me=r&&r[0]||null;if(SX.me)SX.profs[SX.me.id]=SX.me;sxMeChip()}
+async function sxLoadFriends(){const me=sxUid();const fs=await sb(`/rest/v1/friendships?select=requester,addressee,status,created_at&or=(requester.eq.${me},addressee.eq.${me})`)||[];
+  const ids=[...new Set(fs.map(f=>f.requester===me?f.addressee:f.requester))];
+  if(ids.length){const ps=await sb(`/rest/v1/profiles?select=*&id=in.(${ids.join(',')})`)||[];ps.forEach(p=>SX.profs[p.id]=p)}
+  SX.friends=fs.filter(f=>f.status==='accepted').map(f=>f.requester===me?f.addressee:f.requester).filter(id=>SX.profs[id]);
+  SX.reqIn=fs.filter(f=>f.status==='pending'&&f.addressee===me).map(f=>f.requester).filter(id=>SX.profs[id]);
+  SX.reqOut=fs.filter(f=>f.status==='pending'&&f.requester===me).map(f=>f.addressee).filter(id=>SX.profs[id])}
+async function sxLoadPres(){if(!SX.friends.length){SX.pres={};return}const r=await sb(`/rest/v1/presence?select=*&user_id=in.(${SX.friends.join(',')})`)||[];SX.pres={};r.forEach(p=>SX.pres[p.user_id]=p)}
+async function sxLoadInbox(){const r=await sb(`/rest/v1/messages?select=id,sender&recipient=eq.${sxUid()}&id=gt.${SX.inMax||0}&order=id.asc&limit=500`)||[];let n=0;
+  r.forEach(m=>{SX.inMax=Math.max(SX.inMax,m.id);if(m.id>(SX.seen[m.sender]||0)&&!(SX.tab==='chats'&&SX.chat===m.sender&&S.view.type==='social'&&!document.hidden)){SX.unread[m.sender]=(SX.unread[m.sender]||0)+1;n++}});
+  if(r.length)sxSave();return n}
+async function sxLoadShared(){SX.shared=await sb(`/rest/v1/messages?select=id,sender,song,created_at&recipient=eq.${sxUid()}&song=not.is.null&order=id.desc&limit=8`)||[]}
+async function sxLoadChat(fid,more){const me=sxUid(),have=SX.msgs[fid]||[],last=more&&have.length?have[have.length-1].id:0;
+  const r=await sb(`/rest/v1/messages?select=*&or=(and(sender.eq.${me},recipient.eq.${fid}),and(sender.eq.${fid},recipient.eq.${me}))${last?'&id=gt.'+last:''}&order=id.desc&limit=60`)||[];
+  r.reverse();SX.msgs[fid]=last?have.concat(r):r;const mx=SX.msgs[fid].length?SX.msgs[fid][SX.msgs[fid].length-1].id:0;
+  if(mx>(SX.seen[fid]||0)){SX.seen[fid]=mx}SX.unread[fid]=0;sxSave();return r.length}
+async function sxBoot(){if(!sxCfg()||!SX.ses)return sxRefreshView();SX.busy=true;sxRefreshView();
+  try{await sxLoadMe();if(!SX.me)throw new Error('Your profile is missing. Did the setup SQL run?');await sxLoadFriends();await Promise.all([sxLoadPres(),sxLoadInbox(),sxLoadShared()]);SX.loaded=true;SX.err='';sxBeat(true)}
+  catch(e){SX.err=e.message}SX.busy=false;sxMeChip();sxBadge();sxRefreshView();sxSchedule()}
+
+/* --- polling (stops while the window is hidden) --- */
+let sxT=null,sxN=0;
+function sxSchedule(){clearTimeout(sxT);if(!SX.ses||!sxCfg())return;const open=S.view.type==='social';const ms=open?(SX.tab==='chats'&&SX.chat?6000:15000):45000;sxT=setTimeout(sxTick,ms)}
+async function sxTick(){if(document.hidden||!SX.ses){sxSchedule();return}sxN++;const open=S.view.type==='social';
+  try{const n=await sxLoadInbox();if(n||sxN%3===0||open&&SX.tab!=='chats'){const prevIn=SX.reqIn.length;await sxLoadFriends();if(SX.reqIn.length>prevIn)toast('New friend request');}
+    if(n&&!open)toast(n===1?'New message':n+' new messages');
+    if(open){if(SX.tab==='room'){await sxLoadPres();if(n)await sxLoadShared();if(!sxPvBtn)sxRefreshView(true)}
+      else if(SX.tab==='chats'&&SX.chat){const got=await sxLoadChat(SX.chat,true);if(got)sxRenderMsgs(true);if(sxN%3===0){await sxLoadPres();sxRenderChatSide()}sxRenderFriendList()}
+      else sxRefreshView(true)}
+    sxBadge()}catch(e){}
+  sxSchedule()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SX.ses)sxTick()});
+
+/* --- what I'm listening to --- */
+const sxShare=()=>store.get('sxShare',true);
+async function sxCover(s){const a=albumOf(s),id=a&&a.cover;if(!id)return null;const k='c-'+id;if(SX.up[k])return SX.up[k];
+  const u=await fileUrl(id);if(!u)return null;const im=new Image();im.src=u;await im.decode().catch(()=>{});if(!im.naturalWidth)return null;
+  const cv=document.createElement('canvas');cv.width=cv.height=320;const g=cv.getContext('2d'),m=Math.min(im.naturalWidth,im.naturalHeight);g.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,320,320);
+  const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.86));const url=await sxUpload(`${sxUid()}/${k}.jpg`,b,'image/jpeg');sxRemember(k,url);return url}
+function sxWav(buf){const ch=buf.getChannelData(0),n=ch.length,sr=buf.sampleRate,v=new DataView(new ArrayBuffer(44+n*2));const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,ch[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return new Blob([v],{type:'audio/wav'})}
+async function sxPreview(s){const k='p-'+s.id;if(SX.up[k])return SX.up[k];const r=await DB.get('files',s.fileId);if(!r||!r.blob)return null;const b=r.blob,d=s.duration||0;
+  const st=d>40?Math.min(d*.33,d-32):0,len=d?Math.min(30,d):30;let out,ext,type;
+  if((/mpeg|mp3/i.test(b.type)||/\.mp3$/i.test(b.name||''))&&d>0){const bps=b.size/d;out=b.slice(Math.floor(st*bps),Math.floor((st+len)*bps),'audio/mpeg');ext='mp3';type='audio/mpeg'}
+  else{const sr=22050,OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const buf=await new OAC(1,1,sr).decodeAudioData(await b.arrayBuffer());const L=Math.min(len,buf.duration-st);
+    const o=new OAC(1,Math.ceil(L*sr),sr),src=o.createBufferSource(),g=o.createGain();src.buffer=buf;src.connect(g);g.connect(o.destination);g.gain.setValueAtTime(0,0);g.gain.linearRampToValueAtTime(1,.6);g.gain.setValueAtTime(1,Math.max(.7,L-1.2));g.gain.linearRampToValueAtTime(0,L);src.start(0,st,L);out=sxWav(await o.startRendering());ext='wav';type='audio/wav'}
+  const url=await sxUpload(`${sxUid()}/${k}.${ext}`,out,type);sxRemember(k,url);return url}
+function sxRemember(k,url){SX.up[k]=url;SX.upOrder=SX.upOrder.filter(x=>x!==k);SX.upOrder.push(k);
+  const pv=SX.upOrder.filter(x=>x.startsWith('p-')),cv=SX.upOrder.filter(x=>x.startsWith('c-')),drop=[...pv.slice(0,Math.max(0,pv.length-25)),...cv.slice(0,Math.max(0,cv.length-60))];
+  if(drop.length){sxRemove(drop.map(x=>sxPathOf(SX.up[x])).filter(Boolean));drop.forEach(x=>delete SX.up[x]);SX.upOrder=SX.upOrder.filter(x=>!drop.includes(x))}
+  store.set('sxUp',SX.up);store.set('sxUpOrder',SX.upOrder)}
+async function sxSongInfo(s,withPreview){const a=albumOf(s);const info={id:s.id,t:s.title,ar:artistName0(s.artistId),al:a&&!isSingle(a)?a.title:'',d:s.duration||0,c:null,p:null};
+  try{info.c=await sxCover(s)}catch(e){}if(withPreview)try{info.p=await sxPreview(s)}catch(e){}return info}
+let sxBeatT=null,sxLastSong=null,sxBeatBusy=false;
+async function sxBeat(force){clearTimeout(sxBeatT);sxBeatT=setTimeout(()=>sxBeat(true),60000);if(!SX.ses||!sxCfg()||sxBeatBusy)return;
+  const s=cur();let song=null;
+  if(sxShare()&&s){if(force||!sxLastSong||sxLastSong.id!==s.id){sxBeatBusy=true;try{sxLastSong=await sxSongInfo(s,true)}finally{sxBeatBusy=false}}
+    song={...sxLastSong,pos:audio.currentTime||0,at:Date.now(),pl:!audio.paused}}
+  try{await sb('/rest/v1/presence',{method:'POST',body:{user_id:sxUid(),song,updated_at:new Date().toISOString()},prefer:'resolution=merge-duplicates,return=minimal'})}catch(e){}}
+let sxSongT=null;
+function sxSongChanged(){if(!SX.ses)return;clearTimeout(sxSongT);sxSongT=setTimeout(()=>sxBeat(false),1500)}
+audio.addEventListener('play',()=>sxSongChanged());audio.addEventListener('pause',()=>sxSongChanged());
+
+/* --- little helpers for drawing people --- */
+const SX_STYLES=[['plain','Plain'],['grad','Gradient'],['shine','Shine'],['chrome','Chrome'],['glow','Glow'],['goth','Gothic']];
+const SX_COLORS=['#e8203a','#ff4f9a','#6b2fb0','#3d6fd0','#1d9e75','#d4a017','#e6e6e6'];
+function sxName(p,cls=''){if(!p)return '';const st=SX_STYLES.some(x=>x[0]===p.name_style)?p.name_style:'plain';return `<span class="sxn sxn-${st} ${cls}" style="--tc:${esc(p.theme||'#e8203a')}">${esc(p.display_name||p.username)}</span>`}
+function sxAv(p,size,cls=''){const t=p&&p.theme||'#555',l=esc(((p&&(p.display_name||p.username))||'?')[0].toUpperCase());
+  return `<span class="sxav ${cls}" style="width:${size}px;height:${size}px;--tc:${esc(t)}">${p&&p.avatar_url?`<img src="${esc(p.avatar_url)}" alt="" loading="lazy">`:`<b style="font-size:${Math.round(size*.42)}px">${l}</b>`}</span>`}
+function sxBanner(p,h){const u=p&&p.banner_url,t=esc(p&&p.theme||'#333');if(u&&/\.(mp4|webm)(\?|$)/i.test(u))return `<div class="sxban" style="height:${h}px;--tc:${t}"><video src="${esc(u)}" autoplay muted loop playsinline></video></div>`;
+  return `<div class="sxban" style="height:${h}px;--tc:${t}">${u?`<img src="${esc(u)}" alt="">`:''}</div>`}
+function sxAgo(iso){const s=(Date.now()-new Date(iso).getTime())/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';return Math.floor(s/86400)+' d ago'}
+const sxOnline=pr=>pr&&Date.now()-new Date(pr.updated_at).getTime()<150000;
+function sxPos(sg){if(!sg)return 0;return Math.min(sg.d||0,(sg.pos||0)+(sg.pl?(Date.now()-sg.at)/1000:0))}
+function sxCov(c,name){return c?`<img src="${esc(c)}" alt="" loading="lazy">`:`<span class="sxcl" style="--h:${hue(name||'?')}">${esc(((name||'?')[0]||'?').toUpperCase())}</span>`}
+function sxStatus(id){const pr=SX.pres[id],sg=pr&&pr.song;if(!pr||!sg)return sxOnline(pr)?'Online':'Offline';
+  if(sxOnline(pr))return (sg.pl?'▶ ':'❚❚ ')+sg.t;return 'Last played '+sg.t}
+
+/* --- previews --- */
+const sxAud=new Audio();let sxPvBtn=null,sxResume=false;
+function sxStopPv(){if(!sxAud.paused)sxAud.pause();document.querySelectorAll('.sxpvon').forEach(e=>e.classList.remove('sxpvon'));if(sxResume){sxResume=false;softPlay()}sxPvBtn=null}
+function sxPlayPv(url,host){if(sxPvBtn===host){sxStopPv();return}sxStopPv();if(!url)return toast('No preview for this song');if(!audio.paused){softPause();sxResume=true}
+  sxPvBtn=host;host.classList.add('sxpvon');sxAud.src=url;sxAud.currentTime=0;sxAud.play().catch(()=>{toast('Preview is gone or not reachable');sxStopPv()})}
+sxAud.addEventListener('ended',sxStopPv);
+sxAud.addEventListener('timeupdate',()=>{if(sxPvBtn){const b=sxPvBtn.querySelector('.sxpvbar i');if(b)b.style.width=(100*sxAud.currentTime/Math.max(1,sxAud.duration||30))+'%'}});
+audio.addEventListener('play',()=>{if(!sxAud.paused){sxResume=false;sxStopPv()}});
+
+/* ===================== the Social page ===================== */
+VIEWS.social=function(){return `<div class="sx" id="sx"></div>`};
+function sxMount(){sxRefreshView();if(SX.ses&&sxCfg()&&!SX.loaded&&!SX.busy)sxBoot();else{sxSchedule();if(SX.loaded&&SX.tab==='room')sxLoadPres().then(()=>sxRefreshView(true)).catch(()=>{});if(SX.loaded&&SX.tab==='chats'&&SX.chat)sxOpenChat(SX.chat)}}
+function sxRefreshView(soft){const el=$('#sx');if(!el)return;
+  if(soft&&el.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))return sxSoftParts();
+  el.innerHTML=sxHtml();sxAfter()}
+function sxSoftParts(){if(SX.tab==='room'){const g=$('#sxRoom');if(g)g.innerHTML=sxRoomCards()}}
+function sxBadge(){if(!SX)return;{const h=document.getElementById('sxHd');if(h&&SX.loaded)h.innerHTML=sxHdInner()}const n=Object.values(SX.unread).reduce((a,b)=>a+b,0)+SX.reqIn.length;document.querySelectorAll('[data-go="social"]').forEach(b=>{let i=b.querySelector('.sxbadge');if(!n){if(i)i.remove();return}if(!i){i=document.createElement('i');i.className='sxbadge';b.appendChild(i)}i.textContent=n>9?'9+':n})}
+function sxMeChip(){const b=$('#meBtn');if(!b)return;if(!sxCfg()){b.hidden=true;return}b.hidden=false;b.dataset.k=SX.me?'profile':'room';b.innerHTML=SX.me?`${sxAv(SX.me,24)}<span>${esc(SX.me.display_name||SX.me.username)}</span>`:`<span class="sxsign">Sign in</span>`;b.title=SX.me?'Your profile':'Sign in to Vwest online'}
+function sxHdInner(){const unread=Object.values(SX.unread).reduce((a,b)=>a+b,0);
+  const tabs=[['room','Listening room',0],['chats','Chats',unread],['people','Friends',SX.reqIn.length]];
+  return `<h1 class="sxt">Social</h1>${tabs.map(([k,l,n])=>`<button class="sxtab ${SX.tab===k?'on':''}" data-sx="tab" data-k="${k}">${l}${n?`<i class="sxcount">${n}</i>`:''}</button>`).join('')}<span class="sxsp"></span><button class="pill" data-sx="tab" data-k="people" data-focus="1">${I.plus} Add friend</button><button class="pill ${SX.tab==='profile'?'s':''}" data-sx="tab" data-k="profile">Edit profile</button>`}
+function sxHtml(){
+  if(!sxCfg())return sxSetupHtml();
+  if(!SX.ses)return sxAuthHtml();
+  if(!SX.loaded)return `<div class="sxpad"><div class="sxhd"><h1 class="sxt">Social</h1></div><div class="sxnote">${SX.busy?'Connecting…':esc(SX.err||'Could not connect.')}${SX.busy?'':` <button class="pill" data-sx="retry">Try again</button> <button class="pill" data-sx="signout">Sign out</button>`}</div></div>`;
+  const hd=`<div class="sxhd" id="sxHd">${sxHdInner()}</div>`;
+  let b='';if(SX.tab==='chats')b=sxChatsHtml();else if(SX.tab==='people')b=sxPeopleHtml();else if(SX.tab==='profile')b=sxProfileHtml();else b=sxRoomHtml();
+  return `<div class="sxpad">${hd}${b}</div>`}
+function sxSetupHtml(){return `<div class="sxpad"><div class="sxhd"><h1 class="sxt">Social</h1></div><div class="sxcard sxnarrow"><h2>Connect Vwest online</h2>
+  <p class="t2">Friends, chat and the listening room run on your own free Supabase project. Paste its Project URL and anon public key (Supabase → Project Settings → API).</p>
+  <label class="sxl">Project URL</label><input class="inp" id="sxUrl" placeholder="https://xxxx.supabase.co" autocomplete="off">
+  <label class="sxl">Anon public key</label><input class="inp" id="sxKey" placeholder="eyJhbGciOi…" autocomplete="off">
+  <div class="sxrow"><button class="pill s" data-sx="cfgsave">Connect</button></div><div class="sxerr" id="sxErr"></div></div></div>`}
+function sxAuthHtml(){const up=SX.authMode==='up';return `<div class="sxpad"><div class="sxhd"><h1 class="sxt">Social</h1></div><div class="sxcard sxnarrow">
+  <div class="sxseg"><button class="${up?'':'on'}" data-sx="authmode" data-k="in">Sign in</button><button class="${up?'on':''}" data-sx="authmode" data-k="up">Create account</button></div>
+  <label class="sxl">Email</label><input class="inp" id="sxEmail" type="email" autocomplete="email">
+  ${up?`<label class="sxl">Username</label><input class="inp" id="sxUser" maxlength="20" placeholder="letters, numbers, . and _" autocomplete="off">`:''}
+  <label class="sxl">Password</label><input class="inp" id="sxPw" type="password" autocomplete="${up?'new-password':'current-password'}">
+  <div class="sxrow"><button class="pill s" data-sx="${up?'signup':'signin'}">${up?'Create account':'Sign in'}</button></div><div class="sxerr" id="sxErr"></div>
+  <p class="t2 sxsmall">Your songs stay on your computer. Friends see what you're playing, a 30-second preview, and the cover.</p></div></div>`}
+
+/* listening room */
+function sxRoomCard(id){const p=SX.profs[id],pr=SX.pres[id],sg=pr&&pr.song,on=sxOnline(pr);
+  const tag=!sg?(on?'ONLINE':'OFFLINE'):on?(sg.pl?'<b>●</b> LISTENING NOW':'PAUSED'):'LAST PLAYED · '+esc(sxAgo(pr.updated_at).toUpperCase());
+  const pos=sg&&on?sxPos(sg):0;
+  return `<div class="sxrc ${on&&sg?'':'off'}" data-id="${id}"><div class="sxrcov">${sg?sxCov(sg.c,sg.al||sg.t):`<span class="sxcl sxnone">${sxAv(p,72)}</span>`}<span class="sxtag">${tag}</span>${sg&&on&&sg.d?`<div class="sxpos"><i style="width:${(100*pos/sg.d).toFixed(1)}%"></i></div>`:''}
+    <div class="sxpvov"><div class="sxeq"><i></i><i></i><i></i><i></i><i></i></div><div class="sxpvl">PREVIEW · 30s</div><div class="sxpvbar"><i></i></div></div></div>
+    <div class="sxrb"><div class="sxst">${sg?esc(sg.t):'Nothing playing'}</div><div class="t2 sxsub">${sg?esc([sg.ar,sg.al].filter(Boolean).join(' · ')||'Unknown artist'):'&nbsp;'}</div>
+    <div class="sxwho" data-sx="prof" data-id="${id}">${sxAv(p,20)}${sxName(p)}${sg&&on&&sg.d?`<span class="t2">· ${fmt(pos)} / ${fmt(sg.d)}</span>`:''}${on?'<span class="sxdot"></span>':''}</div>
+    <div class="sxbtns">${sg&&sg.p?`<button class="pill s" data-sx="pv" data-u="${esc(sg.p)}">${I.play} Preview</button>`:''}<button class="pill" data-sx="chat" data-id="${id}" title="Chat">${I.msg}</button></div></div></div>`}
+function sxRoomCards(){if(!SX.friends.length)return `<div class="sxempty">No friends yet. <button class="pill s" data-sx="tab" data-k="people" data-focus="1">${I.plus} Add friend</button></div>`;
+  const ord=[...SX.friends].sort((a,b)=>{const pa=SX.pres[a],pb=SX.pres[b],oa=sxOnline(pa)&&pa.song?2:sxOnline(pa)?1:0,ob=sxOnline(pb)&&pb.song?2:sxOnline(pb)?1:0;return ob-oa||((pb&&new Date(pb.updated_at))||0)-((pa&&new Date(pa.updated_at))||0)});
+  return ord.map(sxRoomCard).join('')}
+function sxSongCard(sg,from,mine){return `<div class="sxsong"><div class="sxsc">${sxCov(sg.c,sg.al||sg.t)}</div><div class="sxsi"><div>${esc(sg.t)}</div><div class="t2">${esc([sg.ar,sg.al].filter(Boolean).join(' · ')||'Unknown artist')}${sg.d?' · '+fmt(sg.d):''}</div>${from?`<div class="t2 sxfrom">${from}</div>`:''}<div class="sxpvbar"><i></i></div></div>${sg.p?`<button class="pill ${mine?'':'s'}" data-sx="pv" data-u="${esc(sg.p)}">${I.play}</button>`:''}</div>`}
+function sxRoomHtml(){return `<div class="sxroom" id="sxRoom">${sxRoomCards()}</div>${SX.shared.length?`<div class="sxlbl">Shared with you</div><div class="sxshared">${SX.shared.map(m=>sxSongCard(m.song,`${sxAv(SX.profs[m.sender],14)} ${SX.profs[m.sender]?sxName(SX.profs[m.sender]):'someone'} · ${sxAgo(m.created_at)}`)).join('')}</div>`:''}`}
+
+/* chats */
+function sxFriendRow(id){const p=SX.profs[id],n=SX.unread[id]||0,on=sxOnline(SX.pres[id]);return `<button class="sxfr ${SX.chat===id?'on':''} ${on?'':'off'}" data-sx="chat" data-id="${id}">${sxAv(p,34)}<span class="sxfrt">${sxName(p)}<small class="t2">${esc(sxStatus(id))}</small></span>${n?`<i class="sxcount">${n}</i>`:''}</button>`}
+function sxRenderFriendList(){const el=$('#sxFl');if(el)el.innerHTML=sxFriendListHtml()}
+function sxFriendListHtml(){const on=SX.friends.filter(i=>sxOnline(SX.pres[i])),off=SX.friends.filter(i=>!sxOnline(SX.pres[i]));
+  return (on.length?`<div class="sxlbl">Online · ${on.length}</div>${on.map(sxFriendRow).join('')}`:'')+(off.length?`<div class="sxlbl">Offline · ${off.length}</div>${off.map(sxFriendRow).join('')}`:'')}
+function sxChatsHtml(){if(!SX.friends.length)return `<div class="sxempty">Add a friend to start chatting. <button class="pill s" data-sx="tab" data-k="people" data-focus="1">${I.plus} Add friend</button></div>`;
+  if(!SX.chat||!SX.friends.includes(SX.chat))SX.chat=SX.friends[0];const p=SX.profs[SX.chat];
+  return `<div class="sxchats"><div class="sxpanel sxfl" id="sxFl">${sxFriendListHtml()}</div>
+  <div class="sxpanel sxchat"><div class="sxch">${sxAv(p,28)}${sxName(p)}<span class="t2" id="sxChSt">${esc(sxStatus(SX.chat))}</span></div><div class="sxmsgs" id="sxMsgs"><div class="t2 sxpadm">Loading…</div></div>
+    <div class="sxin"><input class="inp" id="sxText" maxlength="2000" placeholder="Message ${esc(p.display_name||p.username)}" autocomplete="off"><button class="pill" data-sx="sendsong">${I.music} Send a song</button><button class="pill s" data-sx="send">Send</button></div></div>
+  <div class="sxpanel sxside" id="sxSide">${sxProfCard(SX.chat)}</div></div>`}
+function sxProfCard(id){const p=SX.profs[id];if(!p)return '';const pr=SX.pres[id],sg=pr&&pr.song,on=sxOnline(pr);
+  return `${sxBanner(p,92)}<div class="sxpc">${sxAv(p,68,'sxbig')}<div class="sxpn">${sxName(p)}</div><div class="t2">@${esc(p.username)}</div>${p.bio?`<div class="sxbio">${esc(p.bio)}</div>`:''}
+  ${sg?`<div class="sxlbl">${on?'Listening to':'Last played'}</div>${sxSongCard(sg)}`:''}
+  ${id!==sxUid()?`<div class="sxrow"><button class="pill" data-sx="unfriend" data-id="${id}">Remove friend</button></div>`:''}</div>`}
+function sxRenderChatSide(){const e=$('#sxSide');if(e&&SX.chat)e.innerHTML=sxProfCard(SX.chat);const s=$('#sxChSt');if(s&&SX.chat)s.textContent=sxStatus(SX.chat)}
+function sxRenderMsgs(keep){const el=$('#sxMsgs');if(!el)return;const list=SX.msgs[SX.chat]||[],near=el.scrollHeight-el.scrollTop-el.clientHeight<80;
+  if(!list.length){el.innerHTML=`<div class="t2 sxpadm">No messages yet. Say something or send a song.</div>`;return}
+  let h='',prev=null;
+  for(const m of list){const p=SX.profs[m.sender],mine=m.sender===sxUid(),t=new Date(m.created_at),grp=prev&&prev.sender===m.sender&&(t-new Date(prev.created_at))<300000;
+    h+=`<div class="sxm ${grp?'grp':''} ${mine?'mine':''}">${grp?'<span class="sxmav"></span>':sxAv(p,30,'sxmav')}<div class="sxmb">${grp?'':`<div class="sxmh">${sxName(p)} <span class="t2">${t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span></div>`}${m.body?`<div class="sxmt">${esc(m.body)}</div>`:''}${m.song?sxSongCard(m.song,'',mine):''}</div></div>`;prev=m}
+  el.innerHTML=h;if(!keep||near)el.scrollTop=el.scrollHeight}
+async function sxOpenChat(id){SX.chat=id;store.set('sxChat',id);if(SX.tab!=='chats'){SX.tab='chats';store.set('sxTab','chats')}if(S.view.type!=='social'){go({type:'social'});return}sxRefreshView();
+  SX.unread[id]=0;sxBadge();try{await sxLoadChat(id);sxRenderMsgs();sxRenderFriendList();sxBadge()}catch(e){const el=$('#sxMsgs');if(el)el.innerHTML=`<div class="sxerr sxpadm">${esc(e.message)}</div>`}sxSchedule();const ti=$('#sxText');if(ti)ti.focus()}
+async function sxSendText(){const ti=$('#sxText');if(!ti)return;const t=ti.value.trim();if(!t||!SX.chat)return;ti.value='';
+  try{const r=await sb('/rest/v1/messages',{method:'POST',body:{sender:sxUid(),recipient:SX.chat,body:t},prefer:'return=representation'});(SX.msgs[SX.chat]=SX.msgs[SX.chat]||[]).push(...r);SX.seen[SX.chat]=r[0].id;sxSave();sxRenderMsgs()}catch(e){ti.value=t;toast(e.message)}}
+function sxPickSong(){const list=()=>{const q=($('#sxSq')||{}).value||'';const ql=q.toLowerCase();return S.songs.filter(s=>!ql||(s.title+' '+artistName0(s.artistId)+' '+(albumOf(s)?.title||'')).toLowerCase().includes(ql)).sort((a,b)=>(b.lastPlayed||b.added||0)-(a.lastPlayed||a.added||0)).slice(0,60)};
+  const draw=()=>{$('#sxSl').innerHTML=list().map(s=>`<button class="sxpk" data-sx="pick" data-id="${s.id}">${art(songCover(s),albumOf(s)?.title||s.title,'sm')}<span><b>${esc(s.title)}</b><small class="t2">${esc(artistName0(s.artistId)||'Unknown artist')}</small></span></button>`).join('')||'<div class="t2">No songs found.</div>';hydrate($('#sxSl'))};
+  openModal(`<h2>Send a song to ${esc((SX.profs[SX.chat]||{}).display_name||'')}</h2><p class="t2">They get the cover and a 30-second preview.</p><input class="inp" id="sxSq" placeholder="Search your songs…" autocomplete="off" style="width:100%"><div class="sxsl" id="sxSl"></div><div class="actions"><button class="btn" onclick="closeModal()">Cancel</button></div>`);
+  draw();$('#sxSq').addEventListener('input',draw);$('#sxSq').focus()}
+async function sxSendSong(sid){const s=byId(S.songs,sid);if(!s||!SX.chat)return;closeModal();const to=SX.chat;toast('Sending '+s.title+'…');
+  try{const song=await sxSongInfo(s,true);const r=await sb('/rest/v1/messages',{method:'POST',body:{sender:sxUid(),recipient:to,body:'',song},prefer:'return=representation'});(SX.msgs[to]=SX.msgs[to]||[]).push(...r);SX.seen[to]=r[0].id;sxSave();if(SX.chat===to)sxRenderMsgs();toast('Sent')}catch(e){toast('Could not send: '+e.message)}}
+
+/* friends / requests / search */
+function sxPersonRow(p,btns){return `<div class="sxpr">${sxAv(p,38)}<span class="sxfrt">${sxName(p)}<small class="t2">@${esc(p.username)}</small></span><span class="sxsp"></span>${btns}</div>`}
+function sxRelBtns(id){if(SX.friends.includes(id))return `<button class="pill" data-sx="chat" data-id="${id}">${I.msg} Chat</button>`;
+  if(SX.reqIn.includes(id))return `<button class="pill s" data-sx="accept" data-id="${id}">Accept</button>`;
+  if(SX.reqOut.includes(id))return `<button class="pill" data-sx="cancel" data-id="${id}">Requested · Cancel</button>`;
+  return `<button class="pill s" data-sx="add" data-id="${id}">${I.plus} Add</button>`}
+function sxPeopleHtml(){return `<div class="sxpeople"><div class="sxpanel sxpp"><div class="sxlbl">Find people</div><div class="sxsrch">${I.search}<input class="inp" id="sxFind" placeholder="Search by username" value="${esc(SX.search)}" autocomplete="off"></div><div id="sxRes">${sxResHtml()}</div></div>
+  <div class="sxpanel sxpp">${SX.reqIn.length?`<div class="sxlbl">Friend requests · ${SX.reqIn.length}</div>${SX.reqIn.map(id=>sxPersonRow(SX.profs[id],`<button class="pill s" data-sx="accept" data-id="${id}">Accept</button><button class="pill" data-sx="decline" data-id="${id}">Decline</button>`)).join('')}`:''}
+  ${SX.reqOut.length?`<div class="sxlbl">Sent · ${SX.reqOut.length}</div>${SX.reqOut.map(id=>sxPersonRow(SX.profs[id],`<button class="pill" data-sx="cancel" data-id="${id}">Cancel</button>`)).join('')}`:''}
+  <div class="sxlbl">Friends · ${SX.friends.length}</div>${SX.friends.map(id=>sxPersonRow(SX.profs[id],`<button class="pill" data-sx="chat" data-id="${id}">${I.msg}</button><button class="pill" data-sx="unfriend" data-id="${id}">Remove</button>`)).join('')||'<div class="t2 sxpadm">No friends yet. Search for someone\'s username on the left.</div>'}</div></div>`}
+function sxResHtml(){if(!SX.search.trim())return `<div class="t2 sxpadm">Type a username to find someone. Ask your friends for theirs. Yours is <b>@${esc(SX.me.username)}</b>.</div>`;
+  if(SX.results===null)return '<div class="t2 sxpadm">Searching…</div>';
+  return SX.results.length?SX.results.map(p=>sxPersonRow(p,sxRelBtns(p.id))).join(''):'<div class="t2 sxpadm">Nobody with that username.</div>'}
+let sxFindT=null;
+function sxFind(q){SX.search=q;clearTimeout(sxFindT);if(!q.trim()){SX.results=[];const e=$('#sxRes');if(e)e.innerHTML=sxResHtml();return}SX.results=null;{const e=$('#sxRes');if(e)e.innerHTML=sxResHtml()}
+  sxFindT=setTimeout(async()=>{try{const qq=q.trim().toLowerCase().replace(/[^a-z0-9_.]/g,'');const r=await sb(`/rest/v1/profiles?select=*&username=ilike.*${sxQ(qq)}*&id=neq.${sxUid()}&order=username&limit=15`)||[];r.forEach(p=>SX.profs[p.id]=SX.profs[p.id]||p);if(SX.search===q){SX.results=r;const e=$('#sxRes');if(e)e.innerHTML=sxResHtml()}}catch(e){const el=$('#sxRes');if(el)el.innerHTML=`<div class="sxerr sxpadm">${esc(e.message)}</div>`}},300)}
+async function sxRel(act,id){const me=sxUid();
+  try{if(act==='add'){if(SX.reqIn.includes(id))return sxRel('accept',id);await sb('/rest/v1/friendships',{method:'POST',body:{requester:me,addressee:id},prefer:'return=minimal'});toast('Friend request sent')}
+    else if(act==='accept'){await sb(`/rest/v1/friendships?requester=eq.${id}&addressee=eq.${me}`,{method:'PATCH',body:{status:'accepted'},prefer:'return=minimal'});toast('You\'re now friends')}
+    else if(act==='decline'||act==='cancel'||act==='unfriend'){if(act==='unfriend'&&!SX._rm){SX._rm=id;toast('Click Remove again to remove this friend');setTimeout(()=>SX._rm=null,3000);return}SX._rm=null;
+      await sb(`/rest/v1/friendships?or=(and(requester.eq.${me},addressee.eq.${id}),and(requester.eq.${id},addressee.eq.${me}))`,{method:'DELETE',prefer:'return=minimal'});if(act==='unfriend'&&SX.chat===id)SX.chat=null}
+    await sxLoadFriends();await sxLoadPres();sxBadge();sxRefreshView()}catch(e){toast(e.message)}}
+
+/* profile editor */
+function sxProfileHtml(){const me=SX.me;if(!SX.draft)SX.draft={display_name:me.display_name||me.username,name_style:me.name_style||'plain',theme:me.theme||'#e8203a',bio:me.bio||'',avatar_url:me.avatar_url,banner_url:me.banner_url,av:null,ban:null};const d=SX.draft;
+  return `<div class="sxedit"><div class="sxform">
+  <label class="sxl">Display name</label><input class="inp" id="sxDn" maxlength="24" value="${esc(d.display_name)}">
+  <label class="sxl">Name style</label><div class="sxchips">${SX_STYLES.map(([k,l])=>`<button class="sxchip ${d.name_style===k?'on':''}" data-sx="style" data-k="${k}"><span class="sxn sxn-${k}" style="--tc:${esc(d.theme)}">${l}</span></button>`).join('')}</div>
+  <label class="sxl">Theme colour</label><div class="sxsw">${SX_COLORS.map(c=>`<button class="sxswb ${d.theme===c?'on':''}" data-sx="color" data-k="${c}" style="background:${c}" title="${c}"></button>`).join('')}<label class="sxswb sxpick ${SX_COLORS.includes(d.theme)?'':'on'}" title="Pick any colour" style="background:${esc(d.theme)}"><input type="color" id="sxCol" value="${esc(d.theme)}"></label></div>
+  <label class="sxl">Banner</label><div class="sxup"><span>${I.upload}</span><span class="sxupt">${d.ban?esc(d.ban.name):'Image, GIF or short video (MP4/WebM) up to 6 MB. GIFs and videos move.'}</span><button class="pill" data-sx="pickban">Upload</button>${d.banner_url||d.ban?'<button class="pill" data-sx="clearban">Remove</button>':''}<input type="file" id="sxBanF" accept="image/*,video/mp4,video/webm" hidden></div>
+  <label class="sxl">Profile picture</label><div class="sxup"><span>${I.user}</span><span class="sxupt">${d.av?esc(d.av.name):'Image or GIF up to 3 MB. GIFs move.'}</span><button class="pill" data-sx="pickav">Upload</button>${d.avatar_url||d.av?'<button class="pill" data-sx="clearav">Remove</button>':''}<input type="file" id="sxAvF" accept="image/*" hidden></div>
+  <label class="sxl">Bio</label><input class="inp" id="sxBio" maxlength="120" value="${esc(d.bio)}" placeholder="A line about you">
+  <label class="sw-row sxsw2"><span><b>Show friends what I'm playing</b><small>Shares the song, the cover and a 30-second preview.</small></span><input type="checkbox" id="sxShareT" ${sxShare()?'checked':''}><i class="tog"></i></label>
+  <div class="sxrow"><button class="pill s" data-sx="saveprof">Save</button><button class="pill" data-sx="cancelprof">Cancel</button><span class="sxsp"></span><button class="pill" data-sx="signout">Sign out</button></div><div class="sxerr" id="sxErr"></div></div>
+  <div class="sxprev"><div class="sxlbl">Preview</div><div class="sxpanel sxside" id="sxPrev">${sxPrevHtml()}</div></div></div>`}
+function sxDraftProf(){const d=SX.draft,me=SX.me;return {...me,display_name:d.display_name,name_style:d.name_style,theme:d.theme,bio:d.bio,avatar_url:d.av?d.av.url:d.avatar_url,banner_url:d.ban?d.ban.url+(d.ban.video?'#.mp4':''):d.banner_url}}
+function sxPrevHtml(){const p=sxDraftProf();return `${sxBanner(p,110)}<div class="sxpc">${sxAv(p,80,'sxbig')}<div class="sxpn" style="font-size:24px">${sxName(p)}</div><div class="t2">@${esc(p.username)}</div>${p.bio?`<div class="sxbio">${esc(p.bio)}</div>`:''}<div class="sxacc" style="background:${esc(p.theme)}"></div><div class="sxrow"><span class="pill">${I.plus} Add friend</span><span class="pill">${I.msg} Message</span></div></div>`}
+function sxPrevUpd(){const e=$('#sxPrev');if(e)e.innerHTML=sxPrevHtml();document.querySelectorAll('.sxchip .sxn').forEach(n=>n.style.setProperty('--tc',SX.draft.theme))}
+async function sxShrink(file,max){if(/gif|webp/i.test(file.type)||file.size<350000)return file;const u=URL.createObjectURL(file),im=new Image();im.src=u;await im.decode();const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
+  const cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);return await new Promise(r=>cv.toBlob(r,'image/jpeg',.88))}
+async function sxSaveProf(){const d=SX.draft,me=SX.me,uid=sxUid(),err=$('#sxErr');const btn=document.querySelector('[data-sx="saveprof"]');if(btn){btn.disabled=true;btn.textContent='Saving…'}
+  try{const patch={display_name:d.display_name.trim().slice(0,24)||me.username,name_style:d.name_style,theme:d.theme,bio:d.bio.trim().slice(0,120)};const old=[];
+    if(d.av){const b=await sxShrink(d.av.file,512),ext=/gif/i.test(d.av.file.type)?'gif':/webp/i.test(d.av.file.type)?'webp':'jpg';patch.avatar_url=await sxUpload(`${uid}/avatar-${Date.now()}.${ext}`,b);if(me.avatar_url)old.push(me.avatar_url)}
+    else if(d.avatar_url!==me.avatar_url){patch.avatar_url=null;if(me.avatar_url)old.push(me.avatar_url)}
+    if(d.ban){const f=d.ban.file,vid=/^video/.test(f.type),b=vid?f:await sxShrink(f,1600),ext=vid?(/webm/.test(f.type)?'webm':'mp4'):/gif/i.test(f.type)?'gif':/webp/i.test(f.type)?'webp':'jpg';patch.banner_url=await sxUpload(`${uid}/banner-${Date.now()}.${ext}`,b);if(me.banner_url)old.push(me.banner_url)}
+    else if(d.banner_url!==me.banner_url){patch.banner_url=null;if(me.banner_url)old.push(me.banner_url)}
+    const r=await sb(`/rest/v1/profiles?id=eq.${uid}`,{method:'PATCH',body:patch,prefer:'return=representation'});SX.me=r[0];SX.profs[uid]=SX.me;sxRemove(old.map(sxPathOf).filter(Boolean));
+    if(d.av)URL.revokeObjectURL(d.av.url);if(d.ban)URL.revokeObjectURL(d.ban.url);SX.draft=null;sxMeChip();toast('Profile saved');sxRefreshView()}
+  catch(e){if(err)err.textContent=e.message;if(btn){btn.disabled=false;btn.textContent='Save'}}}
+
+/* wiring */
+function sxAfter(){const f=$('#sxFind');if(f){f.addEventListener('input',()=>sxFind(f.value));if(SX._focus){f.focus();SX._focus=false}}
+  if(SX.tab==='chats'&&SX.chat&&$('#sxMsgs')){if(SX.msgs[SX.chat])sxRenderMsgs();const t=$('#sxText');t&&t.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sxSendText()}})}
+  const dn=$('#sxDn');if(dn){dn.addEventListener('input',()=>{SX.draft.display_name=dn.value;sxPrevUpd()});$('#sxBio').addEventListener('input',e=>{SX.draft.bio=e.target.value;sxPrevUpd()});
+    $('#sxCol').addEventListener('input',e=>{SX.draft.theme=e.target.value;e.target.parentNode.style.background=e.target.value;document.querySelectorAll('.sxswb').forEach(b=>b.classList.toggle('on',b.dataset.k===e.target.value||b.classList.contains('sxpick')));sxPrevUpd()});
+    $('#sxShareT').addEventListener('change',e=>{store.set('sxShare',e.target.checked);sxBeat(true)});
+    const pick=(id,key,max)=>$(id).addEventListener('change',e=>{const fl=e.target.files[0];if(!fl)return;if(fl.size>max*1048576){toast(`That file is over ${max} MB`);return}const old=SX.draft[key];if(old)URL.revokeObjectURL(old.url);SX.draft[key]={file:fl,name:fl.name,url:URL.createObjectURL(fl),video:/^video/.test(fl.type)};sxRefreshView()});
+    pick('#sxAvF','av',3);pick('#sxBanF','ban',6)}
+  const ae=$('#sxPw');if(ae)ae.addEventListener('keydown',e=>{if(e.key==='Enter')document.querySelector('[data-sx="signin"],[data-sx="signup"]').click()})}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-sx]');if(!b)return;const k=b.dataset.sx,id=b.dataset.id;e.preventDefault();
+  const err=m=>{const el=$('#sxErr');if(el)el.textContent=m;else toast(m)};
+  if(k==='tab'){SX.tab=b.dataset.k;store.set('sxTab',SX.tab);if(b.dataset.focus)SX._focus=true;if(SX.tab!=='profile')SX.draft=null;if(S.view.type!=='social')go({type:'social'});else sxRefreshView();
+    if(SX.tab==='room')sxLoadPres().then(()=>sxRefreshView(true)).catch(()=>{});if(SX.tab==='chats'&&SX.friends.length)sxOpenChat(SX.chat&&SX.friends.includes(SX.chat)?SX.chat:SX.friends[0]);sxSchedule()}
+  else if(k==='cfgsave'){const u=$('#sxUrl').value.trim(),kk=$('#sxKey').value.trim();if(!/^https:\/\/.+/.test(u)||kk.length<20)return err('Paste the Project URL (https://…supabase.co) and the anon public key.');
+    store.set('sbUrl',u);store.set('sbKey',kk);try{await sb('/rest/v1/profiles?select=id&limit=1',{auth:false});sxMeChip();sxRefreshView()}catch(x){store.set('sbUrl','');store.set('sbKey','');err('Could not reach that project: '+x.message+'. Did the setup SQL run?')}}
+  else if(k==='authmode'){SX.authMode=b.dataset.k;sxRefreshView()}
+  else if(k==='signin'||k==='signup'){b.disabled=true;try{if(k==='signin')await sxSignIn($('#sxEmail').value,$('#sxPw').value);else await sxSignUp($('#sxEmail').value,$('#sxUser').value,$('#sxPw').value)}catch(x){err(x.message)}b.disabled=false}
+  else if(k==='signout'){await sxSignOut()}
+  else if(k==='retry'){sxBoot()}
+  else if(k==='pv'){sxPlayPv(b.dataset.u,b.closest('.sxrc,.sxsong')||b)}
+  else if(k==='chat'){sxOpenChat(id)}
+  else if(k==='send'){sxSendText()}
+  else if(k==='sendsong'){sxPickSong()}
+  else if(k==='pick'){sxSendSong(id)}
+  else if(k==='prof'){openModal(`<div class="sxmodalprof">${sxProfCard(id)}</div><div class="actions"><button class="btn" data-sx="chat" data-id="${id}" onclick="closeModal()">Chat</button><button class="btn" onclick="closeModal()">Close</button></div>`)}
+  else if(['add','accept','decline','cancel','unfriend'].includes(k)){sxRel(k,id)}
+  else if(k==='style'){SX.draft.name_style=b.dataset.k;document.querySelectorAll('.sxchip').forEach(c=>c.classList.toggle('on',c===b));sxPrevUpd()}
+  else if(k==='color'){SX.draft.theme=b.dataset.k;document.querySelectorAll('.sxswb').forEach(c=>c.classList.toggle('on',c===b));sxPrevUpd()}
+  else if(k==='pickav')$('#sxAvF').click();else if(k==='pickban')$('#sxBanF').click();
+  else if(k==='clearav'){if(SX.draft.av)URL.revokeObjectURL(SX.draft.av.url);SX.draft.av=null;SX.draft.avatar_url=null;sxRefreshView()}
+  else if(k==='clearban'){if(SX.draft.ban)URL.revokeObjectURL(SX.draft.ban.url);SX.draft.ban=null;SX.draft.banner_url=null;sxRefreshView()}
+  else if(k==='saveprof')sxSaveProf();
+  else if(k==='cancelprof'){SX.draft=null;SX.tab='room';store.set('sxTab','room');sxRefreshView()}
+});
+function sxStart(){sxMeChip();if(sxCfg()&&SX.ses)sxBoot()}
+
+sxStart();
 </script>
 </body>
 </html>
