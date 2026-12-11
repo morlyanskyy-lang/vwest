@@ -1985,7 +1985,7 @@ async function coverPal(id){if(!id)return null;const C=window.__palC||(window.__
     const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0,32,32);const d=g.getImageData(0,0,32,32).data;
     let R=0,G=0,B=0,n=0,best=null,bs=-1;for(let i=0;i<d.length;i+=4){const rr=d[i],gg=d[i+1],bb=d[i+2];R+=rr;G+=gg;B+=bb;n++;const mx=Math.max(rr,gg,bb),mn=Math.min(rr,gg,bb),sat=mx?(mx-mn)/mx:0,l=(mx+mn)/510;const sc=sat*(1-Math.abs(l-.5)*1.4);if(sc>bs){bs=sc;best=[rr,gg,bb]}}
     const av=[R/n,G/n,B/n],lum=x=>(.2126*x[0]+.7152*x[1]+.0722*x[2])/255,mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),hex=x=>'#'+x.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
-    const L=lum(av);let bg=L>.45?mix(av,[255,255,255],.35):mix(av,[0,0,0],.25);const light=lum(bg)>.5;
+    const L=lum(av);let bg=L>.72?mix(av,[0,0,0],.16):L>.45?mix(av,[0,0,0],.08):mix(av,[0,0,0],.3);if(best&&bs>.12)bg=mix(bg,best,.12);const light=lum(bg)>.5;
     let ac=best&&bs>.12?best:(light?[17,17,17]:[240,240,240]);if(Math.abs(lum(ac)-lum(bg))<.18)ac=light?mix(ac,[0,0,0],.45):mix(ac,[255,255,255],.45);
     const fg=light?mix(best||av,[0,0,0],.82):mix(best||av,[255,255,255],.9);
     r={bg:hex(bg),fg:hex(fg),ac:hex(ac),mu:light?'rgba(0,0,0,.14)':'rgba(255,255,255,.18)'}}catch(e){}
@@ -2624,7 +2624,7 @@ function drawTimeline(){const tl=$('#bTl');if(!tl)return;const s=byId(S.songs,bo
 let visT=null,visDrag=null;
 function visContext(){const s=cur();if(!s)return {key:'none',list:[]};const al=albumOf(s);
   const lq=(P.ctx&&(P.ctx.t==='pl'||P.ctx.t==='lib'))||(P.libQ&&P.libQ.size===P.queue.length&&P.queue.every(id=>P.libQ.has(id)));
-  if(al&&!lq&&(albumSongs(al.id).length>1||P.queue.length<2))return {key:'al:'+al.id,al,list:albumSongs(al.id)};
+  if(al&&!lq&&albumSongs(al.id).length>1&&!(VIS.open&&P.queue.length>albumSongs(al.id).length))return {key:'al:'+al.id,al,list:albumSongs(al.id)};
   const q=P.queue.map(id=>byId(S.songs,id)).filter(Boolean);return {key:'q:'+P.queue.join(','),al:null,list:q.length?q:[s]}}
 function openVis(){if(IS_PHONE)return;const v=$('#vis');if(VIS.open)return;VIS.open=true;VIS.pp=null;$('#back').disabled=false;VIS.key=null;VIS.lastAl=undefined;v.hidden=false;document.body.classList.add('vison');
   if(document.body.classList.contains('zen'))setZen(false);renderTabs();visSync();requestAnimationFrame(()=>v.classList.add('show'));visLoop()}
