@@ -2609,7 +2609,7 @@ function railNP(){const el=$('#rail');if(!el)return;const np=cur();el.querySelec
   if(t==='album')on=!!(np&&np.albumId===id&&!(P.ctx&&P.ctx.t==='pl'));else on=!!(P.ctx&&P.ctx.t==='pl'&&P.ctx.id===id);c.classList.toggle('np',on)})}
 
 /* ===================== online mode (Supabase) ===================== */
-const VWEST_SB_URL='',VWEST_SB_KEY='';
+const VWEST_SB_URL='https://rbbmasxuqydujwsaaogd.supabase.co',VWEST_SB_KEY='sb_publishable_V4VievGrYFmyDkRKIdIQeA_LruAlGCu';
 var SX={ses:store.get('sbSes',null),me:null,profs:{},friends:[],reqIn:[],reqOut:[],pres:{},msgs:{},shared:[],
   tab:store.get('sxTab','room'),chat:store.get('sxChat',null),unread:store.get('sxUnread',{}),seen:store.get('sxSeen',{}),inMax:store.get('sxInMax',0),
   up:store.get('sxUp',{}),upOrder:store.get('sxUpOrder',[]),draft:null,loaded:false,busy:false,search:'',results:[],err:''};
@@ -2623,7 +2623,7 @@ function sxRefresh(){if(sxRefP)return sxRefP;sxRefP=(async()=>{const c=sxCfg();t
   if(!r.ok){if(r.status>=400&&r.status<500)sxSignedOut();throw new Error('Session expired, sign in again')}sxSetSes(await r.json())}finally{sxRefP=null}})();return sxRefP}
 async function sb(path,o={}){const c=sxCfg();if(!c)throw new Error('Online mode is not set up');let {method='GET',body,auth=true,prefer,headers={}}=o;
   if(auth&&SX.ses&&SX.ses.exp-90<Date.now()/1000)await sxRefresh();
-  const h={apikey:c.k,...headers};h.Authorization='Bearer '+(auth&&SX.ses?SX.ses.at:c.k);
+  const h={apikey:c.k,...headers};if(auth&&SX.ses)h.Authorization='Bearer '+SX.ses.at;else if(/^eyJ/.test(c.k))h.Authorization='Bearer '+c.k;
   if(body!==undefined&&!(body instanceof Blob)&&typeof body!=='string'){h['Content-Type']='application/json';body=JSON.stringify(body)}
   if(prefer)h.Prefer=prefer;
   let r=await fetch(c.u+path,{method,headers:h,body});
