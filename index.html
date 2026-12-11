@@ -976,7 +976,7 @@ body:not(.phone) .topbar .search{position:absolute;left:50%;top:50%;transform:tr
 .sxrcov>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sxtag{position:absolute;left:10px;top:10px;font-size:9px;letter-spacing:.16em;font-weight:700;padding:5px 9px;border-radius:999px!important;background:rgba(0,0,0,.68);color:#fff;z-index:2}
 .sxtag b{color:#e8203a}
-.sxpos{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.5);z-index:2}.sxpos i{display:block;height:100%;background:#fff}
+.sxpos{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.5);z-index:2}.sxpos i{display:block;height:100%;background:#fff;transition:width 1s linear}
 .sxpvov{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;flex-direction:column;justify-content:flex-end;padding:14px;z-index:3}
 .sxpvon .sxpvov{display:flex}
 .sxeq{display:flex;gap:3px;align-items:flex-end;height:22px;margin-bottom:10px}
@@ -2929,16 +2929,26 @@ function sxRT(){if(!SX.ses||!sxCfg()||sxWS||!window.WebSocket)return;const c=sxC
   try{ws=new WebSocket(c.u.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(c.k)+'&vsn=1.0.0')}catch(e){return}sxWS=ws;
   ws.onopen=()=>{sxWSRetry=0;sxWSsend(sxTopic(),'phx_join',{config:{broadcast:{self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'messages',filter:'recipient=eq.'+me},{event:'*',schema:'public',table:'friendships'},{event:'*',schema:'public',table:'presence'}]},access_token:SX.ses.at});
     clearInterval(sxWSHb);sxWSHb=setInterval(()=>sxWSsend('phoenix','heartbeat',{}),25000)};
-  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.event==='postgres_changes'){const t=m.payload&&m.payload.data&&m.payload.data.table;sxNudge(t)}};
-  ws.onclose=()=>{clearInterval(sxWSHb);if(sxWS===ws)sxWS=null;if(SX.ses)setTimeout(sxRT,Math.min(60000,2000*2**sxWSRetry++))};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.event==='phx_reply'&&m.topic===sxTopic()&&m.payload){if(m.payload.status==='ok'&&!SX.rtOk){SX.rtOk=true;sxSchedule()}else if(m.payload.status==='error'){SX.rtOk=false}}
+    if(m.event==='system'&&m.payload&&m.payload.status==='error')SX.rtOk=false;
+    if(m.event==='postgres_changes'){const d=m.payload&&m.payload.data;if(d)sxLive(d)}};
+  ws.onclose=()=>{clearInterval(sxWSHb);SX.rtOk=false;if(sxWS===ws)sxWS=null;if(SX.ses)setTimeout(sxRT,Math.min(60000,2000*2**sxWSRetry++))};
   ws.onerror=()=>{try{ws.close()}catch(x){}}}
 function sxRTstop(){const w=sxWS;sxWS=null;clearInterval(sxWSHb);if(w)try{w.onclose=null;w.close()}catch(e){}}
+function sxLive(d){const t=d.table,r=d.record||{},me=sxUid();
+  if(t==='presence'&&r.user_id){SX.pres[r.user_id]=r;if(S.view.type==='social'){if(SX.tab==='room')sxRoomUpdate();else if(SX.tab==='chats'){sxRenderFriendList();if(SX.chat===r.user_id)sxRenderChatSide()}}return}
+  if(t==='messages'&&d.type==='INSERT'&&r.id&&r.recipient===me){const f=r.sender;if(!SX.friends.includes(f))sxAddDm(f);const L=SX.msgs[f];if(L&&!L.some(x=>x.id===r.id)){L.push(r);L.sort((a,b)=>a.id-b.id)}
+    SX.inMax=Math.max(SX.inMax,r.id);const open=S.view.type==='social'&&SX.tab==='chats'&&SX.chat===f&&!document.hidden;
+    if(open){SX.seen[f]=r.id;sxRenderMsgs(true)}else{SX.unread[f]=(SX.unread[f]||0)+1;const p=SX.profs[f];toast((p?(p.display_name||p.username)+': ':'New message: ')+(r.song?'♪ '+r.song.t:(r.body||'').slice(0,60)))}
+    if(r.song){SX.shared=[r,...SX.shared.filter(x=>x.id!==r.id)].slice(0,8)}
+    sxSave();sxBadge();if(S.view.type==='social'&&SX.tab==='chats')sxRenderFriendList();if(!SX.profs[f])sxProfiles([f]).then(()=>sxRenderFriendList()).catch(()=>{});return}
+  sxNudge(t)}
 function sxNudge(t){if(t==='presence'&&S.view.type!=='social')return;if(t==='friendships')sxNF=true;clearTimeout(sxNT);sxNT=setTimeout(()=>{clearTimeout(sxT);const nf=sxNF;sxNF=false;sxTick(nf)},250)}
-function sxSchedule(){clearTimeout(sxT);if(!SX.ses||!sxCfg())return;const open=S.view.type==='social';const ms=open?(SX.tab==='chats'&&SX.chat?6000:15000):45000;sxT=setTimeout(sxTick,ms)}
+function sxSchedule(){clearTimeout(sxT);if(!SX.ses||!sxCfg())return;const open=S.view.type==='social',rt=!!SX.rtOk;const ms=open?(SX.tab==='chats'&&SX.chat?(rt?15000:3000):(rt?30000:8000)):(rt?60000:30000);sxT=setTimeout(sxTick,ms)}
 async function sxTick(nf){if(document.hidden||!SX.ses){sxSchedule();return}if(sxTicking){sxTickAgain=true;return}sxTicking=true;sxN++;const open=S.view.type==='social';
   try{const n=await sxLoadInbox();if(nf||n||sxN%3===0||open&&SX.tab!=='chats'){const prevIn=SX.reqIn.length;await sxLoadFriends();if(SX.reqIn.length>prevIn)toast('New friend request');}
     if(n&&!open)toast(n===1?'New message':n+' new messages');
-    if(open){if(SX.tab==='room'){await sxLoadPres();if(n)await sxLoadShared();if(!sxPvBtn)sxRefreshView(true)}
+    if(open){if(SX.tab==='room'){await sxLoadPres();if(n)await sxLoadShared();sxRoomUpdate()}
       else if(SX.tab==='chats'&&SX.chat){const got=await sxLoadChat(SX.chat,true);if(got)sxRenderMsgs(true);if(sxN%3===0){await sxLoadPres();sxRenderChatSide()}sxRenderFriendList()}
       else sxRefreshView(true)}
     sxBadge()}catch(e){}
@@ -2967,14 +2977,16 @@ function sxRemember(k,url){SX.up[k]=url;SX.upOrder=SX.upOrder.filter(x=>x!==k);S
 async function sxSongInfo(s,withPreview,pin){const a=albumOf(s);const info={id:s.id,t:s.title,ar:artistName0(s.artistId),al:a&&!isSingle(a)?a.title:'',d:s.duration||0,c:null,p:null};
   try{info.c=await sxCover(s,pin)}catch(e){}if(withPreview)try{info.p=await sxPreview(s,pin)}catch(e){}return info}
 let sxBeatT=null,sxLastSong=null,sxBeatBusy=false;
-async function sxBeat(force){clearTimeout(sxBeatT);sxBeatT=setTimeout(()=>sxBeat(true),60000);if(!SX.ses||!sxCfg()||sxBeatBusy)return;
-  const s=cur();let song=null;
-  if(sxShare()&&s){if(force||!sxLastSong||sxLastSong.id!==s.id){sxBeatBusy=true;try{sxLastSong=await sxSongInfo(s,true)}finally{sxBeatBusy=false}}
-    song={...sxLastSong,pos:audio.currentTime||0,at:Date.now(),pl:!audio.paused}}
-  try{await sb('/rest/v1/presence',{method:'POST',body:{user_id:sxUid(),song,updated_at:new Date().toISOString()},prefer:'resolution=merge-duplicates,return=minimal'})}catch(e){}}
+async function sxSend(song){try{await sb('/rest/v1/presence',{method:'POST',body:{user_id:sxUid(),song,updated_at:new Date().toISOString()},prefer:'resolution=merge-duplicates,return=minimal'})}catch(e){}}
+const sxNow=()=>sxLastSong?{...sxLastSong,pos:audio.currentTime||0,at:Date.now(),pl:!audio.paused}:null;
+async function sxBeat(force){clearTimeout(sxBeatT);sxBeatT=setTimeout(()=>sxBeat(false),60000);if(!SX.ses||!sxCfg())return;
+  const s=cur();if(!sxShare()||!s){sxLastSong=null;return sxSend(null)}
+  if(!sxLastSong||sxLastSong.id!==s.id){const a=albumOf(s);sxLastSong={id:s.id,t:s.title,ar:artistName0(s.artistId),al:a&&!isSingle(a)?a.title:'',d:s.duration||0,c:a&&a.cover&&SX.up['c-'+a.cover]||null,p:SX.up['p-'+s.id]||null}}
+  await sxSend(sxNow());
+  if((!sxLastSong.c||!sxLastSong.p)&&!sxBeatBusy){sxBeatBusy=true;const id=s.id;try{const full=await sxSongInfo(s,true);if(cur()&&cur().id===id){sxLastSong=full;await sxSend(sxNow())}}catch(e){}finally{sxBeatBusy=false}}}
 let sxSongT=null;
-function sxSongChanged(){if(!SX.ses)return;clearTimeout(sxSongT);sxSongT=setTimeout(()=>sxBeat(false),1500)}
-audio.addEventListener('play',()=>sxSongChanged());audio.addEventListener('pause',()=>sxSongChanged());
+function sxSongChanged(){if(!SX.ses)return;clearTimeout(sxSongT);sxSongT=setTimeout(()=>sxBeat(false),400)}
+audio.addEventListener('play',()=>sxSongChanged());audio.addEventListener('seeked',()=>sxSongChanged());audio.addEventListener('pause',()=>sxSongChanged());
 
 /* --- little helpers for drawing people --- */
 const SX_STYLES=[['plain','Plain'],['grad','Gradient'],['shine','Shine'],['chrome','Chrome'],['glow','Glow'],['goth','Gothic']];
@@ -3073,11 +3085,19 @@ function sxAuthHtml(){const up=SX.authMode==='up';return `<div class="sxpad"><di
 function sxRoomCard(id){const p=SX.profs[id],pr=SX.pres[id],sg=pr&&pr.song,on=sxOnline(pr);
   const tag=!sg?(on?'ONLINE':'OFFLINE'):on?(sg.pl?'<b>●</b> LISTENING NOW':'PAUSED'):'LAST PLAYED · '+esc(sxAgo(pr.updated_at).toUpperCase());
   const pos=sg&&on?sxPos(sg):0;
-  return `<div class="sxrc ${on&&sg?'':'off'}" data-id="${id}"><div class="sxrcov">${sg?sxCov(sg.c,sg.al||sg.t):`<span class="sxcl sxnone">${sxAv(p,72)}</span>`}<span class="sxtag">${tag}</span>${sg&&on&&sg.d?`<div class="sxpos"><i style="width:${(100*pos/sg.d).toFixed(1)}%"></i></div>`:''}
+  const sig=[sg?sg.id||sg.t:'',on?1:0,sg&&sg.pl?1:0,sg&&sg.c||'',p&&p.avatar_url||'',p&&p.display_name||''].join('|');
+  return `<div class="sxrc ${on&&sg?'':'off'}" data-id="${id}" data-sig="${esc(sig)}"><div class="sxrcov">${sg?sxCov(sg.c,sg.al||sg.t):`<span class="sxcl sxnone">${sxAv(p,72)}</span>`}<span class="sxtag">${tag}</span>${sg&&on&&sg.d?`<div class="sxpos"><i style="width:${(100*pos/sg.d).toFixed(1)}%"></i></div>`:''}
     <div class="sxpvov"><div class="sxeq"><i></i><i></i><i></i><i></i><i></i></div><div class="sxpvl">PREVIEW · 30s</div><div class="sxpvbar"><i></i></div></div></div>
     <div class="sxrb"><div class="sxst">${sg?esc(sg.t):'Nothing playing'}</div><div class="t2 sxsub">${sg?esc([sg.ar,sg.al].filter(Boolean).join(' · ')||'Unknown artist'):'&nbsp;'}</div>
-    <div class="sxwho" data-sx="prof" data-id="${id}">${sxAv(p,20)}${sxName(p)}${sg&&on&&sg.d?`<span class="t2">· ${fmt(pos)} / ${fmt(sg.d)}</span>`:''}${on?'<span class="sxdot"></span>':''}</div>
+    <div class="sxwho" data-sx="prof" data-id="${id}">${sxAv(p,20)}${sxName(p)}${sg&&on&&sg.d?`<span class="t2 sxpt">· ${fmt(pos)} / ${fmt(sg.d)}</span>`:''}${on?'<span class="sxdot"></span>':''}</div>
     <div class="sxbtns">${sg&&sg.p?`<button class="pill s" data-sx="pv" data-u="${esc(sg.p)}">${I.play} Preview</button>`:''}<button class="pill" data-sx="chat" data-id="${id}" title="Chat">${I.msg}</button></div></div></div>`}
+function sxRoomOrder(){return [...SX.friends].sort((a,b)=>{const pa=SX.pres[a],pb=SX.pres[b],oa=sxOnline(pa)&&pa.song?2:sxOnline(pa)?1:0,ob=sxOnline(pb)&&pb.song?2:sxOnline(pb)?1:0;return ob-oa||((pb&&new Date(pb.updated_at))||0)-((pa&&new Date(pa.updated_at))||0)})}
+function sxRoomUpdate(){const g=$('#sxRoom');if(!g)return;if(!SX.friends.length){g.innerHTML=sxRoomCards();return}
+  const ord=sxRoomOrder(),cur=[...g.querySelectorAll('.sxrc[data-id]')].map(c=>c.dataset.id);
+  if(ord.join()!==cur.join()){if(sxPvBtn&&g.contains(sxPvBtn))return;g.innerHTML=sxRoomCards();return}
+  g.querySelectorAll('.sxrc[data-id]').forEach(c=>{const t=document.createElement('div');t.innerHTML=sxRoomCard(c.dataset.id);const n=t.firstElementChild;if(n.dataset.sig!==c.dataset.sig&&c!==sxPvBtn)c.replaceWith(n)});sxRoomTick()}
+function sxRoomTick(){if(document.hidden||S.view.type!=='social'||SX.tab!=='room')return;document.querySelectorAll('#sxRoom .sxrc[data-id]').forEach(c=>{const pr=SX.pres[c.dataset.id],sg=pr&&pr.song;if(!sg||!sg.d||!sxOnline(pr))return;const pos=sxPos(sg),b=c.querySelector('.sxpos i'),t=c.querySelector('.sxpt');if(b)b.style.width=(100*pos/sg.d).toFixed(2)+'%';if(t)t.textContent=`· ${fmt(pos)} / ${fmt(sg.d)}`})}
+setInterval(sxRoomTick,1000);
 function sxRoomCards(){if(!SX.friends.length)return `<div class="sxempty">No friends yet. <button class="pill s" data-sx="tab" data-k="people" data-focus="1">${I.plus} Add friend</button></div>`;
   const ord=[...SX.friends].sort((a,b)=>{const pa=SX.pres[a],pb=SX.pres[b],oa=sxOnline(pa)&&pa.song?2:sxOnline(pa)?1:0,ob=sxOnline(pb)&&pb.song?2:sxOnline(pb)?1:0;return ob-oa||((pb&&new Date(pb.updated_at))||0)-((pa&&new Date(pa.updated_at))||0)});
   return ord.map(sxRoomCard).join('')}
